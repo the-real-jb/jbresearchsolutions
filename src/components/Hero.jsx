@@ -93,9 +93,52 @@ const Hero = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="relative"
           >
-            <div className="relative">
-              <img alt="Modern technology workspace with AI and automation tools" className="rounded-2xl shadow-2xl" src="https://images.unsplash.com/photo-1562600484-c6ef0ffe27a2" />
-              <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/20 to-cyan-500/20 rounded-2xl" />
+            <div className="relative aspect-square md:aspect-video lg:aspect-square w-full rounded-2xl overflow-hidden shadow-2xl group border border-blue-500/20">
+              <div className="absolute inset-0">
+                <img 
+                   alt="Deep space cosmic galaxy background with colorful nebula and stars" 
+                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                 src="https://images.unsplash.com/photo-1597349530413-0db7ae68b1fa" />
+                <div className="absolute inset-0 bg-slate-900/40 mix-blend-multiply" />
+              </div>
+              
+              <div className="absolute inset-0 flex items-center justify-center p-8">
+                <motion.div
+                   className="relative text-center"
+                   animate={{ 
+                     filter: [
+                       "drop-shadow(0 0 8px rgba(100, 200, 255, 0.6))",
+                       "drop-shadow(0 0 15px rgba(100, 200, 255, 0.9))",
+                       "drop-shadow(0 0 8px rgba(100, 200, 255, 0.6))"
+                     ]
+                   }}
+                   transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <h2 className="text-5xl md:text-6xl lg:text-7xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-br from-white via-cyan-200 to-white select-none">
+                    JB<br/>RESEARCH
+                  </h2>
+                </motion.div>
+              </div>
+
+               {[...Array(20)].map((_, i) => (
+                <motion.div
+                  key={`star-${i}`}
+                  className="absolute w-1 h-1 bg-white rounded-full shadow-[0_0_5px_#fff]"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                  }}
+                  animate={{
+                    opacity: [0, 1, 0],
+                    scale: [0, 1.5, 0],
+                  }}
+                  transition={{
+                    duration: Math.random() * 2 + 1,
+                    repeat: Infinity,
+                    delay: Math.random() * 2,
+                  }}
+                />
+              ))}
             </div>
           </motion.div>
         </div>

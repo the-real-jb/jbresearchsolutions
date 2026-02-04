@@ -2,18 +2,15 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/use-toast';
 
-const ServiceCard = ({ service, index }) => {
+const ServiceCard = ({ service, index, onLearnMore }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const { toast } = useToast();
   const Icon = service.icon;
 
   const handleLearnMore = () => {
-    toast({
-      title: "🚧 Feature Coming Soon",
-      description: "🚧 This feature isn't implemented yet—but don't worry! You can request it in your next prompt! 🚀",
-    });
+    if (onLearnMore) {
+      onLearnMore(service);
+    }
   };
 
   return (

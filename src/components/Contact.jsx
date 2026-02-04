@@ -32,19 +32,19 @@ const Contact = () => {
     {
       icon: Mail,
       label: 'Email',
-      value: 'contact@jbresearch.com',
-      href: 'mailto:contact@jbresearch.com',
+      value: 'jb@jbresearchsolutions.com',
+      href: 'mailto:jb@jbresearchsolutions.com',
     },
     {
       icon: Phone,
       label: 'Phone',
-      value: '+1 (555) 123-4567',
-      href: 'tel:+15551234567',
+      value: '+1 (864) 810-4039',
+      href: 'tel:+18648104039',
     },
     {
       icon: MapPin,
       label: 'Location',
-      value: 'San Francisco, CA',
+      value: 'Greenville, SC',
       href: null,
     },
   ];
