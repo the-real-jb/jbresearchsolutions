@@ -374,9 +374,7 @@ export default function CosmicScaleWidget() {
             </div>
 
             {/* Controls */}
-            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 w-4/5 max-w-lg 
-                            bg-black/80 backdrop-blur-md border border-cyan-500/30 
-                            rounded-xl p-6 text-center text-white select-none pointer-events-auto shadow-[0_0_30px_rgba(0,255,255,0.1)]">
+            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 w-4/5 max-w-lg bg-black/80 backdrop-blur-md border border-cyan-500/30 rounded-xl p-6 text-center text-white select-none pointer-events-auto shadow-[0_0_30px_rgba(0,255,255,0.1)]">
                 
                 <h2 ref={nameLabelRef} className="text-3xl font-bold mb-1 text-cyan-400 drop-shadow-[0_0_10px_rgba(0,255,255,0.8)] tracking-widest uppercase">
                     INITIALIZING

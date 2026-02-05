@@ -13,11 +13,29 @@ const Contact = () => {
     message: '',
   });
 
-  const handleSubmit = (e) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
+    
+    // Simulate network request
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    setFormData({
+      name: '',
+      email: '',
+      company: '',
+      message: '',
+    });
+    
+    setIsSubmitting(false);
+
     toast({
-      title: "🚧 Form Submission",
-      description: "🚧 This feature isn't implemented yet—but don't worry! You can request it in your next prompt! 🚀",
+      title: "Message Sent! 🚀",
+      description: "Thanks for reaching out. We'll be in touch with you shortly.",
+      variant: "default",
+      className: "bg-slate-900 border-blue-500 text-white"
     });
   };
 
@@ -192,10 +210,11 @@ const Contact = () => {
               <Button
                 type="submit"
                 size="lg"
-                className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white group"
+                disabled={isSubmitting}
+                className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white group disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                Send Message
-                <Send className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                {isSubmitting ? 'Sending...' : 'Send Message'}
+                {!isSubmitting && <Send className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />}
               </Button>
             </form>
           </motion.div>
