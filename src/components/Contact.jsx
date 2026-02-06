@@ -21,7 +21,8 @@ const Contact = () => {
 
     try {
       // Send form data to backend API
-      const response = await fetch('http://localhost:3001/api/contact', {
+      const apiUrl = import.meta.env.VITE_API_URL || 'https://api.jbresearchsolutions.com';
+      const response = await fetch(`${apiUrl}/api/contact`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
