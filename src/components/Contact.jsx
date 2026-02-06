@@ -18,25 +18,55 @@ const Contact = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate network request
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    setFormData({
-      name: '',
-      email: '',
-      company: '',
-      message: '',
-    });
-    
-    setIsSubmitting(false);
 
-    toast({
-      title: "Message Sent! 🚀",
-      description: "Thanks for reaching out. We'll be in touch with you shortly.",
-      variant: "default",
-      className: "bg-slate-900 border-blue-500 text-white"
-    });
+    try {
+      // Send form data to backend API
+      const response = await fetch('http://localhost:3001/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          company: formData.company,
+          message: formData.message
+        })
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        // Clear form on success
+        setFormData({
+          name: '',
+          email: '',
+          company: '',
+          message: '',
+        });
+
+        toast({
+          title: "Message Sent! 🚀",
+          description: "Thanks for reaching out. We'll be in touch with you shortly.",
+          variant: "default",
+          className: "bg-slate-900 border-blue-500 text-white"
+        });
+      } else {
+        throw new Error(result.message || 'Failed to send message');
+      }
+
+    } catch (error) {
+      console.error('Email sending failed:', error);
+      
+      toast({
+        title: "Error! 📧",
+        description: "Failed to send message. Please try again or contact us directly at jb@jbresearchsolutions.com",
+        variant: "destructive",
+        className: "bg-red-900 border-red-500 text-white"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e) => {

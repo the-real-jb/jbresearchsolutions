@@ -1,0 +1,118 @@
+
+const express = require('express');
+const cors = require('cors');
+const nodemailer = require('nodemailer');
+const dotenv = require('dotenv');
+
+// Load environment variables
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// SMTP Configuration
+const smtpConfig = {
+  host: process.env.SMTP_HOST || 'localhost',
+  port: process.env.SMTP_PORT || 587,
+  secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
+  auth: {
+    user: process.env.SMTP_USER || 'noreply@jbresearchsolutions.com',
+    pass: process.env.SMTP_PASS || 'your_password_here'
+  }
+};
+
+// Create transporter
+const transporter = nodemailer.createTransport(smtpConfig);
+
+// Test SMTP connection
+transporter.verify((error, success) => {
+  if (error) {
+    console.error('SMTP Connection Error:', error);
+  } else {
+    console.log('SMTP Server is ready to take messages');
+  }
+});
+
+// Contact form endpoint
+app.post('/api/contact', async (req, res) => {
+  try {
+    const { name, email, company, message } = req.body;
+
+    // Validate required fields
+    if (!name || !email || !message) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email, and message are required'
+      });
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid email format'
+      });
+    }
+
+    // Email content
+    const mailOptions = {
+      from: process.env.FROM_EMAIL || 'noreply@jbresearchsolutions.com',
+      to: process.env.TO_EMAIL || 'jb@jbresearchsolutions.com',
+      subject: process.env.EMAIL_SUBJECT || `New Contact Form Submission from ${name}`,
+      html: `
+        <h2>New Contact Form Submission</h2>
+        <div style="border: 1px solid #ddd; padding: 20px; border-radius: 8px; background-color: #f9f9f9;">
+          <p><strong>Name:</strong> ${name}</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Company:</strong> ${company || 'Not provided'}</p>
+          <p><strong>Message:</strong></p>
+          <div style="background-color: white; padding: 15px; border-radius: 4px; border-left: 4px solid #007bff;">
+            ${message.replace(/\n/g, '<br>')}
+          </div>
+        </div>
+        <p style="margin-top: 20px; color: #666; font-size: 12px;">
+          This message was sent through the JB RESEARCH Solutions contact form.
+        </p>
+      `
+    };
+
+    // Send email
+    const info = await transporter.sendMail(mailOptions);
+
+    console.log('Email sent successfully:', info.messageId);
+
+    res.json({
+      success: true,
+      message: 'Message sent successfully',
+      messageId: info.messageId
+    });
+
+  } catch (error) {
+    console.error('Error sending email:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to send message. Please try again later.',
+      error: error.message
+    });
+  }
+});
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    message: 'Contact form API is running',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Health check: http://localhost:${PORT}/api/health`);
+});
