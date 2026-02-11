@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const nodemailer = require('nodemailer');
 const dotenv = require('dotenv');
+const { getAllowedOrigins } = require('./utils/corsOrigins');
 
 // Load environment variables
 dotenv.config();
@@ -11,24 +12,58 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Middleware
-app.use(cors());
+const allowedOrigins = getAllowedOrigins(process.env.ALLOWED_ORIGINS);
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  optionsSuccessStatus: 200
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // SMTP Configuration
+const smtpHost = process.env.SMTP_HOST || 'localhost';
+const smtpPort = parseInt(process.env.SMTP_PORT || '587');
+const smtpUser = process.env.SMTP_USER;
+const smtpPass = process.env.SMTP_PASS;
+// secure: true if SMTP_SECURE is 'true', or if port is 465 and SMTP_SECURE is not 'false'
+const smtpSecure = process.env.SMTP_SECURE === 'true' || (smtpPort === 465 && process.env.SMTP_SECURE !== 'false');
+
 const smtpConfig = {
-  host: process.env.SMTP_HOST || 'localhost',
-  port: process.env.SMTP_PORT || 587,
-  secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS
-  },
+  host: smtpHost,
+  port: smtpPort,
+  secure: smtpSecure,
   tls: {
     // Accept self-signed certificates (for localhost with self-signed cert)
     // Remove this after getting proper Let's Encrypt certificate
     rejectUnauthorized: process.env.SMTP_TLS_REJECT_UNAUTHORIZED !== 'false'
   }
 };
+
+if (smtpUser && smtpPass) {
+  smtpConfig.auth = {
+    user: smtpUser,
+    pass: smtpPass
+  };
+}
+
+console.log('SMTP Config:', {
+  host: smtpConfig.host,
+  port: smtpConfig.port,
+  secure: smtpConfig.secure,
+  auth: smtpConfig.auth ? { user: smtpConfig.auth.user, pass: '****' } : 'None',
+  tls: smtpConfig.tls
+});
 
 // Create transporter
 const transporter = nodemailer.createTransport(smtpConfig);
