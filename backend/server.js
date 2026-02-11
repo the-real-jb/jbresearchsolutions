@@ -19,7 +19,7 @@ const smtpHost = process.env.SMTP_HOST || 'localhost';
 const smtpPort = parseInt(process.env.SMTP_PORT || '587');
 const smtpUser = process.env.SMTP_USER;
 const smtpPass = process.env.SMTP_PASS;
-// secure: true for 465, false for other ports
+// secure: true if SMTP_SECURE is 'true', or if port is 465 and SMTP_SECURE is not 'false'
 const smtpSecure = process.env.SMTP_SECURE === 'true' || (smtpPort === 465 && process.env.SMTP_SECURE !== 'false');
 
 const smtpConfig = {
