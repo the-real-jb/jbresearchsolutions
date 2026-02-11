@@ -20,8 +20,8 @@ const smtpConfig = {
   port: process.env.SMTP_PORT || 587,
   secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
   auth: {
-    user: process.env.SMTP_USER || 'noreply@jbresearchsolutions.com',
-    pass: process.env.SMTP_PASS || 'your_password_here'
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS
   },
   tls: {
     // Accept self-signed certificates (for localhost with self-signed cert)
@@ -66,8 +66,8 @@ app.post('/api/contact', async (req, res) => {
 
     // Email content
     const mailOptions = {
-      from: process.env.FROM_EMAIL || 'noreply@jbresearchsolutions.com',
-      to: process.env.TO_EMAIL || 'jb@jbresearchsolutions.com',
+      from: process.env.FROM_EMAIL,
+      to: process.env.TO_EMAIL,
       subject: process.env.EMAIL_SUBJECT || `New Contact Form Submission from ${name}`,
       html: `
         <h2>New Contact Form Submission</h2>
