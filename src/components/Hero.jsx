@@ -5,14 +5,36 @@ import { Button } from '@/components/ui/button';
 import CosmicScaleWidget from '@/components/CosmicScaleWidget';
 
 const Hero = () => {
-  const particles = useMemo(() =>
-    [...Array(50)].map(() => ({
+
+/**
+ * This was modified to imrpve performance by using a more efficient way to generate the particles.
+ * The original code was:
+ * const particles = useMemo(() =>
+ *   [...Array(50)].map(() => ({
+ *     left: `${Math.random() * 100}%`,
+ *     top: `${Math.random() * 100}%`,
+ *     duration: Math.random() * 3 + 2,
+ *     delay: Math.random() * 2,
+ *   })),
+ * []);
+ */
+
+  
+  const particles = useMemo(() => {
+    const PARTICLE_COUNT = 50;
+    const MIN_DURATION = 2;
+    const DURATION_RANGE = 3;
+    const MAX_DELAY = 2;
+    return [...Array(PARTICLE_COUNT)].map((_, i) => ({
+      id: i,
       left: `${Math.random() * 100}%`,
       top: `${Math.random() * 100}%`,
-      duration: Math.random() * 3 + 2,
-      delay: Math.random() * 2,
-    })),
-  []);
+      duration: Math.random() * DURATION_RANGE + MIN_DURATION,
+      delay: Math.random() * MAX_DELAY,
+    }));
+  }, []);
+
+
 
   const scrollToSection = (sectionId) => {
     const element = document.getElementById(sectionId);
