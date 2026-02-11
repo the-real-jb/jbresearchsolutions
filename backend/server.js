@@ -5,7 +5,20 @@ const nodemailer = require('nodemailer');
 const dotenv = require('dotenv');
 const { getAllowedOrigins } = require('./utils/corsOrigins');
 
-// Load environment variables
+/**
+ * We want to ensure that we have all of the environment variables set up correctly.
+ */
+
+// Validate required environment variables
+const requiredEnvVars = ['SMTP_USER', 'SMTP_PASS', 'FROM_EMAIL', 'TO_EMAIL'];
+
+for (const envVar of requiredEnvVars) {
+  if (!process.env[envVar]) {
+    console.error(`Error: Missing required environment variable: ${envVar}`);
+    process.exit(1);
+  }
+}
+
 dotenv.config();
 
 const app = express();
