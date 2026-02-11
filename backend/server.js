@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const nodemailer = require('nodemailer');
 const dotenv = require('dotenv');
+const { getAllowedOrigins } = require('./utils/corsOrigins');
 
 // Load environment variables
 dotenv.config();
@@ -11,21 +12,7 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Middleware
-// Define allowed origins
-const allowedOrigins = [
-  'http://localhost:3000',
-  'https://jbresearchsolutions.com',
-  'https://www.jbresearchsolutions.com'
-];
-
-// Allow extra origins from environment variable
-if (process.env.ALLOWED_ORIGINS) {
-  const extraOrigins = process.env.ALLOWED_ORIGINS
-    .split(',')
-    .map(origin => origin.trim())
-    .filter(Boolean);
-  allowedOrigins.push(...extraOrigins);
-}
+const allowedOrigins = getAllowedOrigins(process.env.ALLOWED_ORIGINS);
 
 const corsOptions = {
   origin: (origin, callback) => {

@@ -1,19 +1,8 @@
-
-const allowedOrigins = [
-  'http://localhost:3000',
-  'https://jbresearchsolutions.com',
-  'https://www.jbresearchsolutions.com'
-];
+const { getAllowedOrigins } = require('./utils/corsOrigins');
 
 // Mocking environment variable behavior
 const ALLOWED_ORIGINS_ENV = 'https://test.com, , https://another.com';
-if (ALLOWED_ORIGINS_ENV) {
-  const extraOrigins = ALLOWED_ORIGINS_ENV
-    .split(',')
-    .map(origin => origin.trim())
-    .filter(Boolean);
-  allowedOrigins.push(...extraOrigins);
-}
+const allowedOrigins = getAllowedOrigins(ALLOWED_ORIGINS_ENV);
 
 const corsOriginChecker = (origin, callback) => {
   // Allow requests with no origin (like mobile apps or curl requests)
