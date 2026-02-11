@@ -22,11 +22,6 @@ const smtpConfig = {
   auth: {
     user: process.env.SMTP_USER || 'noreply@jbresearchsolutions.com',
     pass: process.env.SMTP_PASS || 'your_password_here'
-  },
-  tls: {
-    // Accept self-signed certificates (for localhost with self-signed cert)
-    // Remove this after getting proper Let's Encrypt certificate
-    rejectUnauthorized: process.env.SMTP_TLS_REJECT_UNAUTHORIZED !== 'false'
   }
 };
 
