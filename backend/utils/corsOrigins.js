@@ -10,13 +10,11 @@ const getAllowedOrigins = (envAllowedOrigins) => {
     'https://www.jbresearchsolutions.com'
   ];
 
-  if (envAllowedOrigins) {
-    const extraOrigins = envAllowedOrigins
-      .split(',')
-      .map(origin => origin.trim())
-      .filter(Boolean);
-    allowedOrigins.push(...extraOrigins);
-  }
+  const extraOrigins = (envAllowedOrigins || '')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean);
+  allowedOrigins.push(...extraOrigins);
 
   return allowedOrigins;
 };
