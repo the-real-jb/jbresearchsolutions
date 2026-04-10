@@ -1,32 +1,27 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Header from '@/components/Header';
-import Hero from '@/components/Hero';
-import Services from '@/components/Services';
-import About from '@/components/About';
-import CallToActions from '@/components/CallToActions';
-import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
-import { Toaster } from '@/components/ui/toaster';  
+import HomePage from '@/pages/HomePage';
+import BlogPage from '@/pages/BlogPage';
+import BlogPostPage from '@/pages/BlogPostPage';
+import { Toaster } from '@/components/ui/toaster';
 
 function App() {
   return (
-    <>
-      <Helmet>
-        <title>JB RESEARCH - AI & Automation Consulting Services</title>
-        <meta name="description" content="Expert consulting services in AI integration, SDLC automation, AI agents, site reliability automation, full stack testing with k6 and Cypress, and AWS testing solutions." />
-      </Helmet>
+    <BrowserRouter>
       <div className="min-h-screen">
         <Header />
-        <Hero />
-        <Services />
-        <About />
-        <CallToActions />
-        <Contact />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogPostPage />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
         <Footer />
         <Toaster />
       </div>
-    </>
+    </BrowserRouter>
   );
 }
 
