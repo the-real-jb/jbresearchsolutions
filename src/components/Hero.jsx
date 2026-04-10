@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles, Telescope } from 'lucide-react';
+import { ArrowRight, Sparkles, Orbit } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import HeroImage from '@/components/HeroImage';
@@ -98,7 +98,7 @@ const Hero = () => {
                   variant="outline"
                   className="w-full border-blue-500/50 text-blue-300 hover:bg-blue-500/10"
                 >
-                  <Telescope className="mr-2 w-4 h-4" />
+                  <Orbit className="mr-2 w-4 h-4" />
                   Cosmic Scale
                 </Button>
               </Link>
