@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { useToast, toast } from './use-toast'
 
 // A small component to interact with and render the toast state
@@ -88,21 +88,27 @@ describe('useToast hook', () => {
   })
 
   it('auto-dismisses a toast after the duration', () => {
+    // Use a fake clock to deterministically control the toast timer
+    cy.clock()
+
     // Add a short toast with 100ms duration
     cy.get('[data-testid="add-toast-short"]').click()
     cy.get('[data-testid="toast-count"]').should('have.text', '1')
 
-    // Wait for auto dismiss
-    cy.wait(150)
+    // Advance time to trigger auto dismiss
+    cy.tick(150)
     cy.get('[data-testid="toast-count"]').should('have.text', '0')
   })
 
   it('does not auto-dismiss if duration is Infinity', () => {
+    // Use a fake clock so we can advance time without real waiting
+    cy.clock()
+
     cy.get('[data-testid="add-toast-long"]').click()
     cy.get('[data-testid="toast-count"]').should('have.text', '1')
 
-    // Wait for some time to ensure it does not disappear
-    cy.wait(150)
+    // Advance time well past typical durations to ensure it does not disappear
+    cy.tick(10000)
     cy.get('[data-testid="toast-count"]').should('have.text', '1')
   })
 })

@@ -6,5 +6,9 @@ export default defineConfig({
       framework: "react",
       bundler: "vite",
     },
+    specPattern: [
+      "cypress/component/**/*.cy.{js,jsx,ts,tsx}",
+      "src/**/*.cy.{js,jsx,ts,tsx}",
+    ],
   },
 });
