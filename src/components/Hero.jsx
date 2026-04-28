@@ -1,11 +1,25 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles, Orbit } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import HeroImage from '@/components/HeroImage';
+import CosmicScaleWidget from '@/components/CosmicScaleWidget';
 
 const Hero = () => {
+
+/**
+ * This was modified to imrpve performance by using a more efficient way to generate the particles.
+ * The original code was:
+ * const particles = useMemo(() =>
+ *   [...Array(50)].map(() => ({
+ *     left: `${Math.random() * 100}%`,
+ *     top: `${Math.random() * 100}%`,
+ *     duration: Math.random() * 3 + 2,
+ *     delay: Math.random() * 2,
+ *   })),
+ * []);
+ */
+
+
   const particles = useMemo(() => {
     const PARTICLE_COUNT = 50;
     const MIN_DURATION = 2;
@@ -19,6 +33,8 @@ const Hero = () => {
       delay: Math.random() * MAX_DELAY,
     }));
   }, []);
+
+
 
   const scrollToSection = (sectionId) => {
     const element = document.getElementById(sectionId);
@@ -92,16 +108,14 @@ const Hero = () => {
                 Explore Services
                 <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Button>
-              <Link to="/cosmic-scale">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="w-full border-blue-500/50 text-blue-300 hover:bg-blue-500/10"
-                >
-                  <Orbit className="mr-2 w-4 h-4" />
-                  Cosmic Scale
-                </Button>
-              </Link>
+              <Button
+                onClick={() => scrollToSection('contact')}
+                size="lg"
+                variant="outline"
+                className="border-blue-500/50 text-blue-300 hover:bg-blue-500/10"
+              >
+                Get in Touch
+              </Button>
             </div>
           </motion.div>
 
@@ -109,9 +123,9 @@ const Hero = () => {
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative w-full flex justify-center"
+            className="relative h-[500px] w-full"
           >
-            <HeroImage />
+            <CosmicScaleWidget />
           </motion.div>
         </div>
       </div>

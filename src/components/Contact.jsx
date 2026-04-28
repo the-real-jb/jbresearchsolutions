@@ -162,15 +162,9 @@ const Contact = () => {
               </div>
             </div>
 
-            <div className="relative rounded-2xl shadow-xl overflow-hidden border border-slate-700/50 aspect-[16/10]">
-              <iframe
-                title="JB RESEARCH Solutions location — Greenville, SC"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=-82.4540%2C34.8226%2C-82.3340%2C34.8826&layer=mapnik&marker=34.8526%2C-82.3940"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="absolute inset-0 w-full h-full border-0"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-cyan-500/10" />
+            <div className="relative">
+              <img alt="Modern office building representing JB RESEARCH headquarters" className="rounded-2xl shadow-xl" src="https://images.unsplash.com/photo-1631498539536-54cd61318e4d" />
+              <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-cyan-500/10 rounded-2xl" />
             </div>
           </motion.div>
 

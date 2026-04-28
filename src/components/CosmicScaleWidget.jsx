@@ -126,7 +126,6 @@ export default function CosmicScaleWidget() {
     const sliderRef = useRef(null);
     const nameLabelRef = useRef(null);
     const scaleLabelRef = useRef(null);
-    const [hasWebgl, setHasWebgl] = useState(true);
     
     // Refs for animation loop
     const currentZoom = useRef(-0.5);
@@ -137,227 +136,228 @@ export default function CosmicScaleWidget() {
     useEffect(() => {
         if (!mountRef.current) return;
 
-        let renderer;
-        let composer;
-        let frameId;
+        // 1. Scene & Camera
+        const width = mountRef.current.clientWidth;
+        const height = mountRef.current.clientHeight;
 
-        try {
-            // 1. Scene & Camera
-            const width = mountRef.current.clientWidth;
-            const height = mountRef.current.clientHeight;
-            
-            const scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0x050508, 0.03); 
-            scene.background = new THREE.Color(0x050508);
-            sceneRef.current = scene;
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050508, 0.03); // Softer fog for depth
+        scene.background = new THREE.Color(0x050508);
+        sceneRef.current = scene;
 
-            const camera = new THREE.PerspectiveCamera(60, width / height, 0.001, 1000);
-            camera.position.z = 2.5;
+        const camera = new THREE.PerspectiveCamera(60, width / height, 0.001, 1000);
+        camera.position.z = 2.5;
 
-            // 2. Renderer with try-catch for WebGL failures
-            renderer = new THREE.WebGLRenderer({ 
-                antialias: false, 
-                powerPreference: "high-performance",
-                failIfMajorPerformanceCaveat: false 
-            });
-            
-            renderer.setSize(width, height);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            renderer.toneMapping = THREE.ReinhardToneMapping;
-            mountRef.current.appendChild(renderer.domElement);
+        // 2. Renderer with Tone Mapping (Important for Bloom)
+        const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ReinhardToneMapping;
+        mountRef.current.appendChild(renderer.domElement);
 
-            // 3. Post-Processing: UNREAL BLOOM
-            const renderScene = new RenderPass(scene, camera);
-            const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 1.5, 0.4, 0.85);
-            bloomPass.threshold = 0; 
-            bloomPass.strength = 1.2; 
-            bloomPass.radius = 0.5;   
+        // 3. Post-Processing: UNREAL BLOOM
+        const renderScene = new RenderPass(scene, camera);
 
-            composer = new EffectComposer(renderer);
-            composer.addPass(renderScene);
-            composer.addPass(bloomPass);
-            composerRef.current = composer;
+        // Resolution, Strength, Radius, Threshold
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 1.5, 0.4, 0.85);
+        bloomPass.threshold = 0; // Bloom everything slightly
+        bloomPass.strength = 1.2; // Intensity
+        bloomPass.radius = 0.5;   // Spread
 
-            // 4. Lights
-            const ambientLight = new THREE.AmbientLight(0x202020); 
-            scene.add(ambientLight);
-            
-            const pointLight = new THREE.PointLight(0xffffff, 1.5, 50);
-            camera.add(pointLight);
-            scene.add(camera);
+        const composer = new EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+        composerRef.current = composer;
 
-            // 5. Build Objects
-            const sceneObjects = [];
+        // 4. Lights
+        const ambientLight = new THREE.AmbientLight(0x202020);
+        scene.add(ambientLight);
 
-            OBJECTS_DATA.forEach(objData => {
-                const group = new THREE.Group();
-                group.userData = { ...objData };
+        // Key light
+        const pointLight = new THREE.PointLight(0xffffff, 1.5, 50);
+        camera.add(pointLight);
+        scene.add(camera);
 
-                if (objData.type === 'proton') {
-                    const geom = new THREE.SphereGeometry(0.4, 16, 16);
-                    const matRed = new THREE.MeshStandardMaterial({color: 0xff0000, emissive: 0xaa0000, emissiveIntensity: 2});
-                    const matBlue = new THREE.MeshStandardMaterial({color: 0x0000ff, emissive: 0x0000aa, emissiveIntensity: 2});
-                    const q1 = new THREE.Mesh(geom, matRed); q1.position.set(0.3, -0.2, 0);
-                    const q2 = new THREE.Mesh(geom, matRed); q2.position.set(-0.3, -0.2, 0);
-                    const q3 = new THREE.Mesh(geom, matBlue); q3.position.set(0, 0.4, 0.2);
-                    group.add(q1, q2, q3);
-                    group.add(new THREE.Mesh(new THREE.SphereGeometry(1.2, 32, 32), new THREE.MeshBasicMaterial({color: 0xffaa00, transparent: true, opacity: 0.1, wireframe: true})));
-                } 
-                else if (objData.type === 'atom') {
-                    group.add(new THREE.Mesh(new THREE.SphereGeometry(0.15), new THREE.MeshBasicMaterial({color: 0xff00ff})));
-                    const ringGeo = new THREE.TorusGeometry(1, 0.02, 16, 64);
-                    const ringMat = new THREE.MeshBasicMaterial({color: 0x00ffff, transparent: true, opacity: 0.6});
-                    const r1 = new THREE.Mesh(ringGeo, ringMat);
-                    const r2 = new THREE.Mesh(ringGeo, ringMat); r2.rotation.x = Math.PI/2;
-                    const r3 = new THREE.Mesh(ringGeo, ringMat); r3.rotation.y = Math.PI/2;
-                    group.add(r1, r2, r3);
+        // 5. Build Objects
+        const sceneObjects = [];
+
+        OBJECTS_DATA.forEach(objData => {
+            const group = new THREE.Group();
+            group.userData = { ...objData };
+
+            if (objData.type === 'proton') {
+                // Quarks with Emissive material for Bloom
+                const geom = new THREE.SphereGeometry(0.4, 16, 16);
+                const matRed = new THREE.MeshStandardMaterial({color: 0xff0000, emissive: 0xaa0000, emissiveIntensity: 2});
+                const matBlue = new THREE.MeshStandardMaterial({color: 0x0000ff, emissive: 0x0000aa, emissiveIntensity: 2});
+
+                const q1 = new THREE.Mesh(geom, matRed); q1.position.set(0.3, -0.2, 0);
+                const q2 = new THREE.Mesh(geom, matRed); q2.position.set(-0.3, -0.2, 0);
+                const q3 = new THREE.Mesh(geom, matBlue); q3.position.set(0, 0.4, 0.2);
+                group.add(q1, q2, q3);
+
+                // Energy Shell
+                const shell = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.2, 32, 32),
+                    new THREE.MeshBasicMaterial({color: 0xffaa00, transparent: true, opacity: 0.1, wireframe: true})
+                );
+                group.add(shell);
+            }
+            else if (objData.type === 'atom') {
+                // Nucleus
+                group.add(new THREE.Mesh(new THREE.SphereGeometry(0.15), new THREE.MeshBasicMaterial({color: 0xff00ff})));
+                // Electrons
+                const ringGeo = new THREE.TorusGeometry(1, 0.02, 16, 64);
+                const ringMat = new THREE.MeshBasicMaterial({color: 0x00ffff, transparent: true, opacity: 0.6});
+                const r1 = new THREE.Mesh(ringGeo, ringMat);
+                const r2 = new THREE.Mesh(ringGeo, ringMat); r2.rotation.x = Math.PI/2;
+                const r3 = new THREE.Mesh(ringGeo, ringMat); r3.rotation.y = Math.PI/2;
+                group.add(r1, r2, r3);
+            }
+            else if (objData.type === 'dna') {
+                const strandLen = 20; const radius = 0.5;
+                const matA = new THREE.MeshLambertMaterial({color: 0xff2222});
+                const matB = new THREE.MeshLambertMaterial({color: 0x2222ff});
+                const geo = new THREE.SphereGeometry(0.08, 8, 8);
+
+                for(let i=0; i<strandLen; i++) {
+                    const t = i / strandLen;
+                    const angle = t * Math.PI * 4;
+                    const y = (t - 0.5) * 4;
+                    const b1 = new THREE.Mesh(geo, matA); b1.position.set(Math.cos(angle)*radius, y, Math.sin(angle)*radius);
+                    const b2 = new THREE.Mesh(geo, matB); b2.position.set(Math.cos(angle + Math.PI)*radius, y, Math.sin(angle + Math.PI)*radius);
+                    group.add(b1, b2);
                 }
-                else if (objData.type === 'dna') {
-                    const strandLen = 20; const radius = 0.5;
-                    const matA = new THREE.MeshLambertMaterial({color: 0xff2222});
-                    const matB = new THREE.MeshLambertMaterial({color: 0x2222ff});
-                    const geo = new THREE.SphereGeometry(0.08, 8, 8);
-                    for(let i=0; i<strandLen; i++) {
-                        const t = i / strandLen;
-                        const angle = t * Math.PI * 4;
-                        const y = (t - 0.5) * 4;
-                        const b1 = new THREE.Mesh(geo, matA); b1.position.set(Math.cos(angle)*radius, y, Math.sin(angle)*radius);
-                        const b2 = new THREE.Mesh(geo, matB); b2.position.set(Math.cos(angle + Math.PI)*radius, y, Math.sin(angle + Math.PI)*radius);
-                        group.add(b1, b2);
-                    }
-                    group.rotation.z = Math.PI / 4;
-                }
-                else if (objData.type === 'ball') {
-                    group.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), new THREE.MeshStandardMaterial({map: createGridTexture(), roughness: 0.2})));
-                }
-                else if (objData.type === 'earth') {
-                    group.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshPhongMaterial({map: createEarthTexture(), specular: 0x111111, shininess: 10})));
-                    group.add(new THREE.Mesh(new THREE.SphereGeometry(1.03, 32, 32), new THREE.MeshBasicMaterial({color: 0x4488ff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending})));
-                }
-                else if (objData.type === 'sun') {
-                    group.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshBasicMaterial({ map: createNoiseTexture() })));
-                    group.add(new THREE.Mesh(new THREE.SphereGeometry(1.2, 32, 32), new THREE.MeshBasicMaterial({color: 0xffaa00, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending})));
-                }
-                else if (objData.type === 'solar') {
-                    const orbitMat = new THREE.LineBasicMaterial({color: 0x888888, transparent: true, opacity: 0.3});
-                    [1.5, 2.5, 3.5, 5.0].forEach(r => {
-                        const torus = new THREE.TorusGeometry(r, 0.01, 16, 64);
-                        torus.rotateX(Math.PI/2);
-                        group.add(new THREE.Mesh(torus, orbitMat));
-                    });
-                    group.add(new THREE.Mesh(new THREE.SphereGeometry(0.1), new THREE.MeshBasicMaterial({color:0xffaa00})));
-                }
-                else if (objData.type === 'galaxy') {
-                    const galaxy = createGalaxyParticles();
-                    galaxy.rotation.x = Math.PI / 3;
-                    group.add(galaxy);
-                }
-                else if (objData.type === 'universe') {
-                    group.add(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 32), new THREE.MeshBasicMaterial({color: 0x8800ff, wireframe: true, transparent: true, opacity: 0.15})));
-                }
+                group.rotation.z = Math.PI / 4;
+            }
+            else if (objData.type === 'ball') {
+                group.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), new THREE.MeshStandardMaterial({map: createGridTexture(), roughness: 0.2})));
+            }
+            else if (objData.type === 'earth') {
+                // Earth needs to be less emissive to not look like a star
+                const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshPhongMaterial({map: createEarthTexture(), specular: 0x111111, shininess: 10}));
+                group.add(mesh);
+                // Atmosphere
+                group.add(new THREE.Mesh(new THREE.SphereGeometry(1.03, 32, 32), new THREE.MeshBasicMaterial({color: 0x4488ff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending})));
+            }
+            else if (objData.type === 'sun') {
+                // High Emissive Intensity for extreme bloom
+                const sunGeo = new THREE.SphereGeometry(1, 48, 48);
+                const sunMat = new THREE.MeshBasicMaterial({ map: createNoiseTexture() });
+                const mesh = new THREE.Mesh(sunGeo, sunMat);
 
-                scene.add(group);
-                sceneObjects.push(group);
-            });
-
-            // 6. Starfield
-            const starGeo = new THREE.BufferGeometry();
-            const starPos = new Float32Array(3000 * 3);
-            for(let i=0; i<9000; i++) starPos[i] = (Math.random() - 0.5) * 80;
-            starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-            const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({color:0xffffff, size: 0.04, transparent: true, opacity: 0.6}));
-            scene.add(starField);
-
-            // 7. Loop
-            const animate = () => {
-                frameId = requestAnimationFrame(animate);
-                currentZoom.current += (targetZoom.current - currentZoom.current) * 0.08;
-                
-                if (scaleLabelRef.current) {
-                    const power = Math.floor(currentZoom.current);
-                    scaleLabelRef.current.innerText = `10^${power} meters`;
-                }
-                if (nameLabelRef.current) {
-                    let closestObj = OBJECTS_DATA[0];
-                    let minDiff = 1000;
-                    sceneObjects.forEach(obj => {
-                        const diff = Math.abs(obj.userData.scaleExp - currentZoom.current);
-                        if(diff < minDiff) { minDiff = diff; closestObj = obj.userData; }
-                    });
-                    nameLabelRef.current.innerText = closestObj.name;
-                }
-
-                sceneObjects.forEach(group => {
-                    const scaleDiff = group.userData.scaleExp - currentZoom.current;
-                    const renderScale = Math.pow(10, scaleDiff);
-                    group.scale.setScalar(renderScale);
-                    if (renderScale > 500 || renderScale < 0.0001) {
-                        group.visible = false;
-                    } else {
-                        group.visible = true;
-                        if (group.userData.type !== 'ball') group.rotation.y += 0.002;
-                        if(group.userData.type === 'galaxy') {
-                            group.children[0].material.opacity = Math.min(1, renderScale * 5);
-                        }
-                    }
+                // Corona glow
+                const corona = new THREE.Mesh(new THREE.SphereGeometry(1.2, 32, 32), new THREE.MeshBasicMaterial({color: 0xffaa00, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending}));
+                group.add(mesh, corona);
+            }
+            else if (objData.type === 'solar') {
+                const orbitMat = new THREE.LineBasicMaterial({color: 0x888888, transparent: true, opacity: 0.3});
+                [1.5, 2.5, 3.5, 5.0].forEach(r => {
+                    const geo = new THREE.TorusGeometry(r, 0.01, 16, 64);
+                    geo.rotateX(Math.PI/2);
+                    group.add(new THREE.Mesh(geo, orbitMat));
                 });
+                group.add(new THREE.Mesh(new THREE.SphereGeometry(0.1), new THREE.MeshBasicMaterial({color:0xffaa00})));
+            }
+            else if (objData.type === 'galaxy') {
+                const galaxy = createGalaxyParticles();
+                galaxy.rotation.x = Math.PI / 3;
+                group.add(galaxy);
+            }
+            else if (objData.type === 'universe') {
+                group.add(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 32), new THREE.MeshBasicMaterial({color: 0x8800ff, wireframe: true, transparent: true, opacity: 0.15})));
+            }
 
-                starField.rotation.y = currentZoom.current * 0.02;
-                composer.render();
-            };
-            animate();
+            scene.add(group);
+            sceneObjects.push(group);
+        });
 
-            // 8. Resize Handler
-            const handleResize = () => {
-                if (!mountRef.current) return;
-                const w = mountRef.current.clientWidth;
-                const h = mountRef.current.clientHeight;
-                camera.aspect = w / h;
-                camera.updateProjectionMatrix();
-                renderer.setSize(w, h);
-                composer.setSize(w, h);
-            };
-            window.addEventListener('resize', handleResize);
+        // 6. Starfield (Background)
+        const starGeo = new THREE.BufferGeometry();
+        const starPos = new Float32Array(3000 * 3);
+        for(let i=0; i<9000; i++) starPos[i] = (Math.random() - 0.5) * 80;
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({color:0xffffff, size: 0.04, transparent: true, opacity: 0.6}));
+        scene.add(starField);
 
-            return () => {
-                window.removeEventListener('resize', handleResize);
-                cancelAnimationFrame(frameId);
-                if (mountRef.current && renderer.domElement) {
-                    mountRef.current.removeChild(renderer.domElement);
+        // 7. Loop
+        let frameId;
+        const animate = () => {
+            frameId = requestAnimationFrame(animate);
+
+            // Smooth Interpolation
+            currentZoom.current += (targetZoom.current - currentZoom.current) * 0.08;
+            
+            // --- Update UI ---
+            if (scaleLabelRef.current) {
+                const power = Math.floor(currentZoom.current);
+                scaleLabelRef.current.innerText = `10^${power} meters`;
+            }
+            if (nameLabelRef.current) {
+                let closestObj = OBJECTS_DATA[0];
+                let minDiff = 1000;
+                sceneObjects.forEach(obj => {
+                    const diff = Math.abs(obj.userData.scaleExp - currentZoom.current);
+                    if(diff < minDiff) { minDiff = diff; closestObj = obj.userData; }
+                });
+                nameLabelRef.current.innerText = closestObj.name;
+            }
+
+            // --- Update Scales ---
+            sceneObjects.forEach(group => {
+                const scaleDiff = group.userData.scaleExp - currentZoom.current;
+                const renderScale = Math.pow(10, scaleDiff);
+                group.scale.setScalar(renderScale);
+
+                // Visibility Logic
+                if (renderScale > 500 || renderScale < 0.0001) {
+                    group.visible = false;
+                } else {
+                    group.visible = true;
+                    if (group.userData.type !== 'ball') group.rotation.y += 0.002;
+
+                    // Specific Logic for Galaxy fade in
+                    if(group.userData.type === 'galaxy') {
+                        group.children[0].material.opacity = Math.min(1, renderScale * 5);
+                    }
                 }
-                renderer.dispose();
-                composer.dispose();
-            };
-        } catch (e) {
-            console.warn("WebGL initialization failed, falling back to static view:", e);
-            setHasWebgl(false);
-            return () => {
-                if (frameId) cancelAnimationFrame(frameId);
-            };
-        }
+            });
+
+            // Parallax
+            starField.rotation.y = currentZoom.current * 0.02;
+
+            // RENDER VIA COMPOSER (Not Renderer)
+            composer.render();
+        };
+        animate();
+
+        // 8. Resize Handler
+        const handleResize = () => {
+            if (!mountRef.current) return;
+            const w = mountRef.current.clientWidth;
+            const h = mountRef.current.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+            composer.setSize(w, h); // Resize composer too!
+        };
+        window.addEventListener('resize', handleResize);
+
+        // Cleanup
+        return () => {
+            window.removeEventListener('resize', handleResize);
+            cancelAnimationFrame(frameId);
+            if (mountRef.current && renderer.domElement) {
+                mountRef.current.removeChild(renderer.domElement);
+            }
+            renderer.dispose();
+            composer.dispose(); // Important!
+        };
     }, []);
 
     const handleSliderChange = (e) => {
         targetZoom.current = parseFloat(e.target.value);
     };
-
-    if (!hasWebgl) {
-        return (
-            <div className="relative w-full h-full bg-slate-900 overflow-hidden rounded-xl shadow-2xl flex items-center justify-center p-8 text-center border border-blue-500/20">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-900/40 via-transparent to-cyan-900/40" />
-                <div className="relative z-10 space-y-4">
-                    <div className="w-20 h-20 mx-auto rounded-full bg-blue-500/10 flex items-center justify-center">
-                        <div className="w-12 h-12 rounded-full border-2 border-blue-400/30 border-t-blue-400 animate-spin" />
-                    </div>
-                    <h3 className="text-xl font-bold text-blue-300">Experience Initializing</h3>
-                    <p className="text-gray-400 text-sm max-w-xs">
-                        We're optimizing your viewing experience. 
-                        Our interactive scale model requires hardware acceleration which appears to be limited on this system.
-                    </p>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div className="relative w-full h-full bg-black overflow-hidden rounded-xl shadow-2xl font-mono">
