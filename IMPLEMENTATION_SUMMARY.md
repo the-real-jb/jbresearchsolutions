@@ -36,10 +36,18 @@ The contact form for `jbresearchsolutions` has been successfully implemented wit
 
 ### Frontend Files
 
-- ✅ `src/components/Contact.jsx` - Updated with API integration
+- ✅ `src/components/Contact.jsx` - API integration; office stock photo replaced with an OpenStreetMap embed centered on Greenville, SC
 - ✅ `src/config/emailConfig.js` - SMTP configuration (for future use)
 - ✅ `src/config/README.md` - Comprehensive setup documentation
 - ✅ `test-contact-form.html` - Test page and status dashboard
+
+### Routing & Blog (added post-initial-implementation)
+
+- ✅ `src/App.jsx` - `BrowserRouter` wraps `Header` + `<Routes>` + `Footer`; routes `/`, `/blog`, `/blog/:slug`
+- ✅ `src/pages/HomePage.jsx` - Composes `Hero`/`Services`/`About`/`CallToActions`/`Contact`; holds home-page `<Helmet>`
+- ✅ `src/pages/BlogPage.jsx` - Blog index (card grid)
+- ✅ `src/pages/BlogPostPage.jsx` - Renders typed content blocks from `blogPosts.js`
+- ✅ `src/content/blogPosts.js` - Static post data (see `CLAUDE.md` for block schema)
 
 ### Dependencies Added
 
