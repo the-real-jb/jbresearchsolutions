@@ -40,10 +40,9 @@ node test_cors.js          # standalone CORS allow-list sanity check; exits non-
 
 1. **Required env vars are validated before `dotenv.config()` is called.** The check reads `process.env` for `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL`, `TO_EMAIL` and calls `process.exit(1)` if any are missing. Because this happens before `dotenv.config()`, values from `backend/.env` are not yet loaded — the process only starts if those four vars are already present in the real environment. Any change to env-var handling needs to account for this ordering.
 2. **CORS allow-list lives in `backend/utils/corsOrigins.js`**, which hard-codes `http://localhost:3000`, `https://jbresearchsolutions.com`, and `https://www.jbresearchsolutions.com`, then merges in a comma-separated `ALLOWED_ORIGINS` env var. Requests with no `Origin` header are allowed. `backend/test_cors.js` exercises this helper directly.
-3. **TLS behavior** is controlled by `SMTP_TLS_REJECT_UNAUTHORIZED` (default: reject unauthorized). Set to `'false'` only when pointing at a server with a self-signed cert.
-4. `SMTP_SECURE` is auto-enabled when port is 465 unless explicitly set to `'false'`.
-5. The `/api/contact` handler validates `name`, `email`, `message` as required and checks email format with a basic regex before sending an HTML email built inline in `server.js`. There is no rate limiting.
-6. `.env` files are gitignored (`backend/.env`, root `.env`). Use `backend/.env.example` as the template.
+3. `SMTP_SECURE` is auto-enabled when port is 465 unless explicitly set to `'false'`.
+4. The `/api/contact` handler validates `name`, `email`, `message` as required and checks email format with a basic regex before sending an HTML email built inline in `server.js`. There is no rate limiting.
+5. `.env` files are gitignored (`backend/.env`, root `.env`). Use `backend/.env.example` as the template.
 
 ## Frontend Architecture Notes
 
