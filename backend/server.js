@@ -55,7 +55,12 @@ const smtpSecure = process.env.SMTP_SECURE === 'true' || (smtpPort === 465 && pr
 const smtpConfig = {
   host: smtpHost,
   port: smtpPort,
-  secure: smtpSecure
+  secure: smtpSecure,
+  tls: {
+    // Accept self-signed certificates (for localhost with self-signed cert)
+    // Remove this after getting proper Let's Encrypt certificate
+    rejectUnauthorized: process.env.SMTP_TLS_REJECT_UNAUTHORIZED !== 'false'
+  }
 };
 
 if (smtpUser && smtpPass) {
@@ -69,7 +74,8 @@ console.log('SMTP Config:', {
   host: smtpConfig.host,
   port: smtpConfig.port,
   secure: smtpConfig.secure,
-  auth: smtpConfig.auth ? { user: smtpConfig.auth.user, pass: '****' } : 'None'
+  auth: smtpConfig.auth ? { user: smtpConfig.auth.user, pass: '****' } : 'None',
+  tls: smtpConfig.tls
 });
 
 // Create transporter

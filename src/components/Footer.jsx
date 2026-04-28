@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Github, Linkedin, Twitter } from 'lucide-react';
 
@@ -15,30 +14,15 @@ const Footer = () => {
   const footerLinks = [
     {
       title: 'Services',
-      links: [
-        { label: 'AI in SDLC', href: '/#services' },
-        { label: 'AI Agents', href: '/#services' },
-        { label: 'Site Reliability', href: '/#services' },
-        { label: 'Testing Solutions', href: '/#services' },
-      ],
+      links: ['AI in SDLC', 'AI Agents', 'Site Reliability', 'Testing Solutions'],
     },
     {
       title: 'Company',
-      links: [
-        { label: 'About Us', href: '/#about' },
-        { label: 'Contact', href: '/#contact' },
-        { label: 'Blog', to: '/blog' },
-        { label: 'Careers', comingSoon: true },
-      ],
+      links: ['About Us', 'Careers', 'Blog', 'Contact'],
     },
     {
       title: 'Resources',
-      links: [
-        { label: 'Case Studies', comingSoon: true },
-        { label: 'Documentation', comingSoon: true },
-        { label: 'Whitepapers', comingSoon: true },
-        { label: 'Support', comingSoon: true },
-      ],
+      links: ['Documentation', 'Case Studies', 'Whitepapers', 'Support'],
     },
   ];
 
@@ -79,39 +63,16 @@ const Footer = () => {
             <div key={index}>
               <span className="text-white font-semibold mb-4 block">{section.title}</span>
               <ul className="space-y-2">
-                {section.links.map((link, linkIndex) => {
-                  if (link.comingSoon) {
-                    return (
-                      <li key={linkIndex}>
-                        <span className="text-gray-500/60 cursor-default">
-                          {link.label} <span className="text-xs">(Coming Soon)</span>
-                        </span>
-                      </li>
-                    );
-                  }
-                  if (link.to) {
-                    return (
-                      <li key={linkIndex}>
-                        <Link
-                          to={link.to}
-                          className="text-gray-400 hover:text-blue-400 transition-colors"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    );
-                  }
-                  return (
-                    <li key={linkIndex}>
-                      <a
-                        href={link.href}
-                        className="text-gray-400 hover:text-blue-400 transition-colors"
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  );
-                })}
+                {section.links.map((link, linkIndex) => (
+                  <li key={linkIndex}>
+                    <a
+                      href="#"
+                      className="text-gray-400 hover:text-blue-400 transition-colors"
+                    >
+                      {link}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
           ))}
