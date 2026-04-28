@@ -45,7 +45,7 @@ Create a `.env` file in the root directory:
 ### Backend
 Create a `.env` file in the `backend/` directory (see `.env.example`):
 - `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL`, `TO_EMAIL`: **Required** for the server to start.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_TLS_REJECT_UNAUTHORIZED`: SMTP configuration.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`: SMTP configuration.
 - `ALLOWED_ORIGINS`: Comma-separated list of additional CORS origins.
 - `PORT`: Server port (default: 3001).
 
