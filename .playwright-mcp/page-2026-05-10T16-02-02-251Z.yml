@@ -1,0 +1,261 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - navigation [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7] [cursor=pointer]: JB RESEARCH
+        - generic [ref=e8]:
+          - button "Services" [ref=e9] [cursor=pointer]
+          - button "About" [ref=e10] [cursor=pointer]
+          - button "Contact" [ref=e11] [cursor=pointer]
+          - button "Get Started" [ref=e12] [cursor=pointer]
+  - generic [ref=e67]:
+    - generic [ref=e68]:
+      - generic [ref=e69]:
+        - img [ref=e70]
+        - generic [ref=e72]: AI-Powered Solutions
+      - heading "Transform Your Development Lifecycle" [level=1] [ref=e73]:
+        - text: Transform Your
+        - generic [ref=e74]: Development Lifecycle
+      - paragraph [ref=e75]: Expert consulting services in AI integration, automation, and testing. We help you build smarter, faster, and more reliable software systems.
+      - generic [ref=e76]:
+        - button "Explore Services" [ref=e77] [cursor=pointer]:
+          - text: Explore Services
+          - img [ref=e78]
+        - button "Get in Touch" [ref=e80] [cursor=pointer]
+    - generic [ref=e85]:
+      - heading "Beach Ball" [level=2] [ref=e86]
+      - generic [ref=e87]: 10^-1 meters
+      - generic [ref=e88]:
+        - generic [ref=e89]: MICRO
+        - slider [ref=e90] [cursor=pointer]: "-0.5"
+        - generic [ref=e91]: MACRO
+  - generic [ref=e94]:
+    - generic [ref=e95]:
+      - heading "Our Services" [level=2] [ref=e96]
+      - paragraph [ref=e97]: Comprehensive consulting solutions to modernize your development practices and accelerate innovation
+    - generic [ref=e98]:
+      - generic [ref=e100]:
+        - img [ref=e102]
+        - heading "AI in SDLC" [level=3] [ref=e105]
+        - paragraph [ref=e106]: Integrate artificial intelligence throughout your software development lifecycle to enhance productivity, code quality, and decision-making.
+        - list [ref=e107]:
+          - listitem [ref=e108]: Code generation
+          - listitem [ref=e110]: Automated reviews
+          - listitem [ref=e112]: Predictive analytics
+          - listitem [ref=e114]: Smart documentation
+        - button "Learn More" [ref=e116] [cursor=pointer]:
+          - text: Learn More
+          - img [ref=e117]
+      - generic [ref=e120]:
+        - img [ref=e122]
+        - heading "AI Agents" [level=3] [ref=e125]
+        - paragraph [ref=e126]: Build intelligent agents that automate complex workflows, handle customer interactions, and streamline business processes.
+        - list [ref=e127]:
+          - listitem [ref=e128]: Custom agent development
+          - listitem [ref=e130]: Multi-agent systems
+          - listitem [ref=e132]: Natural language processing
+          - listitem [ref=e134]: Workflow automation
+        - button "Learn More" [ref=e136] [cursor=pointer]:
+          - text: Learn More
+          - img [ref=e137]
+      - generic [ref=e140]:
+        - img [ref=e142]
+        - heading "Site Reliability Automation" [level=3] [ref=e144]
+        - paragraph [ref=e145]: Automate your site reliability engineering practices to ensure maximum uptime, performance, and rapid incident response.
+        - list [ref=e146]:
+          - listitem [ref=e147]: Automated monitoring
+          - listitem [ref=e149]: Self-healing systems
+          - listitem [ref=e151]: Incident management
+          - listitem [ref=e153]: Performance optimization
+        - button "Learn More" [ref=e155] [cursor=pointer]:
+          - text: Learn More
+          - img [ref=e156]
+      - generic [ref=e159]:
+        - img [ref=e161]
+        - heading "Full Stack Testing" [level=3] [ref=e163]
+        - paragraph [ref=e164]: Comprehensive testing solutions using k6 for performance testing and Cypress for end-to-end automation testing.
+        - list [ref=e165]:
+          - listitem [ref=e166]: Load testing with k6
+          - listitem [ref=e168]: E2E testing with Cypress
+          - listitem [ref=e170]: API testing
+          - listitem [ref=e172]: CI/CD integration
+        - button "Learn More" [ref=e174] [cursor=pointer]:
+          - text: Learn More
+          - img [ref=e175]
+      - generic [ref=e178]:
+        - img [ref=e180]
+        - heading "AWS Testing" [level=3] [ref=e182]
+        - paragraph [ref=e183]: Specialized testing services for AWS infrastructure, ensuring your cloud resources are optimized, secure, and reliable.
+        - list [ref=e184]:
+          - listitem [ref=e185]: Infrastructure testing
+          - listitem [ref=e187]: Security audits
+          - listitem [ref=e189]: Cost optimization
+          - listitem [ref=e191]: Compliance validation
+        - button "Learn More" [ref=e193] [cursor=pointer]:
+          - text: Learn More
+          - img [ref=e194]
+      - generic [ref=e197]:
+        - img [ref=e199]
+        - heading "Automation Strategy" [level=3] [ref=e201]
+        - paragraph [ref=e202]: Develop comprehensive automation strategies tailored to your organization's needs and technical landscape.
+        - list [ref=e203]:
+          - listitem [ref=e204]: Process analysis
+          - listitem [ref=e206]: Tool selection
+          - listitem [ref=e208]: Implementation roadmap
+          - listitem [ref=e210]: Team training
+        - button "Learn More" [ref=e212] [cursor=pointer]:
+          - text: Learn More
+          - img [ref=e213]
+  - generic [ref=e218]:
+    - generic [ref=e219]:
+      - heading "About JB RESEARCH" [level=2] [ref=e220]
+      - paragraph [ref=e221]: We are a specialized consulting firm focused on bringing cutting-edge AI and automation technologies to modern software development practices. Our mission is to help organizations transform their development lifecycle through intelligent automation and robust testing strategies.
+      - paragraph [ref=e222]: With deep expertise in AI integration, agent development, site reliability engineering, and comprehensive testing frameworks, we deliver solutions that drive efficiency, reliability, and innovation.
+      - paragraph [ref=e223]: Our team combines technical excellence with practical experience to ensure your automation initiatives deliver measurable business value.
+    - generic [ref=e224]:
+      - img "Team collaboration on AI and automation projects" [ref=e226]
+      - generic [ref=e228]:
+        - generic [ref=e229]:
+          - img [ref=e230]
+          - generic [ref=e233]: 10+
+          - generic [ref=e234]: Years Experience
+        - generic [ref=e235]:
+          - img [ref=e236]
+          - generic [ref=e241]: 50+
+          - generic [ref=e242]: Clients Served
+        - generic [ref=e243]:
+          - img [ref=e244]
+          - generic [ref=e248]: 200+
+          - generic [ref=e249]: Projects Completed
+        - generic [ref=e250]:
+          - img [ref=e251]
+          - generic [ref=e254]: 98%
+          - generic [ref=e255]: Success Rate
+  - generic [ref=e261]:
+    - heading "Ready to Accelerate Your Development Journey?" [level=2] [ref=e262]:
+      - text: Ready to Accelerate Your
+      - text: Development Journey?
+    - paragraph [ref=e263]: Join the forward-thinking companies transforming their SDLC with our AI-driven solutions and expert consulting.
+    - button "Start Your Project" [ref=e265] [cursor=pointer]:
+      - img [ref=e266]
+      - text: Start Your Project
+      - img [ref=e271]
+  - generic [ref=e275]:
+    - generic [ref=e276]:
+      - heading "Get in Touch" [level=2] [ref=e277]
+      - paragraph [ref=e278]: Ready to transform your development process? Let's discuss how we can help you achieve your goals.
+    - generic [ref=e279]:
+      - generic [ref=e280]:
+        - generic [ref=e281]:
+          - heading "Contact Information" [level=3] [ref=e282]
+          - generic [ref=e283]:
+            - generic [ref=e284]:
+              - img [ref=e286]
+              - generic [ref=e289]:
+                - generic [ref=e290]: Email
+                - link "jb@jbresearchsolutions.com" [ref=e291] [cursor=pointer]:
+                  - /url: mailto:jb@jbresearchsolutions.com
+            - generic [ref=e292]:
+              - img [ref=e294]
+              - generic [ref=e296]:
+                - generic [ref=e297]: Phone
+                - link "+1 (864) 810-4039" [ref=e298] [cursor=pointer]:
+                  - /url: tel:+18648104039
+            - generic [ref=e299]:
+              - img [ref=e301]
+              - generic [ref=e304]:
+                - generic [ref=e305]: Location
+                - generic [ref=e306]: Greenville, SC
+        - img "Modern office building representing JB RESEARCH headquarters" [ref=e308]
+      - generic [ref=e311]:
+        - generic [ref=e312]:
+          - generic [ref=e313]: Name
+          - textbox "Name" [ref=e314]:
+            - /placeholder: Your name
+        - generic [ref=e315]:
+          - generic [ref=e316]: Email
+          - textbox "Email" [ref=e317]:
+            - /placeholder: your.email@example.com
+        - generic [ref=e318]:
+          - generic [ref=e319]: Company
+          - textbox "Company" [ref=e320]:
+            - /placeholder: Your company name
+        - generic [ref=e321]:
+          - generic [ref=e322]: Message
+          - textbox "Message" [ref=e323]:
+            - /placeholder: Tell us about your project...
+        - button "Send Message" [ref=e324] [cursor=pointer]:
+          - text: Send Message
+          - img [ref=e325]
+  - contentinfo [ref=e328]:
+    - generic [ref=e329]:
+      - generic [ref=e330]:
+        - generic [ref=e331]:
+          - generic [ref=e332]: JB RESEARCH
+          - paragraph [ref=e333]: Transforming development through AI and automation excellence.
+          - generic [ref=e334]:
+            - link "GitHub" [ref=e335] [cursor=pointer]:
+              - /url: "#"
+              - img [ref=e336]
+            - link "LinkedIn" [ref=e339] [cursor=pointer]:
+              - /url: "#"
+              - img [ref=e340]
+            - link "Twitter" [ref=e344] [cursor=pointer]:
+              - /url: "#"
+              - img [ref=e345]
+        - generic [ref=e347]:
+          - generic [ref=e348]: Services
+          - list [ref=e349]:
+            - listitem [ref=e350]:
+              - link "AI in SDLC" [ref=e351] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e352]:
+              - link "AI Agents" [ref=e353] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e354]:
+              - link "Site Reliability" [ref=e355] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e356]:
+              - link "Testing Solutions" [ref=e357] [cursor=pointer]:
+                - /url: "#"
+        - generic [ref=e358]:
+          - generic [ref=e359]: Company
+          - list [ref=e360]:
+            - listitem [ref=e361]:
+              - link "About Us" [ref=e362] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e363]:
+              - link "Careers" [ref=e364] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e365]:
+              - link "Blog" [ref=e366] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e367]:
+              - link "Contact" [ref=e368] [cursor=pointer]:
+                - /url: "#"
+        - generic [ref=e369]:
+          - generic [ref=e370]: Resources
+          - list [ref=e371]:
+            - listitem [ref=e372]:
+              - link "Documentation" [ref=e373] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e374]:
+              - link "Case Studies" [ref=e375] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e376]:
+              - link "Whitepapers" [ref=e377] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e378]:
+              - link "Support" [ref=e379] [cursor=pointer]:
+                - /url: "#"
+      - generic [ref=e381]:
+        - paragraph [ref=e382]: © 2026 JB RESEARCH. All rights reserved.
+        - generic [ref=e383]:
+          - link "Privacy Policy" [ref=e384] [cursor=pointer]:
+            - /url: "#"
+          - link "Terms of Service" [ref=e385] [cursor=pointer]:
+            - /url: "#"
+          - link "Cookie Policy" [ref=e386] [cursor=pointer]:
+            - /url: "#"
+  - region "Notifications (F8)":
+    - list
