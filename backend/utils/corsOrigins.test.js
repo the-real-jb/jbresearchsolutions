@@ -28,8 +28,13 @@ test('getAllowedOrigins adds a single extra origin', () => {
   const envOrigins = 'https://extra.com';
   const result = getAllowedOrigins(envOrigins);
 
-  assert.strictEqual(result.length, 4);
-  assert.ok(result.includes('https://extra.com'));
+  const expected = [
+    'http://localhost:3000',
+    'https://jbresearchsolutions.com',
+    'https://www.jbresearchsolutions.com',
+    'https://extra.com'
+  ];
+  assert.deepStrictEqual(result, expected);
 });
 
 test('getAllowedOrigins adds multiple extra origins from comma-separated string', () => {
