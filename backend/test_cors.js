@@ -2,13 +2,13 @@ const { getAllowedOrigins } = require('./utils/corsOrigins');
 
 // Mocking environment variable behavior
 const ALLOWED_ORIGINS_ENV = 'https://test.com, , https://another.com';
-const allowedOrigins = getAllowedOrigins(ALLOWED_ORIGINS_ENV);
+const allowedOrigins = new Set(getAllowedOrigins(ALLOWED_ORIGINS_ENV));
 
 const corsOriginChecker = (origin, callback) => {
   // Allow requests with no origin (like mobile apps or curl requests)
   if (!origin) return callback(null, true);
 
-  if (allowedOrigins.indexOf(origin) !== -1) {
+  if (allowedOrigins.has(origin)) {
     callback(null, true);
   } else {
     callback(new Error('Not allowed by CORS'));
