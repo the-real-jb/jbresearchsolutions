@@ -41,9 +41,14 @@ test('getAllowedOrigins adds multiple extra origins from comma-separated string'
   const envOrigins = 'https://extra1.com,https://extra2.com';
   const result = getAllowedOrigins(envOrigins);
 
-  assert.strictEqual(result.length, 5);
-  assert.ok(result.includes('https://extra1.com'));
-  assert.ok(result.includes('https://extra2.com'));
+  const expected = [
+    'http://localhost:3000',
+    'https://jbresearchsolutions.com',
+    'https://www.jbresearchsolutions.com',
+    'https://extra1.com',
+    'https://extra2.com'
+  ];
+  assert.deepStrictEqual(result, expected);
 });
 
 test('getAllowedOrigins trims whitespace from extra origins', () => {
