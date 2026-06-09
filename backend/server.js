@@ -2,10 +2,10 @@
 const express = require('express');
 const cors = require('cors');
 const { Resend } = require('resend');
-const dotenv = require('dotenv');
+require('@dotenvx/dotenvx').config();
 const { getAllowedOrigins } = require('./utils/corsOrigins');
 
-dotenv.config();
+require('@dotenvx/dotenvx').config();
 
 // Validate required environment variables
 const requiredEnvVars = ['RESEND_API_KEY', 'FROM_EMAIL', 'TO_EMAIL'];
