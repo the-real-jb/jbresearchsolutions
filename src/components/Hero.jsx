@@ -2,22 +2,22 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import CosmicScaleWidget from '@/components/CosmicScaleWidget';
-
+// import CosmicScaleWidget from '@/components/CosmicScaleWidget';
+import HeroImage from './HeroImage';
 const Hero = () => {
 
-/**
- * This was modified to imrpve performance by using a more efficient way to generate the particles.
- * The original code was:
- * const particles = useMemo(() =>
- *   [...Array(50)].map(() => ({
- *     left: `${Math.random() * 100}%`,
- *     top: `${Math.random() * 100}%`,
- *     duration: Math.random() * 3 + 2,
- *     delay: Math.random() * 2,
- *   })),
- * []);
- */
+  /**
+   * This was modified to imrpve performance by using a more efficient way to generate the particles.
+   * The original code was:
+   * const particles = useMemo(() =>
+   *   [...Array(50)].map(() => ({
+   *     left: `${Math.random() * 100}%`,
+   *     top: `${Math.random() * 100}%`,
+   *     duration: Math.random() * 3 + 2,
+   *     delay: Math.random() * 2,
+   *   })),
+   * []);
+   */
 
 
   const particles = useMemo(() => {
@@ -46,7 +46,7 @@ const Hero = () => {
   return (
     <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
       <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-slate-900 to-cyan-900/20" />
-      
+
       <div className="absolute inset-0 overflow-hidden">
         {particles.map((particle, i) => (
           <motion.div
@@ -95,7 +95,7 @@ const Hero = () => {
             </h1>
 
             <p className="text-xl text-gray-300 leading-relaxed">
-              Expert consulting services in AI integration, automation, and testing. 
+              Expert consulting services in AI integration, automation, and testing.
               We help you build smarter, faster, and more reliable software systems.
             </p>
 
@@ -125,7 +125,7 @@ const Hero = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="relative h-[500px] w-full"
           >
-            <CosmicScaleWidget />
+            <HeroImage />
           </motion.div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React from 'react'
+// import React from 'react'
 import { useToast, toast } from './use-toast'
 
 // A small component to interact with and render the toast state

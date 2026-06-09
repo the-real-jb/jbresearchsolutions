@@ -1,4 +1,4 @@
-import React from 'react';
+// import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Rocket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ const CallToActions = () => {
       {/* Background with overlay */}
       <div className="absolute inset-0 bg-blue-900/10" />
       <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-cyan-600/10 to-blue-600/10" />
-      
+
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           <motion.div
@@ -34,7 +34,7 @@ const CallToActions = () => {
             <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
               Join the forward-thinking companies transforming their SDLC with our AI-driven solutions and expert consulting.
             </p>
-            
+
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
