@@ -5,6 +5,8 @@ dist/**/*
 
 .playwright-mcp/**/*playwright-report/
 test-results/
+.playwright-cli/
+
 
 # dotenvx: private key files — NEVER commit these
 .env.keys
@@ -15,3 +17,6 @@ backend/.env.keys
 .env.*.local
 backend/.env.local
 backend/.env.*.local
+
+# agent
+.agents/*

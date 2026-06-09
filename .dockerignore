@@ -7,9 +7,9 @@ test-results/
 playwright-report/
 .playwright-mcp/
 
-# Environment & secrets
-.env
-.env.*
+# Dotenvx (encrypted .env)
+.env.keys
+
 
 # Git
 .git/
