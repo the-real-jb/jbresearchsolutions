@@ -81,6 +81,26 @@ Useful tasks via Playwright MCP:
 
 Playwright logs and session data are gitignored (`.playwright-mcp/**/*`). The config itself (`.github/mcp.json`) is tracked.
 
+## Coolify MCP (local only — do not commit)
+
+Coolify has a **built-in read-only MCP server** at `{COOLIFY_URL}/mcp` using Streamable HTTP transport. It gives AI assistants live visibility into infrastructure (servers, projects, apps, databases, services).
+
+Configure it in your **local** MCP client config (e.g. Claude Code, Cursor, Copilot user settings) — not in the repo since it contains credentials:
+
+```json
+{
+  "mcpServers": {
+    "coolify": {
+      "type": "http",
+      "url": "https://YOUR_COOLIFY_URL/mcp",
+      "headers": { "Authorization": "Bearer YOUR_COOLIFY_TOKEN" }
+    }
+  }
+}
+```
+
+Token only needs `read` permission. Start with `get_infrastructure_overview`, then use `list_applications` / `get_application` to inspect the deployed app.
+
 ## CI / GitHub Actions
 
 `.github/workflows/playwright-smoke.yml` runs on every push to `master` in two jobs:
@@ -92,8 +112,8 @@ Playwright logs and session data are gitignored (`.playwright-mcp/**/*`). The co
 
 | Secret | Value |
 |---|---|
-| `COOLIFY_API_TOKEN` | Coolify UI → Keys & Tokens → Create API token |
+| `COOLIFY_API_TOKEN` | Coolify → Security → API Tokens → Create (needs `read` permission only). Token format: `67\|abc...` — include the full string including the number prefix. |
 | `COOLIFY_BASE_URL` | Base URL of your Coolify instance |
 | `COOLIFY_APP_UUID` | App UUID visible in the Coolify app URL or General settings |
 
-If any secret is missing, the deployment gate is skipped with a warning and smoke tests run directly. This lets the workflow function before secrets are configured.
+**⚠️ IP Allowlisting**: If you have Coolify's API IP allowlist enabled (Settings → Advanced), leave it blank or the GitHub Actions runner IPs (which rotate constantly) will be blocked with 403. Bearer token auth is sufficient protection.
