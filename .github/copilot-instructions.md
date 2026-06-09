@@ -80,3 +80,20 @@ Useful tasks via Playwright MCP:
 - Validate scroll-navigation links (`#services`, `#about`, `#contact`) resolve
 
 Playwright logs and session data are gitignored (`.playwright-mcp/**/*`). The config itself (`.github/mcp.json`) is tracked.
+
+## CI / GitHub Actions
+
+`.github/workflows/playwright-smoke.yml` runs on every push to `master` in two jobs:
+
+1. **`wait-for-coolify`** — polls the Coolify API until the deployment reaches a terminal state (`finished` / `failed` / `cancelled-by-user`). Fails the workflow immediately if Coolify's build fails, so smoke tests never run against stale code.
+2. **`smoke`** — runs Playwright smoke tests against `https://jbresearchsolutions.com` only after a confirmed successful deploy.
+
+**Required GitHub repository secrets** (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+|---|---|
+| `COOLIFY_API_TOKEN` | Coolify UI → Keys & Tokens → Create API token |
+| `COOLIFY_BASE_URL` | Base URL of your Coolify instance |
+| `COOLIFY_APP_UUID` | App UUID visible in the Coolify app URL or General settings |
+
+If any secret is missing, the deployment gate is skipped with a warning and smoke tests run directly. This lets the workflow function before secrets are configured.

@@ -1,15 +1,13 @@
 name: Playwright Smoke Tests
 
 on:
-  # Triggered by Coolify post-deployment webhook.
-  # Configure Coolify to POST to:
-  #   https://api.github.com/repos/the-real-jb/jbresearchsolutions/dispatches
-  # with body: {"event_type":"coolify-deploy-complete"}
-  # and header: Authorization: Bearer <GITHUB_DISPATCH_TOKEN>
-  repository_dispatch:
-    types: [coolify-deploy-complete]
+  # Primary trigger: runs on every push to master.
+  # Checks Coolify deployment status before running smoke tests so a failed
+  # build is caught immediately — tests never run against stale code.
+  push:
+    branches: [master]
 
-  # Manual trigger — useful for ad-hoc checks or testing the workflow itself.
+  # Fallback: manual trigger for ad-hoc smoke runs against any URL.
   workflow_dispatch:
     inputs:
       base_url:
@@ -17,11 +15,116 @@ on:
         required: false
         default: 'https://jbresearchsolutions.com'
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Required GitHub Secrets (repo Settings → Secrets and variables → Actions):
+#
+#   COOLIFY_API_TOKEN  — Coolify API token (Coolify UI → Keys & Tokens)
+#   COOLIFY_BASE_URL   — Base URL of your Coolify instance (e.g. https://coolify.example.com)
+#   COOLIFY_APP_UUID   — Application UUID (visible in the Coolify app URL or General settings)
+#
+# If any secret is absent the deployment-check job is skipped and smoke tests
+# run against the live site directly (same behaviour as before).
+# ─────────────────────────────────────────────────────────────────────────────
+
 jobs:
+  # ── Job 1: wait for Coolify to finish deploying ───────────────────────────
+  wait-for-coolify:
+    name: Wait for Coolify deployment
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    timeout-minutes: 20
+    outputs:
+      status: ${{ steps.poll.outputs.status }}
+
+    steps:
+      - name: Poll Coolify until deployment reaches a terminal state
+        id: poll
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL:   ${{ secrets.COOLIFY_BASE_URL }}
+          APP_UUID:      ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          # Gracefully degrade if secrets aren't configured yet
+          if [ -z "$COOLIFY_TOKEN" ] || [ -z "$COOLIFY_URL" ] || [ -z "$APP_UUID" ]; then
+            echo "::warning::Coolify API secrets not configured — skipping deployment gate. Add COOLIFY_API_TOKEN, COOLIFY_BASE_URL, and COOLIFY_APP_UUID to repo secrets to enable it."
+            echo "status=secrets_missing" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Waiting 30s for Coolify to pick up the push..."
+          sleep 30
+
+          # ── Step 1: find the latest deployment UUID ──────────────────────
+          DEPLOYMENT_UUID=""
+          for i in $(seq 1 10); do
+            RESPONSE=$(curl -sf \
+              -H "Authorization: Bearer $COOLIFY_TOKEN" \
+              "$COOLIFY_URL/api/v1/deployments/applications/$APP_UUID?take=1" 2>/dev/null || echo "")
+
+            DEPLOYMENT_UUID=$(echo "$RESPONSE" | jq -r '.[0].deployment_uuid // empty' 2>/dev/null || echo "")
+
+            if [ -n "$DEPLOYMENT_UUID" ]; then
+              echo "Found deployment: $DEPLOYMENT_UUID"
+              break
+            fi
+            echo "Attempt $i/10: deployment not visible yet — retrying in 15s..."
+            sleep 15
+          done
+
+          if [ -z "$DEPLOYMENT_UUID" ]; then
+            echo "::error::No deployment found in Coolify for app $APP_UUID — check COOLIFY_APP_UUID is correct."
+            echo "status=not_found" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+          # ── Step 2: poll until terminal state (max ~10 min) ──────────────
+          for i in $(seq 1 40); do
+            DEPLOYMENT=$(curl -sf \
+              -H "Authorization: Bearer $COOLIFY_TOKEN" \
+              "$COOLIFY_URL/api/v1/deployments/$DEPLOYMENT_UUID" 2>/dev/null || echo "{}")
+
+            STATUS=$(echo "$DEPLOYMENT" | jq -r '.status // "unknown"' 2>/dev/null || echo "unknown")
+            echo "Attempt $i/40 — Coolify deployment status: $STATUS"
+
+            case "$STATUS" in
+              finished)
+                echo "::notice::✅ Coolify deployment finished successfully"
+                echo "status=finished" >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+              failed|cancelled-by-user)
+                echo "::error::❌ Coolify deployment $STATUS — aborting smoke tests"
+                echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+                exit 1
+                ;;
+              queued|in_progress)
+                sleep 15
+                ;;
+              *)
+                echo "Unknown status '$STATUS' — retrying in 10s..."
+                sleep 10
+                ;;
+            esac
+          done
+
+          echo "::error::Timed out after 10 minutes waiting for Coolify deployment to complete"
+          echo "status=timeout" >> "$GITHUB_OUTPUT"
+          exit 1
+
+  # ── Job 2: run Playwright smoke tests ────────────────────────────────────
   smoke:
     name: Smoke tests (${{ github.event.inputs.base_url || 'https://jbresearchsolutions.com' }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    needs: [wait-for-coolify]
+    # Run when:
+    #   • push: deployment check passed (finished or secrets_missing)
+    #   • workflow_dispatch: deployment check was skipped entirely
+    if: |
+      always() && (
+        needs.wait-for-coolify.result == 'success' ||
+        needs.wait-for-coolify.result == 'skipped'
+      )
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
@@ -36,23 +139,6 @@ jobs:
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
-
-      - name: Wait for site to be healthy
-        env:
-          BASE_URL: ${{ github.event.inputs.base_url || 'https://jbresearchsolutions.com' }}
-        run: |
-          echo "Waiting for $BASE_URL to be ready..."
-          for i in $(seq 1 24); do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$BASE_URL")
-            if [ "$STATUS" = "200" ]; then
-              echo "Site is up (attempt $i) — HTTP $STATUS"
-              exit 0
-            fi
-            echo "Attempt $i/24 — HTTP $STATUS, retrying in 10s..."
-            sleep 10
-          done
-          echo "Site did not become healthy after 4 minutes"
-          exit 1
 
       - name: Run smoke tests
         env:
