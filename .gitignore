@@ -3,4 +3,5 @@ misc/**/*
 backend/.env
 dist/**/*
 .env
-.playwright-mcp/**/*
+.playwright-mcp/**/*playwright-report/
+test-results/

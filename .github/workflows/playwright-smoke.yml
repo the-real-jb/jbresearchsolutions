@@ -1,0 +1,68 @@
+name: Playwright Smoke Tests
+
+on:
+  # Triggered by Coolify post-deployment webhook.
+  # Configure Coolify to POST to:
+  #   https://api.github.com/repos/the-real-jb/jbresearchsolutions/dispatches
+  # with body: {"event_type":"coolify-deploy-complete"}
+  # and header: Authorization: Bearer <GITHUB_DISPATCH_TOKEN>
+  repository_dispatch:
+    types: [coolify-deploy-complete]
+
+  # Manual trigger — useful for ad-hoc checks or testing the workflow itself.
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Site URL to test against'
+        required: false
+        default: 'https://jbresearchsolutions.com'
+
+jobs:
+  smoke:
+    name: Smoke tests (${{ github.event.inputs.base_url || 'https://jbresearchsolutions.com' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Wait for site to be healthy
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://jbresearchsolutions.com' }}
+        run: |
+          echo "Waiting for $BASE_URL to be ready..."
+          for i in $(seq 1 24); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$BASE_URL")
+            if [ "$STATUS" = "200" ]; then
+              echo "Site is up (attempt $i) — HTTP $STATUS"
+              exit 0
+            fi
+            echo "Attempt $i/24 — HTTP $STATUS, retrying in 10s..."
+            sleep 10
+          done
+          echo "Site did not become healthy after 4 minutes"
+          exit 1
+
+      - name: Run smoke tests
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://jbresearchsolutions.com' }}
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
