@@ -10,7 +10,7 @@ COPY . .
 EXPOSE 3001
 
 HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=3 \
-  CMD wget -qO- http://localhost:3001/api/health || exit 1
+  CMD curl -fs http://localhost/ > /dev/null || exit 1
 
 # Run as non-root user
 USER node
