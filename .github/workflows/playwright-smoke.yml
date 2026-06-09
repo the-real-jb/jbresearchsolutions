@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: 'Site URL to test against'
+        description: 'The site to test.'
         required: false
         default: 'https://jbresearchsolutions.com'
 

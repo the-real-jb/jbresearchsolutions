@@ -1,7 +1,12 @@
 node_modules
 misc/**/*
-backend/.env
+
 dist/**/*
-.env
+
 .playwright-mcp/**/*playwright-report/
 test-results/
+
+.env
+.env.*
+backend/.env
+backend/.env.*

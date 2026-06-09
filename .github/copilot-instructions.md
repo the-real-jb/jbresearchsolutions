@@ -3,6 +3,7 @@
 ## Commands
 
 **Frontend** (root directory):
+
 ```bash
 npm run dev      # dev server on port 3000
 npm run build    # production build
@@ -10,17 +11,22 @@ npm run preview  # preview production build on port 3000
 ```
 
 **Backend** (`backend/` directory):
+
 ```bash
 npm start        # or: node server.js — runs on port 3001
 ```
 
 **Cypress component tests:**
+
 ```bash
 npx cypress open --component                                          # interactive
 npx cypress run --component                                           # headless, all specs
 npx cypress run --component --spec "src/components/ui/use-toast.cy.jsx"  # single spec
 ```
+
 Spec pattern: `src/**/*.cy.{js,jsx}` and `cypress/component/**/*.cy.{js,jsx}`.
+
+# TODO: NOTE: These tests are a work-in-progress and need to be expanded.
 
 ## Architecture
 
@@ -58,6 +64,7 @@ Each section has an `id` attribute used for smooth-scroll navigation (`scrollToS
 **Animations:** Framer Motion throughout. Use `initial/animate` for mount animations and `whileInView={{ once: true }}` for scroll-triggered reveals. Don't add CSS transitions for things already animated by Framer Motion.
 
 **Service color gradients** follow this per-service pattern (used on cards, modal accents, and bullet dots):
+
 - `from-blue-500 to-cyan-500` → `from-cyan-500 to-teal-500` → `from-teal-500 to-green-500` → `from-green-500 to-emerald-500` → `from-emerald-500 to-blue-500` → `from-purple-500 to-pink-500`
 
 **Contact form API URL:** The frontend reads `VITE_API_URL` (falls back to `https://api.jbresearchsolutions.com`). Set `VITE_API_URL=http://localhost:3001` in a local `.env` to point at the local backend.
@@ -74,6 +81,7 @@ Each section has an `id` attribute used for smooth-scroll navigation (`scrollToS
 A Playwright MCP server is configured in `.github/mcp.json`. Use it to inspect and test the live site at `https://jbresearchsolutions.com` or the local dev server at `http://localhost:3000`.
 
 Useful tasks via Playwright MCP:
+
 - Verify the page renders after a Coolify redeploy
 - Check the contact form submits and shows the toast correctly
 - Inspect console errors or network failures on the live site
@@ -110,10 +118,10 @@ Token only needs `read` permission. Start with `get_infrastructure_overview`, th
 
 **Required GitHub repository secrets** (Settings → Secrets and variables → Actions):
 
-| Secret | Value |
-|---|---|
+| Secret              | Value                                                                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `COOLIFY_API_TOKEN` | Coolify → Security → API Tokens → Create (needs `read` permission only). Token format: `67\|abc...` — include the full string including the number prefix. |
-| `COOLIFY_BASE_URL` | Base URL of your Coolify instance |
-| `COOLIFY_APP_UUID` | App UUID visible in the Coolify app URL or General settings |
+| `COOLIFY_BASE_URL`  | Base URL of your Coolify instance                                                                                                                          |
+| `COOLIFY_APP_UUID`  | App UUID visible in the Coolify app URL or General settings                                                                                                |
 
 **⚠️ IP Allowlisting**: If you have Coolify's API IP allowlist enabled (Settings → Advanced), leave it blank or the GitHub Actions runner IPs (which rotate constantly) will be blocked with 403. Bearer token auth is sufficient protection.
