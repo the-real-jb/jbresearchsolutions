@@ -152,3 +152,28 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+      # TODO: Enhanced CI reporting (future options — pick one and wire it up as
+      # an additional step after 'Run smoke tests', then keep the artifact upload
+      # above for the HTML report):
+      #
+      # Option A — CTRF JSON + GitHub step summary:
+      #   1. npm install -D playwright-ctrf-json-reporter @ctrf-io/github-actions-ctrf-reporter
+      #   2. Add 'playwright-ctrf-json-reporter' to playwright.config.js reporters.
+      #   3. Add after 'Run smoke tests':
+      #        - name: Publish CTRF test summary
+      #          uses: ctrf-io/github-actions-ctrf-reporter@v1
+      #          with:
+      #            test-results-file: ctrf/ctrf-report.json
+      #          if: always()
+      #
+      # Option B — monocart-reporter (rich HTML with trends + webhook hooks):
+      #   1. npm install -D monocart-reporter
+      #   2. Add 'monocart-reporter' to playwright.config.js reporters with outputFile config.
+      #   3. Upload the monocart output folder as a separate artifact here.
+      #
+      # Option C — Allure (industry-standard, history & categories):
+      #   1. npm install -D allure-playwright
+      #   2. Add 'allure-playwright' to playwright.config.js reporters.
+      #   3. Use actions/upload-artifact to upload allure-results/, then generate
+      #      and publish the Allure report with simple-elf/github-actions-allure@v2.
