@@ -27,8 +27,9 @@ export default defineConfig({
   fullyParallel: true,
   retries: 2,
   timeout: 30_000,
-  // Use the built-in 'github' reporter in CI for inline PR annotations; use
-  // the 'list' reporter locally for readable terminal output.
+  // Use the built-in 'github' reporter in CI for GitHub Actions workflow log
+  // annotations (errors/warnings surface inline in the Actions run); use the
+  // 'list' reporter locally for readable terminal output.
   reporter: process.env.CI
     ? [['github'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],
