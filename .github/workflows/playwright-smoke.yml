@@ -61,9 +61,8 @@ jobs:
               -H "Authorization: Bearer $COOLIFY_TOKEN" \
               "$COOLIFY_URL/api/v1/deployments/applications/$APP_UUID?take=1" 2>/dev/null || echo "")
 
-            # 🛠️ FIX: Query .uuid instead of .deployment_uuid
+            # FIX: Query .uuid instead of .deployment_uuid
             DEPLOYMENT_UUID=$(echo "$RESPONSE" | jq -r '..uuid // empty' 2>/dev/null || echo "")
-
             if [ -n "$DEPLOYMENT_UUID" ]; then
               echo "Found deployment: $DEPLOYMENT_UUID"
               break
