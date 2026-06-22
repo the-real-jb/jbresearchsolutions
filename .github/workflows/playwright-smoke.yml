@@ -42,11 +42,11 @@ jobs:
         env:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
           COOLIFY_URL:   ${{ secrets.COOLIFY_BASE_URL }}
-          APP_UUID:      ${{ secrets.COOLIFY_APP_UUID }} || "sgkscc48800gccokk040gs0k"
+          APP_UUID:      ${{ secrets.COOLIFY_APP_UUID }}
         run: |
           # Gracefully degrade if secrets aren't configured yet
           if [ -z "$COOLIFY_TOKEN" ] || [ -z "$COOLIFY_URL" ] || [ -z "$APP_UUID" ]; then
-            echo "::warning::Coolify API secrets not configured — skipping deployment gate. Add COOLIFY_API_TOKEN, COOLIFY_BASE_URL, and COOLIFY_APP_UUID to repo secrets to enable it."
+            echo "::warning::Coolify API secrets not configured — skipping deployment gate. \nAdd COOLIFY_API_TOKEN, COOLIFY_BASE_URL, and COOLIFY_APP_UUID to repo secrets to enable it."
             echo "status=secrets_missing" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -61,7 +61,8 @@ jobs:
               -H "Authorization: Bearer $COOLIFY_TOKEN" \
               "$COOLIFY_URL/api/v1/deployments/applications/$APP_UUID?take=1" 2>/dev/null || echo "")
 
-            DEPLOYMENT_UUID=$(echo "$RESPONSE" | jq -r '.[0].deployment_uuid // empty' 2>/dev/null || echo "")
+            # 🛠️ FIX: Query .uuid instead of .deployment_uuid
+            DEPLOYMENT_UUID=$(echo "$RESPONSE" | jq -r '..uuid // empty' 2>/dev/null || echo "")
 
             if [ -n "$DEPLOYMENT_UUID" ]; then
               echo "Found deployment: $DEPLOYMENT_UUID"
@@ -110,7 +111,8 @@ jobs:
           echo "::error::Timed out after 10 minutes waiting for Coolify deployment to complete"
           echo "status=timeout" >> "$GITHUB_OUTPUT"
           exit 1
-
+  # ── [END] Job 1: wait for Coolify to finish deploying ───────────────────────────
+  
   # ── Job 2: run Playwright smoke tests ────────────────────────────────────
   smoke:
     name: Smoke tests (${{ github.event.inputs.base_url || 'https://jbresearchsolutions.com' }})
