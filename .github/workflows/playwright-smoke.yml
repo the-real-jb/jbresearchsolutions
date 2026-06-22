@@ -42,7 +42,7 @@ jobs:
         env:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
           COOLIFY_URL:   ${{ secrets.COOLIFY_BASE_URL }}
-          APP_UUID:      ${{ secrets.COOLIFY_APP_UUID }}
+          APP_UUID:      ${{ secrets.COOLIFY_APP_UUID }} || "sgkscc48800gccokk040gs0k"
         run: |
           # Gracefully degrade if secrets aren't configured yet
           if [ -z "$COOLIFY_TOKEN" ] || [ -z "$COOLIFY_URL" ] || [ -z "$APP_UUID" ]; then
