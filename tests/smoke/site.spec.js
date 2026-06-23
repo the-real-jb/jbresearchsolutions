@@ -163,8 +163,11 @@ test.describe('JB Research Solutions — smoke', () => {
 
     test('service modal resources open in new tab with safe rel attributes', async ({ page }) => {
       // Automation Strategy contains external resources links.
-      await page.getByRole('button', { name: /learn more/i }).nth(5).click();
-      const dialog = page.getByRole('dialog');
+      const automationCard = page
+        .locator('div', { has: page.getByRole('heading', { name: /automation strategy/i }) })
+        .filter({ has: page.getByRole('button', { name: /learn more/i }) })
+        .first();
+      await automationCard.getByRole('button', { name: /learn more/i }).click();
       await expect(dialog).toBeVisible();
 
       const resourceLinks = dialog.locator('a[href^="http"]');
