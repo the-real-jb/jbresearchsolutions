@@ -72,7 +72,7 @@ const Services = () => {
   };
 
   return (
-    <section id="services" className="py-20 relative">
+    <section id="services" className="py-20 relative section-offscreen">
       <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" />
       
       <div className="container mx-auto px-4 relative z-10">

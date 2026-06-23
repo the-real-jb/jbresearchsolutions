@@ -58,7 +58,7 @@ const ServiceDetailModal = ({ service, open, onOpenChange }) => {
                   </h4>
                 )}
                 {section.paragraphs?.map((p, i) => (
-                  <p className="text-slate-300 text-[15px] leading-[1.65]">
+                  <p key={i} className="text-slate-300 text-[15px] leading-[1.65]">
                     {p}
                   </p>
                 ))}

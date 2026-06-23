@@ -12,7 +12,7 @@ const CallToActions = () => {
   };
 
   return (
-    <section className="py-20 relative overflow-hidden">
+    <section id="cta" className="py-20 relative overflow-hidden section-offscreen">
       {/* Background with overlay */}
       <div className="absolute inset-0 bg-blue-900/10" />
       <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-cyan-600/10 to-blue-600/10" />

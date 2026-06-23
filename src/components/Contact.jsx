@@ -98,8 +98,16 @@ const Contact = () => {
     },
   ];
 
+  const inputClass =
+    'peer w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white placeholder-gray-500 ' +
+    'transition-all ' +
+    // Visible focus ring for keyboard users (doesn't affect mouse UX)
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent ' +
+    // :user-invalid fires only after the user has interacted and blurred — not on initial load
+    '[&:user-invalid]:border-red-500 [&:user-invalid]:bg-red-950/20';
+
   return (
-    <section id="contact" className="py-20 relative">
+    <section id="contact" className="py-20 relative section-offscreen">
       <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" />
       
       <div className="container mx-auto px-4 relative z-10">
@@ -163,7 +171,15 @@ const Contact = () => {
             </div>
 
             <div className="relative">
-              <img alt="Modern office building representing JB RESEARCH headquarters" className="rounded-2xl shadow-xl" src="https://images.unsplash.com/photo-1631498539536-54cd61318e4d" />
+              <img
+                alt="Modern office building representing JB RESEARCH headquarters"
+                className="rounded-2xl shadow-xl w-full"
+                src="https://images.unsplash.com/photo-1631498539536-54cd61318e4d"
+                width="600"
+                height="400"
+                loading="lazy"
+                fetchPriority="low"
+              />
               <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-cyan-500/10 rounded-2xl" />
             </div>
           </motion.div>
@@ -174,68 +190,93 @@ const Contact = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
-                  Name
+            <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+
+              {/* Name */}
+              <div className="space-y-1">
+                <label htmlFor="contact-name" className="block text-sm font-medium text-gray-300">
+                  Name <span className="text-red-400" aria-hidden="true">*</span>
                 </label>
                 <input
                   type="text"
-                  id="name"
+                  id="contact-name"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  autoComplete="name"
+                  aria-required="true"
+                  aria-describedby="name-error"
+                  className={inputClass}
                   placeholder="Your name"
                 />
+                <p id="name-error" className="hidden text-sm text-red-400 peer-[&:user-invalid]:block">
+                  Please enter your name.
+                </p>
               </div>
 
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-                  Email
+              {/* Email */}
+              <div className="space-y-1">
+                <label htmlFor="contact-email" className="block text-sm font-medium text-gray-300">
+                  Email <span className="text-red-400" aria-hidden="true">*</span>
                 </label>
                 <input
                   type="email"
-                  id="email"
+                  id="contact-email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  autoComplete="email"
+                  inputMode="email"
+                  aria-required="true"
+                  aria-describedby="email-hint email-error"
+                  className={inputClass}
                   placeholder="your.email@example.com"
                 />
+                <span id="email-hint" className="block text-xs text-gray-500">Format: you@example.com</span>
+                <p id="email-error" className="hidden text-sm text-red-400 peer-[&:user-invalid]:block">
+                  Please enter a valid email address.
+                </p>
               </div>
 
-              <div>
-                <label htmlFor="company" className="block text-sm font-medium text-gray-300 mb-2">
-                  Company
+              {/* Company (optional) */}
+              <div className="space-y-1">
+                <label htmlFor="contact-company" className="block text-sm font-medium text-gray-300">
+                  Company <span className="text-gray-500 text-xs font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
-                  id="company"
+                  id="contact-company"
                   name="company"
                   value={formData.company}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  autoComplete="organization"
+                  className={inputClass}
                   placeholder="Your company name"
                 />
               </div>
 
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
-                  Message
+              {/* Message */}
+              <div className="space-y-1">
+                <label htmlFor="contact-message" className="block text-sm font-medium text-gray-300">
+                  Message <span className="text-red-400" aria-hidden="true">*</span>
                 </label>
                 <textarea
-                  id="message"
+                  id="contact-message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   required
                   rows={5}
-                  className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
+                  aria-required="true"
+                  aria-describedby="message-error"
+                  className={inputClass + ' resize-none'}
                   placeholder="Tell us about your project..."
                 />
+                <p id="message-error" className="hidden text-sm text-red-400 peer-[&:user-invalid]:block">
+                  Please include a message.
+                </p>
               </div>
 
               <Button

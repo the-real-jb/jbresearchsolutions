@@ -27,7 +27,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="relative bg-slate-900 border-t border-slate-800">
+    <footer className="relative bg-slate-900 border-t border-slate-800 section-offscreen" aria-label="Site footer">
       <div className="container mx-auto px-4 py-12">
         <div className="grid md:grid-cols-4 gap-8 mb-8">
           <div>
@@ -60,7 +60,7 @@ const Footer = () => {
           </div>
 
           {footerLinks.map((section, index) => (
-            <div key={index}>
+            <nav key={index} aria-label={`${section.title} links`}>
               <span className="text-white font-semibold mb-4 block">{section.title}</span>
               <ul className="space-y-2">
                 {section.links.map((link, linkIndex) => (
@@ -74,7 +74,7 @@ const Footer = () => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
         </div>
 

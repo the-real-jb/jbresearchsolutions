@@ -5,13 +5,13 @@ import { Award, Users, Target, TrendingUp } from 'lucide-react';
 const About = () => {
   const stats = [
     { icon: Award, label: 'Years Experience', value: '10+' },
-    { icon: Users, label: 'Clients Served', value: '50+' },
-    { icon: Target, label: 'Projects Completed', value: '200+' },
-    { icon: TrendingUp, label: 'Success Rate', value: '98%' },
+    // { icon: Users, label: 'Clients Served', value: '10+' },
+    { icon: Target, label: 'Projects Completed', value: '30+' },
+    { icon: TrendingUp, label: 'Success Rate', value: '100%' },
   ];
 
   return (
-    <section id="about" className="py-20 relative overflow-hidden">
+    <section id="about" className="py-20 relative overflow-hidden section-offscreen">
       <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-blue-900/10 to-slate-900" />
       
       <div className="container mx-auto px-4 relative z-10">
@@ -49,7 +49,15 @@ const About = () => {
             className="space-y-6"
           >
             <div className="relative">
-              <img alt="Team collaboration on AI and automation projects" className="rounded-2xl shadow-2xl" src="https://images.unsplash.com/photo-1684369175809-f9642140a1bd" />
+              <img
+                alt="Team collaboration on AI and automation projects"
+                className="rounded-2xl shadow-2xl w-full"
+                src="https://images.unsplash.com/photo-1684369175809-f9642140a1bd"
+                width="600"
+                height="400"
+                loading="lazy"
+                fetchPriority="low"
+              />
               <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-cyan-500/10 rounded-2xl" />
             </div>
 

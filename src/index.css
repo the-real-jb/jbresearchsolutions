@@ -44,3 +44,31 @@ html {
 body {
   @apply bg-gradient-to-br from-slate-900 via-blue-900/20 to-slate-900;
 }
+
+/**
+ * Performance: defer rendering of below-fold sections until near-viewport.
+ * content-visibility: auto skips layout + paint for off-screen content.
+ * contain-intrinsic-size prevents scroll position jumps by reserving space.
+ * Safe with Framer Motion whileInView — intersection fires as section enters viewport.
+ */
+.section-offscreen {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+/**
+ * Accessible form validation: :user-invalid fires only after the user has
+ * interacted with a field and blurred it — not on initial page load.
+ * Baseline Widely Available since 2023-11-02.
+ */
+@layer base {
+  input:user-invalid,
+  textarea:user-invalid {
+    @apply border-red-500 bg-red-950/20;
+  }
+
+  input:user-valid:not(:placeholder-shown),
+  textarea:user-valid:not(:placeholder-shown) {
+    @apply border-green-600/60;
+  }
+}
