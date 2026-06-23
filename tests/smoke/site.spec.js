@@ -70,6 +70,22 @@ test.describe('JB Research Solutions — smoke', () => {
         page.locator('nav').getByRole('button', { name: /get started/i })
       ).toBeVisible();
     });
+
+    test('mobile menu closes after selecting a section', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+
+      const mobileToggle = page.locator('button[class*="md:hidden"]');
+      await mobileToggle.click();
+
+      const mobileServicesButton = page.locator('nav button:visible', { hasText: 'Services' });
+      await expect(mobileServicesButton).toBeVisible();
+
+      await mobileServicesButton.click();
+      await expect(page.locator('#services')).toBeInViewport({ timeout: 5000 });
+      await expect(page.locator('nav button:visible', { hasText: 'Services' })).toHaveCount(0);
+    });
   });
 
   // ── Hero section ──────────────────────────────────────────────────────────
@@ -89,6 +105,15 @@ test.describe('JB Research Solutions — smoke', () => {
       const hero = page.locator('#hero');
       await expect(hero.getByRole('button', { name: /explore services/i })).toBeVisible();
       await expect(hero.getByRole('button', { name: /get in touch/i })).toBeVisible();
+    });
+
+    test('hero CTA buttons scroll to Services and Contact sections', async ({ page }) => {
+      const hero = page.locator('#hero');
+      await hero.getByRole('button', { name: /explore services/i }).click();
+      await expect(page.locator('#services')).toBeInViewport({ timeout: 5000 });
+
+      await hero.getByRole('button', { name: /get in touch/i }).click();
+      await expect(page.locator('#contact')).toBeInViewport({ timeout: 5000 });
     });
   });
 
@@ -135,6 +160,22 @@ test.describe('JB Research Solutions — smoke', () => {
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).not.toBeVisible();
     });
+
+    test('service modal resources open in new tab with safe rel attributes', async ({ page }) => {
+      // Automation Strategy contains external resources links.
+      await page.getByRole('button', { name: /learn more/i }).nth(5).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+
+      const resourceLinks = dialog.locator('a[href^="http"]');
+      await expect(resourceLinks).toHaveCount(4);
+
+      const linkCount = await resourceLinks.count();
+      for (let i = 0; i < linkCount; i++) {
+        await expect(resourceLinks.nth(i)).toHaveAttribute('target', '_blank');
+        await expect(resourceLinks.nth(i)).toHaveAttribute('rel', /noopener noreferrer/);
+      }
+    });
   });
 
   // ── About section ─────────────────────────────────────────────────────────
@@ -174,6 +215,51 @@ test.describe('JB Research Solutions — smoke', () => {
       await expect(page.getByLabel('Email')).toBeVisible();
       await expect(page.getByLabel('Message')).toBeVisible();
       await expect(page.getByRole('button', { name: /send message/i })).toBeVisible();
+    });
+
+    test('submits contact form successfully and clears fields', async ({ page }) => {
+      await page.route('**/api/contact', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+      });
+
+      await page.getByLabel('Name').fill('Playwright User');
+      await page.getByLabel('Email').fill('playwright@example.com');
+      await page.getByLabel('Company').fill('JB Labs');
+      await page.getByLabel('Message').fill('Smoke test contact submission');
+      await page.getByRole('button', { name: /send message/i }).click();
+
+      await expect(page.getByText(/Message Sent!/i)).toBeVisible();
+      await expect(page.getByLabel('Name')).toHaveValue('');
+      await expect(page.getByLabel('Email')).toHaveValue('');
+      await expect(page.getByLabel('Company')).toHaveValue('');
+      await expect(page.getByLabel('Message')).toHaveValue('');
+      await expect(page.getByRole('button', { name: /send message/i })).toBeEnabled();
+    });
+
+    test('shows error toast and preserves form data when contact submission fails', async ({ page }) => {
+      await page.route('**/api/contact', async (route) => {
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: false, message: 'Server error' }),
+        });
+      });
+
+      await page.getByLabel('Name').fill('Failure Case');
+      await page.getByLabel('Email').fill('failure@example.com');
+      await page.getByLabel('Company').fill('JB Labs');
+      await page.getByLabel('Message').fill('Intentional failure path');
+      await page.getByRole('button', { name: /send message/i }).click();
+
+      await expect(page.getByText(/Failed to send message/i)).toBeVisible();
+      await expect(page.getByLabel('Name')).toHaveValue('Failure Case');
+      await expect(page.getByLabel('Email')).toHaveValue('failure@example.com');
+      await expect(page.getByLabel('Message')).toHaveValue('Intentional failure path');
+      await expect(page.getByRole('button', { name: /send message/i })).toBeEnabled();
     });
 
     test('contact info shows email, phone, and location', async ({ page }) => {
