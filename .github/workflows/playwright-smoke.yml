@@ -45,7 +45,7 @@ jobs:
       - name: Run smoke tests
         env:
           BASE_URL: ${{ github.event.inputs.base_url || 'https://jbresearchsolutions.com' }}
-        run: npx playwright test
+        run: npm run test:e2e
 
       # ── Native GitHub Step Summary Reporting ───────────────────────────────
       #- name: Publish Test Report
