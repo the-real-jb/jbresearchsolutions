@@ -6,7 +6,7 @@ test.describe('navigation', () => {
   });
 
   test('shows brand and primary navigation actions', async ({ page }) => {
-    const nav = page.getByRole('navigation');
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav).toBeVisible();
     await expect(nav.getByText('JB RESEARCH')).toBeVisible();
 
@@ -23,7 +23,7 @@ test.describe('navigation', () => {
     ];
 
     for (const target of targets) {
-      await page.getByRole('navigation').getByRole('button', { name: target.label }).first().click();
+      await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: target.label }).first().click();
       await expect(page.locator(target.id)).toBeInViewport({ timeout: 5000 });
     }
   });
