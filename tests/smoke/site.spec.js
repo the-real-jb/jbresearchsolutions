@@ -191,7 +191,7 @@ test.describe('JB Research Solutions — smoke', () => {
     test('renders brand name and current-year copyright', async ({ page }) => {
       const footer = page.locator('footer');
       await footer.scrollIntoViewIfNeeded();
-      await expect(footer.getByText('JB RESEARCH')).toBeVisible();
+      await expect(footer.getByText('JB RESEARCH', { exact: true })).toBeVisible();
       const year = new Date().getFullYear().toString();
       await expect(footer.getByText(new RegExp(year))).toBeVisible();
     });
