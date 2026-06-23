@@ -14,7 +14,7 @@ function App() {
     <>
       <Helmet>
         <title>JB RESEARCH - AI & Automation Consulting Services</title>
-        <meta name="description" content="Expert consulting services in AI integration, SDLC automation, AI agents, site reliability automation, full stack testing with k6 and Cypress, and AWS testing solutions." />
+        <meta name="description" content="Expert consulting services in AI integration, SDLC automation, AI agents, site reliability automation, full stack testing with k6 and Playwright, and AWS testing solutions." />
       </Helmet>
       <div className="min-h-screen">
         <Header />

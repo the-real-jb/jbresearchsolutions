@@ -134,6 +134,11 @@ export const serviceDetailContent = {
             improvement: 'Tests stay aligned with AC; less manual spec writing.',
           },
           {
+            tool: 'Playwright + Jira',
+            why: 'Pull acceptance criteria from Jira and auto-generate test specs or scenarios.',
+            improvement: 'Tests stay aligned with AC; less manual spec writing.',
+          },
+          {
             tool: 'API contract validation + GitHub',
             why: 'Auto-fetch OpenAPI or spec updates from GitHub when devs push and run contract tests in CI.',
             improvement: 'Breaking changes caught before merge; docs and tests in sync.',
