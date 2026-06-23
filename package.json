@@ -46,7 +46,6 @@
         "@types/react-dom": "^18.2.7",
         "@vitejs/plugin-react": "^4.0.3",
         "autoprefixer": "^10.4.16",
-        "cypress": "^15.17.0",
         "eslint": "^8.57.1",
         "eslint-config-react-app": "^7.0.1",
         "postcss": "^8.4.31",
