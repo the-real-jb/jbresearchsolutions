@@ -109,14 +109,15 @@ export const serviceDetailContent = {
   'full-stack-testing': {
     sections: [
       {
-        heading: 'Playwright for E2E and component testing',
+        heading: 'Cypress and Playwright for E2E and more',
         paragraphs: [
-          'Playwright is a modern platform for end-to-end testing in the browser with strong support for component-style workflow validation, API calls, and CI/CD integration.',
+          'Cypress and Playwright are modern tools for end-to-end testing in the browser. Both support component testing and API calls, and integrate with CI/CD.',
         ],
         bullets: [
-          'E2E testing: Automate user flows in real browsers (Chromium, Firefox, and WebKit) with robust auto-waiting.',
+          'E2E testing: Automate user flows in real browsers (Chromium, Firefox, WebKit with Playwright; Chromium-based with Cypress).',
+          'Cypress: Strong DX, time-travel debugging, and built-in retries; ideal for front-end–centric flows.',
           'Playwright: Multi-browser by default, auto-waiting, and strong support for API testing and multi-tab scenarios.',
-          'Feature-scoped component workflow tests: Validate UI components and user journeys in realistic app contexts.',
+          'Component tests: Isolate and test React/Vue/Svelte components with either tool.',
           'API testing: Call backend APIs inside tests for setup, assertions, or hybrid E2E + API flows.',
           'CI integration: Run headless in GitHub Actions, GitLab CI, or other pipelines with parallelization and reporting.',
         ],
@@ -127,6 +128,11 @@ export const serviceDetailContent = {
           'AI and integrations can automate spec generation, contract validation, and test maintenance across the stack.',
         ],
         examples: [
+          {
+            tool: 'Cypress + Jira',
+            why: 'Pull acceptance criteria from Jira and auto-generate test specs or scenarios.',
+            improvement: 'Tests stay aligned with AC; less manual spec writing.',
+          },
           {
             tool: 'Playwright + Jira',
             why: 'Pull acceptance criteria from Jira and auto-generate test specs or scenarios.',
@@ -186,7 +192,7 @@ export const serviceDetailContent = {
         ],
         bullets: [
           'Process analysis: Identify high-impact, repeatable tasks suitable for automation.',
-          'Tool selection: Choose tools (e.g. k6, Playwright, Grafana) that match your stack and skills.',
+          'Tool selection: Choose tools (e.g. k6, Cypress, Playwright, Grafana) that match your stack and skills.',
           'Implementation roadmap: Phased rollout with clear success criteria and ownership.',
           'Team training: Hands-on guidance so your team can maintain and extend automation.',
         ],
