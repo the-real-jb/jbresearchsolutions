@@ -73,10 +73,10 @@
       - generic [ref=e159]:
         - img [ref=e161]
         - heading "Full Stack Testing" [level=3] [ref=e163]
-        - paragraph [ref=e164]: Comprehensive testing solutions using k6 for performance testing and Cypress for end-to-end automation testing.
+        - paragraph [ref=e164]: Comprehensive testing solutions using k6 for performance testing and Playwright for end-to-end automation testing.
         - list [ref=e165]:
           - listitem [ref=e166]: Load testing with k6
-          - listitem [ref=e168]: E2E testing with Cypress
+          - listitem [ref=e168]: E2E testing with Playwright
           - listitem [ref=e170]: API testing
           - listitem [ref=e172]: CI/CD integration
         - button "Learn More" [ref=e174] [cursor=pointer]:

@@ -34,8 +34,8 @@ const serviceDefinitions = [
     slug: 'full-stack-testing',
     icon: TestTube,
     title: 'Full Stack Testing',
-    description: 'Comprehensive testing solutions using k6 for performance testing and Cypress for end-to-end automation testing.',
-    features: ['Load testing with k6', 'E2E testing with Cypress', 'API testing', 'CI/CD integration'],
+    description: 'Comprehensive testing solutions using k6 for performance testing and Playwright for end-to-end automation testing.',
+    features: ['Load testing with k6', 'E2E testing with Playwright', 'API testing', 'CI/CD integration'],
     color: 'from-green-500 to-emerald-500',
   },
   {

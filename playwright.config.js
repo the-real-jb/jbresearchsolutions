@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = process.env.BASE_URL || 'https://jbresearchsolutions.com';
+const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3000';
+const isCI = !!process.env.CI;
+const useLocalServer = !process.env.BASE_URL;
 
 // TODO: Consider adding a cutting-edge Playwright reporter for richer CI feedback:
 //
@@ -23,7 +25,9 @@ const baseURL = process.env.BASE_URL || 'https://jbresearchsolutions.com';
 //      summary action step after 'npx playwright test'.
 
 export default defineConfig({
-  testDir: './tests/smoke',
+  testDir: './tests',
+  testIgnore: ['**/fixtures/**'],
+  testMatch: '**/*.spec.js',
   fullyParallel: true,
   retries: 2,
   timeout: 30_000,
@@ -38,6 +42,14 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
+  webServer: useLocalServer
+    ? {
+        command: 'npm run dev',
+        url: 'http://127.0.0.1:3000',
+        reuseExistingServer: !isCI,
+        timeout: 120_000,
+      }
+    : undefined,
   projects: [
     {
       name: 'chromium',
