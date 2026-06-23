@@ -47,11 +47,13 @@ jobs:
         run: npx playwright test
 
       # ── Native GitHub Step Summary Reporting ───────────────────────────────
-      - name: Publish CTRF Test Summary
-        uses: ctrf-io/github-actions-ctrf-reporter@v1
-        if: always()
-        with:
-          test-results-file: ctrf/ctrf-report.json
+      #- name: Publish Test Report
+      #  uses: ctrf-io/github-test-reporter@v1
+      #  if: always()
+      #  with:
+      #    report-path: './ctrf/*.json'
+      #    github-report: true
+        
 
       # ── Full HTML Report (Fallback for deep debugging) ─────────────────────
       - name: Upload HTML report
