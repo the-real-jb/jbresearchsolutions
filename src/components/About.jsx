@@ -6,7 +6,7 @@ const About = () => {
   const stats = [
     { icon: Award, label: 'Years Experience', value: '10+' },
     // { icon: Users, label: 'Clients Served', value: '10+' },
-    { icon: Target, label: 'Projects Completed', value: '30+' },
+    { icon: Target, label: 'Projects Completed', value: '50+' },
     { icon: TrendingUp, label: 'Success Rate', value: '100%' },
   ];
 
