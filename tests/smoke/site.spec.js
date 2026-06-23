@@ -176,7 +176,8 @@ test.describe('JB Research Solutions — smoke', () => {
       const linkCount = await resourceLinks.count();
       for (let i = 0; i < linkCount; i++) {
         await expect(resourceLinks.nth(i)).toHaveAttribute('target', '_blank');
-        await expect(resourceLinks.nth(i)).toHaveAttribute('rel', /noopener noreferrer/);
+        await expect(resourceLinks.nth(i)).toHaveAttribute('rel', /noopener/);
+        await expect(resourceLinks.nth(i)).toHaveAttribute('rel', /noreferrer/);
       }
     });
   });
