@@ -72,4 +72,32 @@ test.describe('contact form', () => {
       message: 'Submitting without optional company',
     });
   });
+
+  test('shows error toast and preserves form data when submission fails', async ({ page }) => {
+    await page.route('**/api/contact', async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: false, message: 'Server error' }),
+      });
+    });
+
+    await page.getByLabel('Name').fill('Failure Case');
+    await page.getByLabel('Email').fill('failure@example.com');
+    await page.getByLabel('Company').fill('JB Labs');
+    await page.getByLabel('Message').fill('Intentional failure path');
+    await page.getByRole('button', { name: /send message/i }).click();
+
+    await expect(
+      page.getByText(
+        'Failed to send message. Please try again or contact us directly at jb@jbresearchsolutions.com',
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(page.getByLabel('Name')).toHaveValue('Failure Case');
+    await expect(page.getByLabel('Email')).toHaveValue('failure@example.com');
+    await expect(page.getByLabel('Company')).toHaveValue('JB Labs');
+    await expect(page.getByLabel('Message')).toHaveValue('Intentional failure path');
+    await expect(page.getByRole('button', { name: /send message/i })).toBeEnabled();
+  });
 });
