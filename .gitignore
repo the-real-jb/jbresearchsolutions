@@ -3,7 +3,8 @@ misc/**/*
 
 dist/**/*
 
-.playwright-mcp/**/*playwright-report/
+.playwright-mcp/**/*
+playwright-report/
 test-results/
 .playwright-cli/
 
