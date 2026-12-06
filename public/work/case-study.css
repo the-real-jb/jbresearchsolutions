@@ -10,3 +10,5 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: syst
 .case-page .note { background: var(--tint); border-left: 3px solid var(--blue); padding: .8rem 1rem; }
 .case-page a:not(.journal-button) { color: var(--blue); text-underline-offset: .2em; }
 .case-page .journal-actions { border-top: 1px solid var(--line); padding-top: 1rem; }
+.lifecycle-steps { padding-left: 1.4rem; }
+.lifecycle-steps li { margin-bottom: .65rem; padding-left: .15rem; }

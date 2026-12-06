@@ -1,9 +1,9 @@
 import { ArrowUpRight } from 'lucide-react';
 
-const evidence = [
-  ['200', 'Homepage loaded', 'response-ok'],
-  ['503', 'Contact API failed', 'response-failed'],
-  ['Delivered', 'Test email received', 'response-ok'],
+const workflow = [
+  ['Plan and build', 'Task-specific profiles'],
+  ['Review and repair', 'Separate review · test reruns'],
+  ['Document and release', 'Handoff · staging gate'],
 ];
 
 export default function WorkSample() {
@@ -14,30 +14,37 @@ export default function WorkSample() {
         <h2 id="work-title">Evidence from the field</h2>
         <article className="featured-case">
           <div>
-            <p className="case-meta">Featured · Production incident · December 2026</p>
-            <h3>The site was up. Inquiries weren’t getting through.</h3>
-            <p>A healthy homepage masked a broken contact API. The fix wasn’t verified until a real inquiry reached the inbox.</p>
-            <a className="journal-link" href="/work/contact-recovery/">Read the contact recovery case study <ArrowUpRight size={17} aria-hidden="true" /></a>
+            <p className="case-meta">Featured · TheRealGameTime · AI-assisted delivery</p>
+            <h3>I rebuilt my software workflow around specialized AI agents</h3>
+            <p>I use Hermes Agent and task-specific profiles to plan, build, review and document changes. When checks fail, agents investigate, propose a repair and rerun the tests before a change moves forward.</p>
+            <a className="journal-link" href="/work/agentic-sdlc/">Read the agent-assisted SDLC case study <ArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
           <figure className="case-evidence">
-            <figcaption className="kicker">Evidence / Inquiry path</figcaption>
+            <figcaption className="kicker">Workflow / From issue to release</figcaption>
             <ol>
-              {evidence.map(([value, label, kind]) => (
-                <li key={label}><span>{label}</span><strong className={kind}>{value}</strong></li>
+              {workflow.map(([stage, checks]) => (
+                <li key={stage}><span>{stage}</span><strong className="response-ok">{checks}</strong></li>
               ))}
             </ol>
           </figure>
         </article>
-        <div className="case-index">
+        <div className="case-index case-index-three">
           <article>
-            <p className="case-meta">02 · Data quality · October 2026</p>
+            <p className="case-meta">02 · Production incident</p>
+            <h3>The site was up. Inquiries weren’t getting through.</h3>
+            <p>The homepage returned 200 while the contact API returned 503. A real test email verified recovery.</p>
+            <pre aria-label="Observed inquiry path"><code>{'Homepage: 200\nContact API: 503\nAfter fix: email delivered'}</code></pre>
+            <a className="journal-link" href="/work/contact-recovery/">Read the contact recovery case study <ArrowUpRight size={17} aria-hidden="true" /></a>
+          </article>
+          <article>
+            <p className="case-meta">03 · Data quality</p>
             <h3>When a working dashboard hides a data failure</h3>
             <p>A controlled fixture showed why Market Mood dropped a valid quote and could display a plausible fallback.</p>
             <pre aria-label="Illustrative synthetic fixture"><code>{'{ "s": "ok", "c": [18.42] }'}</code></pre>
             <a className="journal-link" href="/work/market-mood/">Read the Market Mood case study <ArrowUpRight size={17} aria-hidden="true" /></a>
           </article>
           <article>
-            <p className="case-meta">03 · Diagnostic tooling · Lab project</p>
+            <p className="case-meta">04 · Diagnostic tooling</p>
             <h3>A diagnostic console that starts in read-only mode</h3>
             <p>The F-150 OBD lab puts command checks between the operator and the adapter, and records what happens in each session.</p>
             <pre aria-label="Illustration of default console behavior"><code>{'mode: READ-ONLY\nclear diagnostic codes: blocked'}</code></pre>

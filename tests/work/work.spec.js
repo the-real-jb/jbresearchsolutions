@@ -23,7 +23,7 @@ test('discovery files and social image are served as files, not homepage HTML', 
   expect(sitemap.ok()).toBeTruthy();
   expect(sitemap.headers()['content-type']).toContain('xml');
   const sitemapXml = await sitemap.text();
-  for (const slug of ['market-mood', 'contact-recovery', 'obd-lab']) {
+  for (const slug of ['agentic-sdlc', 'market-mood', 'contact-recovery', 'obd-lab']) {
     expect(sitemapXml).toContain(`<loc>https://jbresearchsolutions.com/work/${slug}/</loc>`);
   }
   const image = await request.get('/social-card.png');
@@ -38,6 +38,7 @@ for (const width of [320, 390, 1440]) {
     await page.getByRole('link', { name: 'See Sample Work' }).click();
     await expect(page.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
     for (const [name, path, title] of [
+      ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
       ['contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
       ['OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
     ]) {

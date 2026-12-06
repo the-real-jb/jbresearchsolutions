@@ -16,7 +16,7 @@ test.describe('services section', () => {
     ];
 
     for (const name of serviceNames) {
-      await expect(page.getByRole('heading', { name })).toBeVisible();
+      await expect(page.locator('#services').getByRole('heading', { name, exact: true })).toBeVisible();
     }
 
     await expect(page.getByRole('button', { name: /learn more/i })).toHaveCount(6);

@@ -105,3 +105,9 @@
   .journal-hero .journal-actions a { font-size: .93rem; }
   .hero-note li { padding-block: .52rem; }
 }
+@media (min-width: 700px) and (max-width: 899px) {
+  .case-index-three { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 900px) {
+  .case-index-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
