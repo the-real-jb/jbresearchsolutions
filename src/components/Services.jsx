@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Brain, Bot, Shield, TestTube, Cloud, Zap } from 'lucide-react';
 import ServiceCard from '@/components/ServiceCard';
 import ServiceDetailModal from '@/components/ServiceDetailModal';
@@ -72,26 +71,11 @@ const Services = () => {
   };
 
   return (
-    <section id="services" className="py-20 relative section-offscreen">
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" />
-      
-      <div className="container mx-auto px-4 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Additional <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">Services</span>
-          </h2>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-            Need help beyond the starter engagements? These are the supporting capabilities I bring to a project.
-          </p>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <section id="services" className="journal-section services-section" aria-labelledby="services-title">
+      <div className="journal-shell">
+        <h2 id="services-title">Additional Services</h2>
+        <p className="services-deck">Need help beyond the starter engagements? These are the supporting capabilities I bring to a project.</p>
+        <div className="capability-list">
           {services.map((service, index) => (
             <ServiceCard
               key={service.slug}

@@ -7,18 +7,19 @@
   <meta name="description" content="How a controlled fixture exposed valid market data being silently discarded by a dashboard parser.">
   <link rel="canonical" href="https://jbresearchsolutions.com/work/market-mood/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/work/market-mood/style.css">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://jbresearchsolutions.com/work/market-mood/">
   <meta property="og:title" content="When a working dashboard hides a data failure">
   <meta property="og:description" content="A release QA case study from JB Research Solutions.">
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
-<body>
-  <header><nav aria-label="Case study navigation"><a href="/#work">← JB Research Solutions</a></nav></header>
+<body class="case-page">
+  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">← All case studies</a></nav></header>
   <main>
     <article>
-      <p class="eyebrow">Independent project · October 2026</p>
+      <p class="kicker">Independent project · October 2026</p>
       <h1>When a working dashboard hides a data failure</h1>
       <p class="lead">TheRealGameTime’s Market Mood feature could look normal even when it had discarded valid provider data. The investigation used controlled fixtures to separate a parser defect from a provider outage.</p>
       <h2>What the fixture showed</h2>
@@ -32,7 +33,7 @@
         <li>Run both cases in CI. The valid response should render correctly, and the unavailable response should remain visibly distinct.</li>
       </ol>
       <p class="note"><strong>Verification scope:</strong> The parser behavior was reproduced with controlled fixtures in the October investigation. This write-up does not claim that the proposed checks shipped or that the production release was fixed.</p>
-      <p><a href="mailto:jb@jbresearchsolutions.com?subject=Release%20QA%20Sprint%20inquiry">Request a QA Sprint</a></p>
+      <div class="journal-actions"><a class="journal-button" href="/#contact">Discuss your release</a><a class="journal-link" href="/#work">Back to the case files</a></div>
     </article>
   </main>
 </body>

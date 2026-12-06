@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7ef">
+  <title>A diagnostic console that starts in read-only mode | JB Research Solutions</title>
+  <meta name="description" content="How a terminal diagnostic tool sets read-only defaults, checks commands locally, and records session activity.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/work/obd-lab/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/work/obd-lab/">
+  <meta property="og:title" content="A diagnostic console that starts in read-only mode">
+  <meta property="og:description" content="How a terminal diagnostic tool sets read-only defaults, checks commands locally, and records session activity.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page">
+  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">← All case studies</a></nav></header>
+  <main><article>
+    <p class="kicker">Independent tooling · F-150 OBD lab</p>
+    <h1>A diagnostic console that starts in read-only mode</h1>
+    <p class="lead">A vehicle diagnostics console shouldn’t start by passing every command to the adapter. For my F-150 lab I designed the default mode around inspection, not changes.</p>
+<h2>The default is explicit</h2>
+<p>The terminal tool starts in read-only mode. It checks commands locally against an allowlist before passing them to the serial adapter. Clearing diagnostic codes is blocked in this mode. A separate unrestricted mode requires explicit confirmation, uses a distinct prompt, and is not saved across sessions.</p>
+<pre aria-label="Illustration of default console behavior"><code>mode: READ-ONLY
+clear diagnostic codes: blocked</code></pre>
+<h2>Make the session traceable</h2>
+<p>Python handles adapter communication while the terminal interface handles mode selection. The tool prefers a stable serial device identifier when available and records application events, command audit data, and probe output for troubleshooting.</p>
+<p class="note"><strong>Scope:</strong> This is a lab project for an ELM327-compatible adapter and a 2004 F-150. The excerpt illustrates the documented behavior; it is not a captured session or evidence of compatibility with other vehicles.</p>
+<p><a class="journal-link" href="https://github.com/the-real-jb/f150-obd-lab">Read the lab repository</a></p>
+    <div class="journal-actions">
+      <a class="journal-button" href="/#contact">Discuss your release</a>
+      <a class="journal-link" href="/#work">Back to the case files</a>
+    </div>
+  </article></main>
+</body>
+</html>

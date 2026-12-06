@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7ef">
+  <title>The site was up. Inquiries weren’t getting through. | JB Research Solutions</title>
+  <meta name="description" content="How JB Research Solutions diagnosed a contact API outage and verified real inbox delivery after restoring runtime configuration.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/work/contact-recovery/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/work/contact-recovery/">
+  <meta property="og:title" content="The site was up. Inquiries weren’t getting through.">
+  <meta property="og:description" content="How JB Research Solutions diagnosed a contact API outage and verified real inbox delivery after restoring runtime configuration.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page">
+  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">← All case studies</a></nav></header>
+  <main><article>
+    <p class="kicker">Production incident · December 2026</p>
+    <h1>The site was up. Inquiries weren’t getting through.</h1>
+    <p class="lead">The JB Research Solutions homepage loaded normally while the contact form couldn’t deliver inquiries. Checking only the website would have missed the outage.</p>
+<figure class="case-evidence">
+  <figcaption class="kicker">Evidence / Inquiry path</figcaption>
+  <ol>
+    <li><span>Homepage loaded</span><strong class="response-ok">200</strong></li>
+    <li><span>Contact API failed</span><strong class="response-failed">503</strong></li>
+    <li><span>Test email received</span><strong class="response-ok">Delivered</strong></li>
+  </ol>
+</figure>
+<h2>What failed</h2>
+<p>The form depended on a separate backend in Coolify. That service lacked required runtime settings for email delivery. The local encrypted environment file wasn’t the source of production configuration.</p>
+<h2>What changed</h2>
+<p>I set the required runtime values in the backend application and redeployed it, without putting secrets in source control or rebuilding the website to fix the API.</p>
+<h2>How I verified recovery</h2>
+<p>The public health endpoint returned healthy JSON, and the browser’s cross-origin preflight succeeded. I submitted one labeled inquiry through the live form and verified it reached the intended inbox. The browser’s success message alone wasn’t the finish line.</p>
+<p class="note"><strong>What the checks prove:</strong> Health showed the API was reachable. The test email verified real delivery for that submission, not delivery for every future inquiry.</p>
+    <div class="journal-actions">
+      <a class="journal-button" href="/#contact">Discuss your release</a>
+      <a class="journal-link" href="/#work">Back to the case files</a>
+    </div>
+  </article></main>
+</body>
+</html>
