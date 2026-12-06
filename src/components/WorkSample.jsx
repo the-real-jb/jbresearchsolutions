@@ -35,7 +35,7 @@ export default function WorkSample() {
           <div>
             <p className="case-meta">02 · TheRealGameTime · Architecture reference</p>
             <h3>From a tangled web to a clean architecture</h3>
-            <p>An interactive reference traces how services, APIs and screens connect today, then compares that map with a cleaner design and a staged roadmap.</p>
+            <p>Follow a single scanner workflow from the original symptom to the repair, tested behavior and the next design target. The public explorer uses generalized diagrams.</p>
             <a className="journal-link" href="/work/architecture-reference/">Read the architecture reference case study <ArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
           <figure className="architecture-figure">
@@ -43,7 +43,7 @@ export default function WorkSample() {
               <div><p className="kicker">Current web</p><img src="/work/architecture-reference/tangled.svg" alt="Crossing paths show overlapping dependencies" width="320" height="145" loading="lazy" /></div>
               <div><p className="kicker">Clean target</p><img src="/work/architecture-reference/clean.svg" alt="Separate paths show clearer ownership" width="320" height="145" loading="lazy" /></div>
             </div>
-            <figcaption>Simplified view. The cleaner design is the goal, not a deployed result.</figcaption>
+            <figcaption>Conceptual comparison, not an internal system map. The cleaner design is the goal, not a deployed result.</figcaption>
           </figure>
         </article>
         <div className="case-index case-index-three" aria-label="More case studies">

@@ -1,59 +1,64 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 const demo = 'iframe[title="Interactive TheRealGameTime architecture explorer"]';
 const standalone = '/work/architecture-reference/explorer/';
 
-test('embedded explorer compares architectures and supports keyboard trace inspection', async ({ page }) => {
+test('interactively compares the symptom and repair and supports keyboard inspection', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Try the architecture explorer' }).click();
-  await expect(page).toHaveURL(/#live-demo$/);
+  await page.getByRole('link', { name: 'Follow the repair' }).click();
+  await expect(page.getByRole('heading', { name: 'Start with the user need' })).toBeInViewport();
+  await page.getByRole('link', { name: /Explore the before and after/ }).click();
   const frame = page.frameLocator(demo);
-  await expect(frame.getByRole('button', { name: /Compare: Current/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(frame.locator('#panel-web')).toBeVisible();
-  await expect(frame.locator('#panel-detangled')).toBeVisible();
-  await frame.getByRole('button', { name: /Current Tangled Web/ }).click();
-  const node = frame.locator('[data-node-id="ui-hunter"]');
-  await node.press('Enter');
-  await expect(frame.locator('#insp-title')).toContainText(/options-hunter/i);
-  await expect(frame.locator('#insp-list li').first()).toContainText('→');
-  await frame.locator('#insp-clear').click();
-  await expect(frame.locator('#insp-list li')).toHaveCount(0);
+  await expect(frame.getByRole('button', { name: 'Compare before and repair' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(frame.locator('figure')).toHaveCount(2);
+  await frame.getByRole('button', { name: 'Tangled path' }).click();
+  await frame.locator('.node[data-id="before-2"]').press('Enter');
+  await expect(frame.locator('#detail-text')).toContainText('successful scan with no matches');
+  await frame.getByRole('button', { name: 'Clear selection' }).click();
+  await expect(frame.locator('#detail-text')).toContainText('Select a node');
 });
 
-test('mobile explorer loads the roadmap, fits the view, and filters real traces', async ({ page }) => {
+test('mobile walkthrough shows evidence, zooms and filters generalized nodes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(standalone);
-  await page.getByRole('button', { name: /7-Lane/ }).click();
-  await expect(page.locator('#panel-roadmap')).toBeVisible();
-  await expect(page.locator('#panel-web')).toBeHidden();
-  const readout = page.locator('#zoom-readout');
-  const fitted = await readout.textContent();
+  await page.getByRole('button', { name: 'QA evidence', exact: true }).click();
+  await expect(page.locator('figcaption')).toContainText('QA: test the handoffs');
   await page.getByRole('button', { name: 'Zoom in' }).click();
-  await expect(readout).not.toHaveText(fitted);
-  await page.getByRole('button', { name: 'Fit', exact: true }).click();
-  await expect(readout).toHaveText(fitted);
-  const count = page.locator('#trace-count');
-  const full = await count.textContent();
-  await page.locator('#trace-q').fill('hunter');
-  await expect(count).not.toHaveText(full);
-  await expect(page.locator('#trace-tbody tr:visible').first()).toContainText(/hunter/i);
+  await expect(page.locator('#zoom-readout')).toHaveText('120%');
+  await page.getByRole('button', { name: 'Fit' }).click();
+  await expect(page.locator('#zoom-readout')).toHaveText('100%');
+  await page.getByRole('searchbox').fill('browser');
+  await expect(page.locator('#trace-count')).toHaveText('2 of 3 nodes shown');
+  await page.getByRole('button', { name: 'Next design target' }).click();
+  await expect(page.locator('figure p')).toContainText('proposal');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('embedded explorer still exports the active SVG', async ({ page }) => {
+test('embedded explorer exports a public diagram', async ({ page }) => {
   await page.goto('/#live-demo');
   const frame = page.frameLocator(demo);
-  await frame.getByRole('button', { name: /Target Detangled Web/ }).click();
-  await frame.getByText('Display & export', { exact: true }).click();
+  await frame.getByRole('button', { name: 'Repair', exact: true }).click();
   const download = page.waitForEvent('download');
-  await frame.getByRole('button', { name: 'Download active SVG' }).click();
-  expect((await download).suggestedFilename()).toBe('architecture-web-detangled.svg');
+  await frame.getByRole('button', { name: 'Download diagrams' }).click();
+  const saved = await download;
+  expect(saved.suggestedFilename()).toBe('public-workflow-repair.svg');
+  const xml = await readFile(await saved.path(), 'utf8');
+  const svg = await page.evaluate(markup => {
+    const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml');
+    return parsed.querySelector('parsererror') ? '' : parsed.querySelector('svg')?.textContent;
+  }, xml);
+  expect(svg).toContain('Track job status');
 });
 
-test('portfolio example opens a real, preselected Options Hunter trace', async ({ page }) => {
+test('repair walkthrough deep-link opens without embedding the original architecture', async ({ page, request }) => {
   await page.goto('/#live-demo');
-  await page.getByRole('link', { name: 'Trace Options Hunter' }).click();
-  await expect(page).toHaveURL(/explorer\/\?trace=ui-hunter$/);
-  await expect(page.locator('#insp-title')).toContainText(/options-hunter/i);
-  await expect(page.locator('#insp-list li').first()).toContainText('→');
+  await page.getByRole('link', { name: 'Open the repair walkthrough' }).click();
+  await expect(page).toHaveURL(/explorer\/\?view=repair$/);
+  await expect(page.getByRole('button', { name: 'Repair', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const response = await request.get(standalone);
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  expect(html).toContain('public reconstruction');
+  expect(html).not.toMatch(/web-model-data|\/api\/|backend\/|localhost|gametime_lake|\.env\b/i);
 });

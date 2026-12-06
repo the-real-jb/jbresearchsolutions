@@ -91,3 +91,22 @@ body, .case-page { background-color: var(--paper); color: var(--ink); }
   .case-index-three article { grid-template-columns: minmax(8.5rem,.7fr) minmax(0,1.55fr) minmax(0,1.45fr); }
   .case-index-three .journal-link { grid-column: 3; }
 }
+
+/* Progression anchors are evidence milestones rather than decorative labels. */
+.progression-intro { align-items: center; }
+.progression-intro h1 { max-width: 17ch; font-size: clamp(2.5rem, 5.5vw, 5rem); }
+.progression-hero-proof { padding: 1rem 1.1rem; border-left: 3px solid #8a80da; background: var(--tint); }
+.progression-hero-proof dl { margin: .55rem 0; }
+.progression-hero-proof dl div { display: grid; grid-template-columns: 4.1rem minmax(0, 1fr); gap: .4rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.progression-hero-proof dt { font-weight: 750; }
+.progression-hero-proof dd { margin: 0; color: var(--text); }
+.proof-links { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+.progression-section { background: var(--paper); }
+.progression-section h2 { max-width: 26ch; }
+.progression-list { padding: 0; list-style: none; max-width: 835px; margin-top: 1.65rem; }
+.progression-list li { display: grid; grid-template-columns: 2.3rem minmax(0, 1fr); gap: .9rem; position: relative; padding-bottom: 1.1rem; }
+.progression-list li:not(:last-child)::after { content: ''; position: absolute; width: 1px; background: #8a80da; inset-block: 2rem 0; left: 1rem; }
+.progression-number { display: grid; place-items: center; border: 1px solid var(--blue); color: var(--blue); font: 700 .8rem/1 var(--mono); width: 2rem; height: 2rem; border-radius: 50%; background: var(--paper); }
+.progression-list li h3 { margin: .04rem 0 .35rem; font-size: clamp(1.2rem, 2.4vw, 1.7rem); }
+.progression-list li p { max-width: 65ch; }
+@media (min-width: 900px) { .progression-intro { grid-template-columns: minmax(0,1.3fr) minmax(0,.8fr); } }
