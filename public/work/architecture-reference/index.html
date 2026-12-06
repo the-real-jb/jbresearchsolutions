@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7ef">
+  <title>From a tangled web to a clean architecture | JB Research Solutions</title>
+  <meta name="description" content="TheRealGameTime’s architecture explorer traces dependencies from backend to UI, compares the current system with a cleaner target, and turns the differences into a roadmap.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/work/architecture-reference/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/work/architecture-reference/">
+  <meta property="og:title" content="From a tangled web to a clean architecture">
+  <meta property="og:description" content="Trace the system you have. Compare it with the system you want. Turn the gaps into a roadmap.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page">
+  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">← All case studies</a></nav></header>
+  <main><article>
+    <p class="kicker">TheRealGameTime · Architecture reference</p>
+    <h1>From a tangled web to a clean architecture</h1>
+    <p class="lead">The hardest question wasn’t what the ideal system should look like. It was what actually happened after a user clicked a button. I built an interactive architecture reference for TheRealGameTime that makes those paths visible and compares them with a cleaner design.</p>
+
+    <figure class="architecture-figure">
+      <div class="architecture-diagrams">
+        <div><p class="kicker">01 / Current web</p><img src="tangled.svg" alt="" width="320" height="145"><p>Overlapping routes and cross-cutting dependencies.</p></div>
+        <div><p class="kicker">02 / Clean target</p><img src="clean.svg" alt="" width="320" height="145"><p>Clear ownership and one typed API contract per workflow.</p></div>
+      </div>
+      <figcaption>Simplified illustration based on the explorer. The clean web is the design target, not a claim about what’s live.</figcaption>
+    </figure>
+
+    <h2>Trace the real path</h2>
+    <p>The explorer follows backend services through API routes to the screens that use them. The current-state view makes duplicate paths and shared dependencies visible, and distinguishes a tangled handoff from a feature that has no UI connection at all. A node inspector and filterable trace table let me check an individual connection instead of trying to read every line at once.</p>
+
+    <h2>Make the clean web specific</h2>
+    <p>One example is options scanning. The current map shows scanning split across overlapping entry points. The target design calls for one job model and one way for the UI to follow scan status. That makes the boundary testable: a scan should start, report progress, and return a usable result through the same contract.</p>
+    <p>The target view organizes the application into six feature areas, each connecting a focused backend interface, a typed API contract, and a user workspace. In the compare view, each proposed boundary can be judged against the path it replaces.</p>
+
+    <h2>Turn the picture into a roadmap</h2>
+    <p>The roadmap view places planned changes in the layers they affect. For a scan migration, that means agreeing on the contract, wiring one UI path to it, and verifying the end-to-end behavior before retiring the duplicate. The reference gives me a way to scope and review those changes without trying to rewrite the whole app at once.</p>
+    <p class="note"><strong>What’s delivered:</strong> An interactive architecture reference with current, target, side-by-side, and roadmap views. The target design and migration work are presented as planned, not as a completed production overhaul.</p>
+    <div class="journal-actions">
+      <a class="journal-button" href="/#contact">Discuss your project</a>
+      <a class="journal-link" href="/#work">Back to the case files</a>
+    </div>
+  </article></main>
+</body>
+</html>

@@ -111,3 +111,13 @@
 @media (min-width: 900px) {
   .case-index-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.architecture-highlight { display: grid; gap: 1.25rem; align-items: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 1.35rem; margin-top: 1.45rem; }
+.architecture-highlight .journal-link { margin-top: .5rem; }
+.architecture-figure { margin: 0; min-width: 0; }
+.architecture-diagrams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.architecture-diagrams > div { min-width: 0; }
+.architecture-diagrams img { display: block; width: 100%; height: auto; margin-block: .3rem .25rem; }
+.architecture-figure figcaption { color: var(--text); font-size: .85rem; margin-top: .45rem; }
+@media (min-width: 800px) {
+  .architecture-highlight { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+}

@@ -23,7 +23,7 @@ test('discovery files and social image are served as files, not homepage HTML', 
   expect(sitemap.ok()).toBeTruthy();
   expect(sitemap.headers()['content-type']).toContain('xml');
   const sitemapXml = await sitemap.text();
-  for (const slug of ['agentic-sdlc', 'market-mood', 'contact-recovery', 'obd-lab']) {
+  for (const slug of ['agentic-sdlc', 'architecture-reference', 'market-mood', 'contact-recovery', 'obd-lab']) {
     expect(sitemapXml).toContain(`<loc>https://jbresearchsolutions.com/work/${slug}/</loc>`);
   }
   const image = await request.get('/social-card.png');
@@ -39,6 +39,7 @@ for (const width of [320, 390, 1440]) {
     await expect(page.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
     for (const [name, path, title] of [
       ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
+      ['architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
       ['contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
       ['OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
     ]) {
@@ -47,7 +48,7 @@ for (const width of [320, 390, 1440]) {
       await expect(page).toHaveURL(new RegExp(`/work/${path}/$`));
       await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await page.getByRole('link', { name: 'Discuss your release' }).click();
+      await page.getByRole('link', { name: path === 'architecture-reference' ? 'Discuss your project' : 'Discuss your release' }).click();
       await expect(page).toHaveURL(/#contact$/);
       await expect(page.getByRole('heading', { name: 'Let’s talk about your next release.' })).toBeInViewport();
       await page.goto('/#work');
