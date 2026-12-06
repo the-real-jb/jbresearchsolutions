@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import ExplorerDemo from '@/components/ExplorerDemo';
 import Offers from '@/components/Offers';
 import WorkSample from '@/components/WorkSample';
 import Services from '@/components/Services';
@@ -22,6 +23,7 @@ export default function App() {
       <Header />
       <main id="main-content" tabIndex={-1}>
         <Hero />
+        <ExplorerDemo />
         <WorkSample />
         <Offers />
         <Services />

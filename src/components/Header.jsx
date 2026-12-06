@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
-const links = [['Work', '#work'], ['Engagements', '#offers'], ['About', '#about'], ['Contact', '#contact']];
+const links = [['Live demo', '#live-demo'], ['Work', '#work'], ['Engagements', '#offers'], ['About', '#about'], ['Contact', '#contact']];
 
 export default function Header() {
   const [open, setOpen] = useState(false);

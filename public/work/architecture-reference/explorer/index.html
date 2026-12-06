@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="light dark">
+<script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem("jbr-architecture-scheme")??"light dark"}catch{}</script>
+<title>Architecture Diagnosis, Detangled Target &amp; Roadmap | The Real Game Time</title>
+<style>
+@layer reset, base, theme, components, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; }
+}
+
+@layer theme {
+  :root {
+    --bg-light: #f4f7fc;
+    --bg-dark: #070d18;
+    --surface-light: #ffffff;
+    --surface-dark: #101a2b;
+    --surface2-light: #eaf0fa;
+    --surface2-dark: #16233a;
+    --border-light: #bdcde4;
+    --border-dark: #2c3f5e;
+    --text-light: #101b30;
+    --text-dark: #eaf2ff;
+    --muted-light: #3e506c;
+    --muted-dark: #a6bbd8;
+    --accent-light: #154ec9;
+    --accent-dark: #7db8ff;
+
+    --page-bg: var(--bg-light);
+    --surface: var(--surface-light);
+    --surface-2: var(--surface2-light);
+    --border: var(--border-light);
+    --text: var(--text-light);
+    --text-muted: var(--muted-light);
+    --focus: var(--accent-light);
+
+    @media (prefers-color-scheme: dark) {
+      --page-bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-2: var(--surface2-dark);
+      --border: var(--border-dark);
+      --text: var(--text-dark);
+      --text-muted: var(--muted-dark);
+      --focus: var(--accent-dark);
+    }
+
+    color-scheme: light dark;
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --page-bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-2: var(--surface2-dark);
+      --border: var(--border-dark);
+      --text: var(--text-dark);
+      --text-muted: var(--muted-dark);
+      --focus: var(--accent-dark);
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --page-bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface2-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --text-muted: var(--muted-light);
+      --focus: var(--accent-light);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      --page-bg: light-dark(var(--bg-light), var(--bg-dark));
+      --surface: light-dark(var(--surface-light), var(--surface-dark));
+      --surface-2: light-dark(var(--surface2-light), var(--surface2-dark));
+      --border: light-dark(var(--border-light), var(--border-dark));
+      --text: light-dark(var(--text-light), var(--text-dark));
+      --text-muted: light-dark(var(--muted-light), var(--muted-dark));
+      --focus: light-dark(var(--accent-light), var(--accent-dark));
+    }
+  }
+}
+
+@layer base {
+  body {
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+    padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 3.5rem;
+  }
+  h1 { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem); margin-block: 1.5rem 0.6rem; }
+  h3 { font-size: 1rem; margin-block: 0.75rem 0.35rem; }
+  p { color: var(--text-muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+  a { color: var(--focus); }
+  :where(a:any-link, button, summary, input, select, [tabindex="0"]):focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  header, main, footer { max-width: 116rem; margin-inline: auto; }
+  .skip-link {
+    position: fixed; inset-block-start: 0.5rem; inset-inline-start: 0.5rem;
+    z-index: 20; padding: 0.5rem 0.85rem; border-radius: 0.5rem;
+    background: var(--surface); color: var(--text); border: 2px solid var(--focus);
+  }
+  .eyebrow { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+  .lede { margin-block-start: 0.35rem; max-width: 96ch; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center;
+    margin-block-start: 1rem; padding: 0.75rem 0.9rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  legend { float: left; margin-inline-end: 0.45rem; font-size: 0.82rem; color: var(--text-muted); }
+  .btn, .pill-opt {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    min-block-size: 2rem; padding: 0.3rem 0.7rem; font-size: 0.84rem;
+    border-radius: 0.5rem; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); cursor: pointer;
+  }
+  .btn[aria-pressed="true"], .pill-opt:has(input:checked) {
+    border-color: var(--focus); border-width: 2px; font-weight: 650;
+  }
+  .spacer { flex: 1 1 auto; }
+  .zoom-readout { font-variant-numeric: tabular-nums; min-inline-size: 4.5ch; text-align: center; font-size: 0.84rem; }
+
+  .workspace {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-block-start: 1rem;
+  }
+  @media (min-width: 80em) {
+    .workspace[data-has-inspector="true"] {
+      grid-template-columns: minmax(0, 1fr) 23rem;
+      align-items: start;
+    }
+  }
+  .stage-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .stage-grid[data-mode="compare"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 42rem), 1fr)); }
+
+  .diagram-panel {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px auto 900px;
+  }
+  @supports not (content-visibility: auto) {
+    .diagram-panel { contain: layout style paint; }
+  }
+  .viewport {
+    overflow: auto; max-block-size: 82vh;
+    border: 1px solid var(--border); border-radius: 0.85rem; background: #070d18;
+  }
+  .viewport svg { display: block; inline-size: calc(var(--base-w, 2200px) * var(--zoom, 0.62)); block-size: auto; }
+  figcaption { margin-block-start: 0.45rem; font-size: 0.83rem; color: var(--text-muted); }
+
+  .inspector {
+    padding: 0.95rem 1.05rem; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 0.85rem;
+    position: sticky; inset-block-start: 0.75rem;
+  }
+  .inspector ul { padding-inline-start: 1.15rem; margin-block-start: 0.4rem; }
+  .inspector li { margin-block-end: 0.45rem; font-size: 0.86rem; }
+  .status-chip {
+    display: inline-block; padding: 0.1rem 0.45rem; border-radius: 0.3rem;
+    font-size: 0.75rem; font-weight: 750; border: 1px solid var(--border);
+  }
+
+  .data-section {
+    margin-block-start: 1.75rem;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px auto 700px;
+  }
+  @supports not (content-visibility: auto) {
+    .data-section { contain: layout style paint; }
+  }
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center;
+    margin-block: 0.6rem; padding: 0.65rem 0.85rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 0.65rem;
+  }
+  .filter-bar input[type="search"], .filter-bar select {
+    min-block-size: 2rem; padding: 0.25rem 0.6rem; border-radius: 0.45rem;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  }
+
+  .table-wrapper {
+    overflow: auto; max-inline-size: 100%; max-block-size: min(36rem, 78vh);
+    container-type: inline-size;
+    border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface);
+  }
+  table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; }
+  caption {
+    text-align: start; font-weight: 700; padding: 0.7rem 0.9rem;
+    background: var(--surface-2); border-block-end: 1px solid var(--border);
+  }
+  th, td { padding: 0.55rem 0.75rem; border-block-end: 1px solid var(--border); text-align: start; vertical-align: top; }
+  thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-2); }
+  tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface); font-weight: 650; }
+
+  @container (width < 42rem) {
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    tr { margin: 0.65rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+    tbody th { position: static; background: var(--surface-2); }
+    td[data-col]::before { content: attr(data-col) ": "; font-weight: 700; }
+  }
+
+  footer { margin-block-start: 2rem; font-size: 0.82rem; color: var(--text-muted); }
+}
+
+@layer utilities {
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important; clip-path: inset(50%) !important;
+    overflow: hidden !important; width: 1px !important; height: 1px !important;
+    margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn, .pill-opt, .filter-bar input, .filter-bar select { min-block-size: 2.75rem; }
+}
+
+@media (forced-colors: active) {
+  .toolbar, .inspector, .table-wrapper, .viewport { border: 1px solid CanvasText; }
+  :where(a:any-link, button, summary, input, select, [tabindex="0"]):focus-visible { outline: 3px solid Highlight; }
+}
+
+@media print {
+  .toolbar, .skip-link, .filter-bar { display: none; }
+  .viewport, .table-wrapper { max-block-size: none; overflow: visible; }
+  .viewport svg { inline-size: 100% !important; }
+}
+</style>
+<style>
+[hidden] { display: none !important; }
+html[data-embedded="true"] .portfolio-back { display: none; }
+.stage-grid[data-mode="compare"] { grid-template-columns: repeat(auto-fit,minmax(min(100%,30rem),1fr)); }
+.portfolio-back { display: inline-block; margin-bottom: .85rem; font-weight: 650; }
+.workspace > *, .stage-grid > *, .inspector { min-inline-size: 0; }
+.inspector { overflow-wrap: anywhere; }
+.viewport { scrollbar-gutter: stable; }
+@media(max-width: 560px) { .toolbar { gap: .55rem; padding: .65rem; } .btn, .pill-opt { min-height: 2.5rem; } }
+</style>
+</head>
+<body>
+<a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+<header>
+<a class="portfolio-back" href="/work/architecture-reference/">← Architecture case study</a>
+
+  <p class="eyebrow">The Real Game Time · architecture v2 · diagnosis + target topology + roadmap</p>
+  <h1 id="main-heading" tabindex="-1">Architecture explorer</h1>
+  <p class="lede"><strong>TheRealGameTime project snapshot.</strong> Compare the current web with the proposed architecture. In the current view, select a node to see its full trace.</p>
+
+  <div class="toolbar">
+    <div class="group" role="group" aria-label="Diagram view">
+      <button class="btn" type="button" data-view-btn="compare" aria-pressed="true">Compare: Current vs Detangled</button>
+      <button class="btn" type="button" data-view-btn="web" aria-pressed="false">Current Tangled Web (Inspector)</button>
+      <button class="btn" type="button" data-view-btn="detangled" aria-pressed="false">Target Detangled Web</button>
+      <button class="btn" type="button" data-view-btn="roadmap" aria-pressed="false">7-Lane + TODO Roadmap</button>
+    </div>
+
+    <div class="group" role="group" aria-label="Diagram zoom">
+      <button class="btn" type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <span class="zoom-readout" id="zoom-readout">62%</span>
+      <button class="btn" type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button class="btn" type="button" id="zoom-100">100%</button>
+      <button class="btn" type="button" id="zoom-fit">Fit</button>
+    </div>
+
+    <span class="spacer"></span>
+<a class="btn" href="#trace-heading">Jump to trace ledger</a>
+
+    <details>
+      <summary class="btn">Display &amp; export</summary>
+      <div class="toolbar" style="margin-block-start:0.45rem">
+        <fieldset>
+          <legend>Color scheme</legend>
+          <label class="pill-opt"><input type="radio" name="scheme" value="light dark" checked> <span id="sys-resolved">System</span></label>
+          <label class="pill-opt"><input type="radio" name="scheme" value="light"> Light</label>
+          <label class="pill-opt"><input type="radio" name="scheme" value="dark"> Dark</label>
+        </fieldset>
+        <button class="btn" type="button" id="download-svg">Download active SVG</button>
+        <button class="btn" type="button" id="print-btn">Print</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main>
+  <div class="workspace" id="workspace" data-has-inspector="false">
+    <div class="stage-grid" id="stage-grid" data-mode="compare">
+      <figure class="diagram-panel" id="panel-web">
+        <div class="viewport" role="region" aria-labelledby="cap-web" tabindex="0" style="--base-w: 2280px">
+<svg xmlns="http://www.w3.org/2000/svg" id="web-svg" class="web-canvas-svg" viewBox="0 0 2280 2240" width="2280" height="2240" role="img" aria-labelledby="web-title web-desc">
+<title id="web-title">The Real Game Time — current spider-web service to API to UI trace diagnosing tangles and missing UI integration</title>
+<desc id="web-desc">Diagnostic radial spider-web of the current codebase. Rose TANGLE threads show cross-cutting misalignments (18 mount calls and zombie duplicate cards on /dashboard, dual options_hunter scan routes, split chain ownership on /api/live, 4 competing scan job patterns, and the paper-trading response envelope bug). The red top-left Gap Sector isolates 8 backend service groups with zero UI integration.</desc>
+<style>
+.web-canvas-svg { background: #070d18; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.web-canvas-svg .canvas { fill: #070d18; }
+.web-canvas-svg .cobweb-ring { fill: none; stroke: #1b2a44; stroke-width: 1; stroke-dasharray: 3 5; }
+.web-canvas-svg .cobweb-spoke { stroke: #142038; stroke-width: 1; }
+.web-canvas-svg .ring-guide { fill: none; stroke: #243656; stroke-width: 1.2; }
+.web-canvas-svg .shell-halo { fill: none; stroke: #22d3ee; stroke-width: 2.2; stroke-dasharray: 10 5; opacity: 0.75; }
+.web-canvas-svg .gap-wedge { fill: #2a1219; fill-opacity: 0.42; stroke: #f87171; stroke-width: 1.4; stroke-dasharray: 7 5; }
+.web-canvas-svg .gap-banner { font-size: 12px; font-weight: 800; letter-spacing: 1.3px; fill: #fca5a5; }
+.web-canvas-svg .gap-sub { font-size: 11px; fill: #fecaca; }
+
+.web-canvas-svg .thread { fill: none; stroke-width: 1.7; opacity: 0.78; transition: opacity .15s ease, stroke-width .15s ease; }
+.web-canvas-svg .thread.wired { stroke: #34d399; }
+.web-canvas-svg .thread.partial { stroke: #38bdf8; }
+.web-canvas-svg .thread.tangled { stroke: #fb7185; stroke-width: 1.9; opacity: 0.84; }
+.web-canvas-svg .thread.severed { stroke: #f87171; stroke-dasharray: 5 4; stroke-width: 1.8; }
+.web-canvas-svg .thread.todo-wire { stroke: #f59e0b; stroke-dasharray: 8 4 2 4; stroke-width: 2.2; opacity: 0.95; }
+.web-canvas-svg .stub { stroke: #f87171; stroke-width: 1.6; stroke-dasharray: 3 4; fill: none; }
+.web-canvas-svg .stub-sched { stroke: #38bdf8; stroke-width: 1.6; stroke-dasharray: 4 4; fill: none; }
+
+.web-canvas-svg.dimmed .thread { opacity: 0.08; }
+.web-canvas-svg.dimmed .node { opacity: 0.22; }
+.web-canvas-svg.dimmed .thread.active { opacity: 1; stroke-width: 3.2; }
+.web-canvas-svg.dimmed .node.active { opacity: 1; }
+
+.web-canvas-svg .node { cursor: pointer; transition: opacity .15s ease; }
+.web-canvas-svg .node-box { stroke-width: 1.4; }
+.web-canvas-svg .node.wired .node-box { fill: #122136; stroke: #34d399; }
+.web-canvas-svg .node.partial .node-box { fill: #122238; stroke: #38bdf8; }
+.web-canvas-svg .node.tangled .node-box { fill: #291421; stroke: #fb7185; stroke-width: 1.7; }
+.web-canvas-svg .node.severed .node-box { fill: #28131a; stroke: #f87171; stroke-dasharray: 5 3; }
+.web-canvas-svg .node.dead .node-box { fill: #2b1219; stroke: #f87171; stroke-width: 1.8; stroke-dasharray: 4 3; }
+.web-canvas-svg .node.sched .node-box { fill: #102436; stroke: #38bdf8; stroke-dasharray: 6 3; }
+.web-canvas-svg .node.todo-wire .node-box { fill: #261c0b; stroke: #f59e0b; stroke-width: 1.9; stroke-dasharray: 8 4 2 4; }
+.web-canvas-svg .node.ui-wired .node-box { fill: #14203b; stroke: #60a5fa; }
+
+.web-canvas-svg .nt { font-size: 10.8px; font-weight: 700; fill: #f0f6ff; }
+.web-canvas-svg .ns { font-size: 9.4px; fill: #b2c5df; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.web-canvas-svg .tag { font-size: 8.3px; font-weight: 800; letter-spacing: .4px; }
+.web-canvas-svg .hub-circle { fill: #101d33; stroke: #60a5fa; stroke-width: 2.2; }
+.web-canvas-svg .hub-inner { fill: #162846; stroke: #34d399; stroke-width: 1.3; stroke-dasharray: 4 3; }
+.web-canvas-svg .hub-title { font-size: 14px; font-weight: 800; fill: #f0f6ff; letter-spacing: .6px; }
+.web-canvas-svg .hub-sub { font-size: 10.3px; fill: #a9bedb; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.web-canvas-svg .ring-tag { font-size: 10px; font-weight: 700; letter-spacing: 1.3px; fill: #7f97b8; }
+.web-canvas-svg .meta { font-size: 11px; fill: #8ba3c4; letter-spacing: 1px; }
+.web-canvas-svg .summary-box { fill: #0f1a2c; stroke: #273a59; stroke-width: 1.2; }
+.web-canvas-svg .sum-h { font-size: 11.5px; font-weight: 800; fill: #eaf2ff; letter-spacing: .8px; }
+.web-canvas-svg .sum-l { font-size: 10.6px; fill: #bdd0ea; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (forced-colors: active) {
+  .web-canvas-svg .canvas, .web-canvas-svg .node-box, .web-canvas-svg .hub-circle, .web-canvas-svg .summary-box { fill: Canvas; stroke: CanvasText; }
+  .web-canvas-svg .thread, .web-canvas-svg .stub, .web-canvas-svg .stub-sched { stroke: LinkText; }
+  .web-canvas-svg text { fill: CanvasText !important; }
+}
+</style>
+<rect class="canvas" x="0" y="0" width="2280" height="2240"/>
+<text class="meta" x="36" y="28">CURRENT STATE · SPIDER-WEB TRACE (ROSE = ARCHITECTURAL TANGLE · RED WEDGE = NO UI)</text>
+<text class="meta" x="2244" y="28" text-anchor="end">18 DASHBOARD MOUNT CALLS · 30–40 SESSION TAB FLIPS · 8 UI-LESS SERVICE GROUPS</text>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="1140.0" y2="75.0"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="1405.3" y2="109.9"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="1652.5" y2="212.3"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="1864.8" y2="375.2"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="2027.7" y2="587.5"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="2130.1" y2="834.7"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="2165.0" y2="1100.0"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="2130.1" y2="1365.3"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="2027.7" y2="1612.5"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="1864.8" y2="1824.8"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="1652.5" y2="1987.7"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="1405.3" y2="2090.1"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="1140.0" y2="2125.0"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="874.7" y2="2090.1"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="627.5" y2="1987.7"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="415.2" y2="1824.8"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="252.3" y2="1612.5"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="149.9" y2="1365.3"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="115.0" y2="1100.0"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="149.9" y2="834.7"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="252.3" y2="587.5"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="415.2" y2="375.2"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="627.5" y2="212.3"/>
+<line class="cobweb-spoke" x1="1140" y1="1100" x2="874.7" y2="109.9"/>
+<circle class="cobweb-ring" cx="1140" cy="1100" r="200"/>
+<circle class="ring-guide" cx="1140" cy="1100" r="260"/>
+<circle class="ring-guide" cx="1140" cy="1100" r="348"/>
+<circle class="ring-guide" cx="1140" cy="1100" r="436"/>
+<circle class="ring-guide" cx="1140" cy="1100" r="524"/>
+<circle class="cobweb-ring" cx="1140" cy="1100" r="565"/>
+<circle class="ring-guide" cx="1140" cy="1100" r="710"/>
+<circle class="cobweb-ring" cx="1140" cy="1100" r="815"/>
+<circle class="ring-guide" cx="1140" cy="1100" r="955"/>
+<circle class="cobweb-ring" cx="1140" cy="1100" r="1020"/>
+<path class="gap-wedge" d="M 985.2,1108.1 L 131.4,1152.9 A 1010,1010 0 0 1 1104.8,90.6 L 1134.6,945.1 A 155,155 0 0 0 985.2,1108.1 Z"/>
+<text class="gap-banner" x="432.9" y="407.2" text-anchor="middle">NO-UI GAP SECTOR (267°–358°)</text>
+<text class="gap-sub" x="432.9" y="425.2" text-anchor="middle">3 dead (1,288 LOC) · 3 scheduler-only · 2 dormant agent modules</text>
+<text class="ring-tag" x="1140" y="1370" text-anchor="middle">RING 1 · BACKEND SERVICES (3-TIER STAGGER)</text>
+<text class="ring-tag" x="1140" y="1820" text-anchor="middle">RING 2 · API STRINGS (ROUTES)</text>
+<text class="ring-tag" x="1140" y="2065" text-anchor="middle">RING 3 · FRONTEND UI SURFACES</text>
+<line stroke="#223454" stroke-width="1.1" x1="1160.1" y1="985.8" x2="1185.1" y2="843.9"/>
+<line stroke="#223454" stroke-width="1.1" x1="1192.7" y1="996.6" x2="1298.0" y2="789.9"/>
+<line stroke="#223454" stroke-width="1.1" x1="1220.6" y1="1016.6" x2="1504.0" y2="723.1"/>
+<line stroke="#223454" stroke-width="1.1" x1="1241.5" y1="1043.8" x2="1598.3" y2="846.0"/>
+<line stroke="#223454" stroke-width="1.1" x1="1253.5" y1="1075.9" x2="1394.3" y2="1045.9"/>
+<line stroke="#223454" stroke-width="1.1" x1="1255.4" y1="1112.1" x2="1486.1" y2="1136.4"/>
+<line stroke="#223454" stroke-width="1.1" x1="1246.0" y1="1147.2" x2="1538.3" y2="1277.3"/>
+<line stroke="#223454" stroke-width="1.1" x1="1226.2" y1="1177.6" x2="1529.4" y2="1450.6"/>
+<line stroke="#223454" stroke-width="1.1" x1="1198.0" y1="1200.5" x2="1270.0" y2="1325.2"/>
+<line stroke="#223454" stroke-width="1.1" x1="1164.1" y1="1213.5" x2="1212.4" y2="1440.4"/>
+<line stroke="#223454" stroke-width="1.1" x1="1129.9" y1="1215.6" x2="1102.0" y2="1534.3"/>
+<line stroke="#223454" stroke-width="1.1" x1="1096.5" y1="1207.6" x2="943.7" y2="1585.8"/>
+<line stroke="#223454" stroke-width="1.1" x1="1067.0" y1="1190.1" x2="976.4" y2="1302.1"/>
+<line stroke="#223454" stroke-width="1.1" x1="1043.8" y1="1164.9" x2="778.5" y2="1343.8"/>
+<line stroke="#223454" stroke-width="1.1" x1="1029.7" y1="1135.8" x2="725.3" y2="1234.7"/>
+<line stroke="#223454" stroke-width="1.1" x1="1024.3" y1="1091.9" x2="617.3" y2="1063.4"/>
+<line stroke="#223454" stroke-width="1.1" x1="1028.5" y1="1068.0" x2="890.1" y2="1028.3"/>
+<line stroke="#223454" stroke-width="1.1" x1="1037.6" y1="1045.5" x2="832.7" y2="936.6"/>
+<line class="stub-sched" x1="832.7" y1="936.6" x2="763.9" y2="900.0"/>
+<circle cx="763.9" cy="900.0" r="4.5" fill="#070d18" stroke="#38bdf8" stroke-width="2"/>
+<line stroke="#223454" stroke-width="1.1" x1="1051.1" y1="1025.4" x2="806.0" y2="819.7"/>
+<line class="stub-sched" x1="806.0" y1="819.7" x2="746.3" y2="769.6"/>
+<circle cx="746.3" cy="769.6" r="4.5" fill="#070d18" stroke="#38bdf8" stroke-width="2"/>
+<line stroke="#223454" stroke-width="1.1" x1="1068.6" y1="1008.6" x2="817.4" y2="687.1"/>
+<line class="stub-sched" x1="817.4" y1="687.1" x2="769.4" y2="625.6"/>
+<circle cx="769.4" cy="625.6" r="4.5" fill="#070d18" stroke="#38bdf8" stroke-width="2"/>
+<line stroke="#223454" stroke-width="1.1" x1="1089.1" y1="995.7" x2="987.4" y2="787.2"/>
+<line class="stub" x1="987.4" y1="787.2" x2="953.3" y2="717.1"/>
+<circle cx="953.3" cy="717.1" r="4.5" fill="#070d18" stroke="#f87171" stroke-width="2"/>
+<line stroke="#223454" stroke-width="1.1" x1="1110.0" y1="988.0" x2="1027.2" y2="678.9"/>
+<line class="stub" x1="1027.2" y1="678.9" x2="1007.0" y2="603.5"/>
+<circle cx="1007.0" cy="603.5" r="4.5" fill="#070d18" stroke="#f87171" stroke-width="2"/>
+<line stroke="#223454" stroke-width="1.1" x1="1129.9" y1="984.4" x2="1094.3" y2="578.0"/>
+<line class="stub" x1="1094.3" y1="578.0" x2="1087.5" y2="500.3"/>
+<circle cx="1087.5" cy="500.3" r="4.5" fill="#070d18" stroke="#f87171" stroke-width="2"/>
+<line stroke="#223454" stroke-width="1.1" x1="1048.6" y1="1028.6" x2="727.1" y2="777.4"/>
+<path class="thread wired" data-trace="0" data-svc="svc-orm" data-api="api-historical" data-ui="ui-shell" d="M 1185.1,843.9 Q 1181.2,680.5 1189.5,391.7"/>
+<path class="thread wired" data-trace="0" data-svc="svc-orm" data-api="api-historical" data-ui="ui-shell" d="M 1189.5,391.7 Q 1280.7,368.2 1403.2,182.0"/>
+<path class="thread wired" data-trace="1" data-svc="svc-orm" data-api="api-historical" data-ui="ui-live" d="M 1185.1,843.9 Q 1181.2,680.5 1189.5,391.7"/>
+<path class="thread wired" data-trace="1" data-svc="svc-orm" data-api="api-historical" data-ui="ui-live" d="M 1189.5,391.7 Q 1491.5,1057.5 1871.6,1713.9"/>
+<path class="thread tangled" data-trace="2" data-svc="svc-orm" data-api="api-market" data-ui="ui-dashboard" d="M 1185.1,843.9 Q 1270.3,700.3 1394.4,437.2"/>
+<path class="thread tangled" data-trace="2" data-svc="svc-orm" data-api="api-market" data-ui="ui-dashboard" d="M 1394.4,437.2 Q 1667.6,683.3 2058.0,836.8"/>
+<path class="thread wired" data-trace="3" data-svc="svc-orm" data-api="api-market" data-ui="ui-shell" d="M 1185.1,843.9 Q 1270.3,700.3 1394.4,437.2"/>
+<path class="thread wired" data-trace="3" data-svc="svc-orm" data-api="api-market" data-ui="ui-shell" d="M 1394.4,437.2 Q 1373.0,388.6 1403.2,182.0"/>
+<path class="thread wired" data-trace="4" data-svc="svc-orm" data-api="api-signals" data-ui="ui-signals" d="M 1185.1,843.9 Q 1336.8,735.6 1547.2,518.4"/>
+<path class="thread wired" data-trace="4" data-svc="svc-orm" data-api="api-signals" data-ui="ui-signals" d="M 1547.2,518.4 Q 1621.8,529.1 1803.4,413.0"/>
+<path class="thread tangled" data-trace="5" data-svc="svc-orm" data-api="api-signals" data-ui="ui-dashboard" d="M 1185.1,843.9 Q 1336.8,735.6 1547.2,518.4"/>
+<path class="thread tangled" data-trace="5" data-svc="svc-orm" data-api="api-signals" data-ui="ui-dashboard" d="M 1547.2,518.4 Q 1736.4,719.8 2058.0,836.8"/>
+<path class="thread wired" data-trace="6" data-svc="svc-scanner" data-api="api-perf" data-ui="ui-signals" d="M 1298.0,789.9 Q 1441.8,762.5 1675.8,634.2"/>
+<path class="thread wired" data-trace="6" data-svc="svc-scanner" data-api="api-perf" data-ui="ui-signals" d="M 1675.8,634.2 Q 1679.7,581.3 1803.4,413.0"/>
+<path class="thread tangled" data-trace="7" data-svc="svc-scanner" data-api="api-perf" data-ui="ui-dashboard" d="M 1298.0,789.9 Q 1441.8,762.5 1675.8,634.2"/>
+<path class="thread tangled" data-trace="7" data-svc="svc-scanner" data-api="api-perf" data-ui="ui-dashboard" d="M 1675.8,634.2 Q 1794.2,771.9 2058.0,836.8"/>
+<path class="thread wired" data-trace="8" data-svc="svc-scanner" data-api="api-scan" data-ui="ui-signals" d="M 1298.0,789.9 Q 1486.3,829.7 1778.1,788.8"/>
+<path class="thread wired" data-trace="8" data-svc="svc-scanner" data-api="api-scan" data-ui="ui-signals" d="M 1778.1,788.8 Q 1725.7,650.8 1803.4,413.0"/>
+<path class="thread tangled" data-trace="9" data-svc="svc-scanner" data-api="api-scan" data-ui="ui-hunter" d="M 1298.0,789.9 Q 1486.3,829.7 1778.1,788.8"/>
+<path class="thread tangled" data-trace="9" data-svc="svc-scanner" data-api="api-scan" data-ui="ui-hunter" d="M 1778.1,788.8 Q 1847.5,1049.3 2074.1,1298.6"/>
+<path class="thread tangled" data-trace="10" data-svc="svc-scanner" data-api="api-scan" data-ui="ui-dashboard" d="M 1298.0,789.9 Q 1486.3,829.7 1778.1,788.8"/>
+<path class="thread tangled" data-trace="10" data-svc="svc-scanner" data-api="api-scan" data-ui="ui-dashboard" d="M 1778.1,788.8 Q 1840.3,841.5 2058.0,836.8"/>
+<path class="thread partial" data-trace="11" data-svc="svc-scanjobs" data-api="api-scan" data-ui="ui-hunter" d="M 1504.0,723.1 Q 1575.9,800.6 1778.1,788.8"/>
+<path class="thread partial" data-trace="11" data-svc="svc-scanjobs" data-api="api-scan" data-ui="ui-hunter" d="M 1778.1,788.8 Q 1847.5,1049.3 2074.1,1298.6"/>
+<path class="thread wired" data-trace="12" data-svc="svc-scanjobs" data-api="api-mood" data-ui="ui-dashboard" d="M 1504.0,723.1 Q 1605.5,968.3 1846.1,1174.2"/>
+<path class="thread wired" data-trace="12" data-svc="svc-scanjobs" data-api="api-mood" data-ui="ui-dashboard" d="M 1846.1,1174.2 Q 1870.9,1014.9 2058.0,836.8"/>
+<path class="thread tangled" data-trace="13" data-svc="svc-hunter" data-api="api-scan" data-ui="ui-hunter" d="M 1598.3,846.0 Q 1617.0,854.1 1778.1,788.8"/>
+<path class="thread tangled" data-trace="13" data-svc="svc-hunter" data-api="api-scan" data-ui="ui-hunter" d="M 1778.1,788.8 Q 1847.5,1049.3 2074.1,1298.6"/>
+<path class="thread wired" data-trace="14" data-svc="svc-hunter" data-api="api-hunter" data-ui="ui-hunter" d="M 1598.3,846.0 Q 1643.5,935.9 1839.2,976.7"/>
+<path class="thread wired" data-trace="14" data-svc="svc-hunter" data-api="api-hunter" data-ui="ui-hunter" d="M 1839.2,976.7 Q 1875.0,1133.9 2074.1,1298.6"/>
+<path class="thread tangled" data-trace="15" data-svc="svc-hunter" data-api="api-hunter" data-ui="ui-dashboard" d="M 1598.3,846.0 Q 1643.5,935.9 1839.2,976.7"/>
+<path class="thread tangled" data-trace="15" data-svc="svc-hunter" data-api="api-hunter" data-ui="ui-dashboard" d="M 1839.2,976.7 Q 1867.7,926.1 2058.0,836.8"/>
+<path class="thread tangled" data-trace="16" data-svc="svc-mood" data-api="api-mood" data-ui="ui-dashboard" d="M 1394.3,1045.9 Q 1557.8,1108.8 1846.1,1174.2"/>
+<path class="thread tangled" data-trace="16" data-svc="svc-mood" data-api="api-mood" data-ui="ui-dashboard" d="M 1846.1,1174.2 Q 1870.9,1014.9 2058.0,836.8"/>
+<path class="thread wired" data-trace="17" data-svc="svc-mood" data-api="api-mood" data-ui="ui-shell" d="M 1394.3,1045.9 Q 1557.8,1108.8 1846.1,1174.2"/>
+<path class="thread wired" data-trace="17" data-svc="svc-mood" data-api="api-mood" data-ui="ui-shell" d="M 1846.1,1174.2 Q 1576.2,720.3 1403.2,182.0"/>
+<path class="thread tangled" data-trace="18" data-svc="svc-live" data-api="api-live" data-ui="ui-live" d="M 1486.1,1136.4 Q 1574.8,1236.5 1793.6,1377.4"/>
+<path class="thread tangled" data-trace="18" data-svc="svc-live" data-api="api-live" data-ui="ui-live" d="M 1793.6,1377.4 Q 1763.3,1501.1 1871.6,1713.9"/>
+<path class="thread wired" data-trace="19" data-svc="svc-live" data-api="api-live" data-ui="ui-shell" d="M 1486.1,1136.4 Q 1574.8,1236.5 1793.6,1377.4"/>
+<path class="thread wired" data-trace="19" data-svc="svc-live" data-api="api-live" data-ui="ui-shell" d="M 1793.6,1377.4 Q 1552.6,811.7 1403.2,182.0"/>
+<path class="thread wired" data-trace="20" data-svc="svc-live" data-api="api-live" data-ui="ui-hunter" d="M 1486.1,1136.4 Q 1574.8,1236.5 1793.6,1377.4"/>
+<path class="thread wired" data-trace="20" data-svc="svc-live" data-api="api-live" data-ui="ui-hunter" d="M 1793.6,1377.4 Q 1854.5,1314.2 2074.1,1298.6"/>
+<path class="thread partial" data-trace="21" data-svc="svc-ws" data-api="api-ws" data-ui="ui-live" d="M 1538.3,1277.3 Q 1549.9,1375.7 1683.9,1556.4"/>
+<path class="thread partial" data-trace="21" data-svc="svc-ws" data-api="api-ws" data-ui="ui-live" d="M 1683.9,1556.4 Q 1714.0,1581.6 1871.6,1713.9"/>
+<path class="thread tangled" data-trace="22" data-svc="svc-optint" data-api="api-live" data-ui="ui-screener" d="M 1529.4,1450.6 Q 1593.7,1373.2 1793.6,1377.4"/>
+<path class="thread tangled" data-trace="22" data-svc="svc-optint" data-api="api-live" data-ui="ui-screener" d="M 1793.6,1377.4 Q 1566.9,1633.6 1435.1,2008.3"/>
+<path class="thread wired" data-trace="23" data-svc="svc-optint" data-api="api-options" data-ui="ui-screener" d="M 1529.4,1450.6 Q 1425.1,1538.9 1406.0,1758.3"/>
+<path class="thread wired" data-trace="23" data-svc="svc-optint" data-api="api-options" data-ui="ui-screener" d="M 1406.0,1758.3 Q 1392.5,1805.0 1435.1,2008.3"/>
+<path class="thread tangled" data-trace="24" data-svc="svc-mdopt" data-api="api-options" data-ui="ui-screener" d="M 1270.0,1325.2 Q 1312.2,1484.3 1406.0,1758.3"/>
+<path class="thread tangled" data-trace="24" data-svc="svc-mdopt" data-api="api-options" data-ui="ui-screener" d="M 1406.0,1758.3 Q 1392.5,1805.0 1435.1,2008.3"/>
+<path class="thread tangled" data-trace="25" data-svc="svc-alpscan" data-api="api-options" data-ui="ui-screener" d="M 1212.4,1440.4 Q 1287.2,1534.4 1406.0,1758.3"/>
+<path class="thread tangled" data-trace="25" data-svc="svc-alpscan" data-api="api-options" data-ui="ui-screener" d="M 1406.0,1758.3 Q 1392.5,1805.0 1435.1,2008.3"/>
+<path class="thread severed" data-trace="26" data-svc="svc-alpmds" data-api="api-options" data-ui="" d="M 1102.0,1534.3 Q 1239.2,1575.3 1406.0,1758.3"/>
+<line class="stub" x1="1406.0" y1="1758.3" x2="1438.9" y2="1839.9"/>
+<text x="1438.9" y="1843.9" text-anchor="middle" font-size="12" font-weight="800" fill="#f87171">✕</text>
+<path class="thread wired" data-trace="27" data-svc="svc-paper" data-api="api-paper" data-ui="ui-paper" d="M 943.7,1585.8 Q 969.5,1608.2 944.3,1782.5"/>
+<path class="thread wired" data-trace="27" data-svc="svc-paper" data-api="api-paper" data-ui="ui-paper" d="M 944.3,1782.5 Q 933.5,1820.2 876.8,2018.0"/>
+<path class="thread tangled" data-trace="28" data-svc="svc-paper" data-api="api-paper" data-ui="ui-dashboard" d="M 943.7,1585.8 Q 969.5,1608.2 944.3,1782.5"/>
+<path class="thread tangled" data-trace="28" data-svc="svc-paper" data-api="api-paper" data-ui="ui-dashboard" d="M 944.3,1782.5 Q 1465.0,1288.7 2058.0,836.8"/>
+<path class="thread partial" data-trace="29" data-svc="svc-backtest" data-api="api-backtest" data-ui="ui-backtest" d="M 976.4,1302.1 Q 883.0,1434.6 712.7,1667.0"/>
+<path class="thread partial" data-trace="29" data-svc="svc-backtest" data-api="api-backtest" data-ui="ui-backtest" d="M 712.7,1667.0 Q 671.5,1684.4 526.1,1831.6"/>
+<path class="thread tangled" data-trace="30" data-svc="svc-gemini" data-api="api-ai" data-ui="ui-dashboard" d="M 778.5,1343.8 Q 726.7,1378.8 551.4,1497.0"/>
+<path class="thread tangled" data-trace="30" data-svc="svc-gemini" data-api="api-ai" data-ui="ui-dashboard" d="M 551.4,1497.0 Q 1288.2,1160.2 2058.0,836.8"/>
+<path class="thread wired" data-trace="31" data-svc="svc-gemini" data-api="api-ai" data-ui="ui-signals" d="M 778.5,1343.8 Q 726.7,1378.8 551.4,1497.0"/>
+<path class="thread wired" data-trace="31" data-svc="svc-gemini" data-api="api-ai" data-ui="ui-signals" d="M 551.4,1497.0 Q 1173.7,969.5 1803.4,413.0"/>
+<path class="thread wired" data-trace="32" data-svc="svc-ira" data-api="api-ira" data-ui="ui-ira" d="M 725.3,1234.7 Q 662.7,1243.7 457.5,1295.7"/>
+<path class="thread wired" data-trace="32" data-svc="svc-ira" data-api="api-ira" data-ui="ui-ira" d="M 457.5,1295.7 Q 434.4,1349.1 254.5,1457.7"/>
+<path class="thread tangled" data-trace="33" data-svc="svc-ira" data-api="api-ira" data-ui="ui-dashboard" d="M 725.3,1234.7 Q 662.7,1243.7 457.5,1295.7"/>
+<path class="thread tangled" data-trace="33" data-svc="svc-ira" data-api="api-ira" data-ui="ui-dashboard" d="M 457.5,1295.7 Q 1246.0,1069.6 2058.0,836.8"/>
+<path class="thread severed" data-trace="34" data-svc="svc-ws" data-api="api-system-orphan" data-ui="" d="M 1538.3,1277.3 Q 1098.7,955.0 646.8,589.3"/>
+<line class="stub" x1="646.8" y1="589.3" x2="585.7" y2="526.0"/>
+<text x="585.7" y="530.0" text-anchor="middle" font-size="12" font-weight="800" fill="#f87171">✕</text>
+<path class="thread todo-wire" data-trace="35" data-svc="svc-hunter-pipe" data-api="api-agents-todo" data-ui="ui-agents-todo" d="M 617.3,1063.4 Q 608.5,1030.5 440.8,976.7"/>
+<path class="thread todo-wire" data-trace="35" data-svc="svc-hunter-pipe" data-api="api-agents-todo" data-ui="ui-agents-todo" d="M 440.8,976.7 Q 402.1,969.9 199.5,934.2"/>
+<path class="thread todo-wire" data-trace="36" data-svc="svc-agent-gw" data-api="api-agents-todo" data-ui="ui-agents-todo" d="M 890.1,1028.3 Q 727.1,1015.2 440.8,976.7"/>
+<path class="thread todo-wire" data-trace="36" data-svc="svc-agent-gw" data-api="api-agents-todo" data-ui="ui-agents-todo" d="M 440.8,976.7 Q 402.1,969.9 199.5,934.2"/>
+<circle class="hub-circle" cx="1140" cy="1100" r="116"/>
+<circle class="hub-inner" cx="1140" cy="1100" r="102"/>
+<text class="hub-title" x="1140" y="1068" text-anchor="middle">CORE APP</text>
+<text class="hub-sub" x="1140" y="1088" text-anchor="middle">backend/main.py :8000</text>
+<text class="hub-sub" x="1140" y="1103" text-anchor="middle">database + models (30 tbl)</text>
+<text class="hub-sub" x="1140" y="1118" text-anchor="middle">CORS + rate_limiter</text>
+<text class="hub-sub" x="1140" y="1133" text-anchor="middle">↕ HTTP / WS ↕</text>
+<text class="hub-sub" x="1140" y="1148" text-anchor="middle">lib/api-client.ts</text>
+<text class="hub-sub" x="1140" y="1163" text-anchor="middle">activeSymbol (workspace-store)</text>
+<g class="node wired" tabindex="0" role="button" aria-label="SVC: Direct ORM — WIRED — Signal · Market · Historical" data-node-id="svc-orm" data-ring="svc" data-state="wired"><rect class="node-box" x="1102.1" y="824.9" width="166" height="38" rx="8"/><rect x="1226.1" y="829.9" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1244.6" y="839.4" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1110.1" y="841.4">Direct ORM</text><text class="ns" x="1110.1" y="856.4">Signal · Market · Historical</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="SVC: scanner_integration — WIRED — + optimized_scanner_v2" data-node-id="svc-scanner" data-ring="svc" data-state="wired"><rect class="node-box" x="1215.0" y="770.9" width="166" height="38" rx="8"/><rect x="1339.0" y="775.9" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1357.5" y="785.4" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1223.0" y="787.4">scanner_integration</text><text class="ns" x="1223.0" y="802.4">+ optimized_scanner_v2</text></g>
+<g class="node partial" tabindex="0" role="button" aria-label="SVC: scan_jobs — PARTIAL — used by only 2 of 7 scans" data-node-id="svc-scanjobs" data-ring="svc" data-state="partial"><rect class="node-box" x="1421.0" y="704.1" width="166" height="38" rx="8"/><rect x="1534.2" y="709.1" width="47.8" height="13.5" rx="3" fill="#0c4a6e"/><text class="tag" x="1558.1" y="718.6" text-anchor="middle" fill="#7dd3fc">PARTIAL</text><text class="nt" x="1429.0" y="720.6">scan_jobs</text><text class="ns" x="1429.0" y="735.6">used by only 2 of 7 scans</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="SVC: options_hunter_svc — TANGLE — split across 2 routers!" data-node-id="svc-hunter" data-ring="svc" data-state="tangled"><rect class="node-box" x="1515.3" y="827.0" width="166" height="38" rx="8"/><rect x="1633.9" y="832.0" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1655.1" y="841.5" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1523.3" y="843.5">options_hunter_svc</text><text class="ns" x="1523.3" y="858.5">split across 2 routers!</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="SVC: market_mood_service — WIRED — fetched 2x on /dashboard" data-node-id="svc-mood" data-ring="svc" data-state="wired"><rect class="node-box" x="1311.3" y="1026.9" width="166" height="38" rx="8"/><rect x="1435.3" y="1031.9" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1453.8" y="1041.4" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1319.3" y="1043.4">market_mood_service</text><text class="ns" x="1319.3" y="1058.4">fetched 2x on /dashboard</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="SVC: live_data_service — TANGLE — raw fetch N+1 in ws-client" data-node-id="svc-live" data-ring="svc" data-state="tangled"><rect class="node-box" x="1403.1" y="1117.4" width="166" height="38" rx="8"/><rect x="1521.7" y="1122.4" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1542.9" y="1131.9" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1411.1" y="1133.9">live_data_service</text><text class="ns" x="1411.1" y="1148.9">raw fetch N+1 in ws-client</text></g>
+<g class="node partial" tabindex="0" role="button" aria-label="SVC: websocket_manager — PARTIAL — uncounted Set unsubscribe" data-node-id="svc-ws" data-ring="svc" data-state="partial"><rect class="node-box" x="1455.3" y="1258.3" width="166" height="38" rx="8"/><rect x="1568.5" y="1263.3" width="47.8" height="13.5" rx="3" fill="#0c4a6e"/><text class="tag" x="1592.4" y="1272.8" text-anchor="middle" fill="#7dd3fc">PARTIAL</text><text class="nt" x="1463.3" y="1274.8">websocket_manager</text><text class="ns" x="1463.3" y="1289.8">uncounted Set unsubscribe</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="SVC: options_integration — TANGLE — straddles /live &amp; /options" data-node-id="svc-optint" data-ring="svc" data-state="tangled"><rect class="node-box" x="1446.4" y="1431.6" width="166" height="38" rx="8"/><rect x="1565.0" y="1436.6" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1586.2" y="1446.1" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1454.4" y="1448.1">options_integration</text><text class="ns" x="1454.4" y="1463.1">straddles /live &amp; /options</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="SVC: market_data_options — TANGLE — 10 find_* · 4x dup builders" data-node-id="svc-mdopt" data-ring="svc" data-state="tangled"><rect class="node-box" x="1187.0" y="1306.2" width="166" height="38" rx="8"/><rect x="1305.6" y="1311.2" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1326.8" y="1320.7" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1195.0" y="1322.7">market_data_options</text><text class="ns" x="1195.0" y="1337.7">10 find_* · 4x dup builders</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="SVC: alpaca_options_scan — TANGLE — parallel strategy engine" data-node-id="svc-alpscan" data-ring="svc" data-state="tangled"><rect class="node-box" x="1129.4" y="1421.4" width="166" height="38" rx="8"/><rect x="1248.0" y="1426.4" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1269.2" y="1435.9" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1137.4" y="1437.9">alpaca_options_scan</text><text class="ns" x="1137.4" y="1452.9">parallel strategy engine</text></g>
+<g class="node partial" tabindex="0" role="button" aria-label="SVC: alpaca_market_data — PARTIAL — direct route has 0 UI" data-node-id="svc-alpmds" data-ring="svc" data-state="partial"><rect class="node-box" x="1019.0" y="1515.3" width="166" height="38" rx="8"/><rect x="1132.2" y="1520.3" width="47.8" height="13.5" rx="3" fill="#0c4a6e"/><text class="tag" x="1156.1" y="1529.8" text-anchor="middle" fill="#7dd3fc">PARTIAL</text><text class="nt" x="1027.0" y="1531.8">alpaca_market_data</text><text class="ns" x="1027.0" y="1546.8">direct route has 0 UI</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="SVC: execution_adapter — WIRED — safeguards → Alpaca paper" data-node-id="svc-paper" data-ring="svc" data-state="wired"><rect class="node-box" x="860.7" y="1566.8" width="166" height="38" rx="8"/><rect x="984.7" y="1571.8" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1003.2" y="1581.3" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="868.7" y="1583.3">execution_adapter</text><text class="ns" x="868.7" y="1598.3">safeguards → Alpaca paper</text></g>
+<g class="node partial" tabindex="0" role="button" aria-label="SVC: options_backtester — PARTIAL — 100x &amp; +200% P&amp;L bugs" data-node-id="svc-backtest" data-ring="svc" data-state="partial"><rect class="node-box" x="893.4" y="1283.1" width="166" height="38" rx="8"/><rect x="1006.6" y="1288.1" width="47.8" height="13.5" rx="3" fill="#0c4a6e"/><text class="tag" x="1030.5" y="1297.6" text-anchor="middle" fill="#7dd3fc">PARTIAL</text><text class="nt" x="901.4" y="1299.6">options_backtester</text><text class="ns" x="901.4" y="1314.6">100x &amp; +200% P&amp;L bugs</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="SVC: gemini_service — WIRED — Vertex Gemini 2.5 + fallback" data-node-id="svc-gemini" data-ring="svc" data-state="wired"><rect class="node-box" x="695.5" y="1324.8" width="166" height="38" rx="8"/><rect x="819.5" y="1329.8" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="838.0" y="1339.3" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="703.5" y="1341.3">gemini_service</text><text class="ns" x="703.5" y="1356.3">Vertex Gemini 2.5 + fallback</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="SVC: etf_fund_scanner — WIRED — + ira_portfolio_builder" data-node-id="svc-ira" data-ring="svc" data-state="wired"><rect class="node-box" x="642.3" y="1215.7" width="166" height="38" rx="8"/><rect x="766.3" y="1220.7" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="784.8" y="1230.2" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="650.3" y="1232.2">etf_fund_scanner</text><text class="ns" x="650.3" y="1247.2">+ ira_portfolio_builder</text></g>
+<g class="node todo-wire" tabindex="0" role="button" aria-label="SVC: hunter_pipeline — TODO — + bigquery_repo + storage" data-node-id="svc-hunter-pipe" data-ring="svc" data-state="todo-wire"><rect class="node-box" x="534.3" y="1044.4" width="166" height="38" rx="8"/><rect x="663.7" y="1049.4" width="31.6" height="13.5" rx="3" fill="#78350f"/><text class="tag" x="679.5" y="1058.9" text-anchor="middle" fill="#fde68a">TODO</text><text class="nt" x="542.3" y="1060.9">hunter_pipeline</text><text class="ns" x="542.3" y="1075.9">+ bigquery_repo + storage</text></g>
+<g class="node todo-wire" tabindex="0" role="button" aria-label="SVC: agent_engine_gateway — TODO — + agents/ (.pyc only)" data-node-id="svc-agent-gw" data-ring="svc" data-state="todo-wire"><rect class="node-box" x="807.1" y="1009.3" width="166" height="38" rx="8"/><rect x="936.5" y="1014.3" width="31.6" height="13.5" rx="3" fill="#78350f"/><text class="tag" x="952.3" y="1023.8" text-anchor="middle" fill="#fde68a">TODO</text><text class="nt" x="815.1" y="1025.8">agent_engine_gateway</text><text class="ns" x="815.1" y="1040.8">+ agents/ (.pyc only)</text></g>
+<g class="node sched" tabindex="0" role="button" aria-label="SVC: exporters/* — SCHED — GCS · BigQuery · Search" data-node-id="svc-exporters" data-ring="svc" data-state="sched"><rect class="node-box" x="749.7" y="917.6" width="166" height="38" rx="8"/><rect x="873.7" y="922.6" width="37.0" height="13.5" rx="3" fill="#0c4a6e"/><text class="tag" x="892.2" y="932.1" text-anchor="middle" fill="#bae6fd">SCHED</text><text class="nt" x="757.7" y="934.1">exporters/*</text><text class="ns" x="757.7" y="949.1">GCS · BigQuery · Search</text></g>
+<g class="node sched" tabindex="0" role="button" aria-label="SVC: options_storage_svc — SCHED — daily chain snapshot" data-node-id="svc-optstore" data-ring="svc" data-state="sched"><rect class="node-box" x="723.0" y="800.7" width="166" height="38" rx="8"/><rect x="847.0" y="805.7" width="37.0" height="13.5" rx="3" fill="#0c4a6e"/><text class="tag" x="865.5" y="815.2" text-anchor="middle" fill="#bae6fd">SCHED</text><text class="nt" x="731.0" y="817.2">options_storage_svc</text><text class="ns" x="731.0" y="832.2">daily chain snapshot</text></g>
+<g class="node sched" tabindex="0" role="button" aria-label="SVC: market_scheduler — SCHED — + completion_store" data-node-id="svc-sched" data-ring="svc" data-state="sched"><rect class="node-box" x="734.4" y="668.1" width="166" height="38" rx="8"/><rect x="858.4" y="673.1" width="37.0" height="13.5" rx="3" fill="#0c4a6e"/><text class="tag" x="876.9" y="682.6" text-anchor="middle" fill="#bae6fd">SCHED</text><text class="nt" x="742.4" y="684.6">market_scheduler</text><text class="ns" x="742.4" y="699.6">+ completion_store</text></g>
+<g class="node dead" tabindex="0" role="button" aria-label="SVC: risk_management — DEAD — 696 LOC · 0 IMPORTERS" data-node-id="svc-risk" data-ring="svc" data-state="dead"><rect class="node-box" x="904.4" y="768.2" width="166" height="38" rx="8"/><rect x="1033.8" y="773.2" width="31.6" height="13.5" rx="3" fill="#7f1d1d"/><text class="tag" x="1049.6" y="782.7" text-anchor="middle" fill="#fecaca">DEAD</text><text class="nt" x="912.4" y="784.7">risk_management</text><text class="ns" x="912.4" y="799.7">696 LOC · 0 IMPORTERS</text></g>
+<g class="node dead" tabindex="0" role="button" aria-label="SVC: finnhub_service — DEAD — 485 LOC · TEST-ONLY" data-node-id="svc-finnhub" data-ring="svc" data-state="dead"><rect class="node-box" x="944.2" y="659.9" width="166" height="38" rx="8"/><rect x="1073.6" y="664.9" width="31.6" height="13.5" rx="3" fill="#7f1d1d"/><text class="tag" x="1089.4" y="674.4" text-anchor="middle" fill="#fecaca">DEAD</text><text class="nt" x="952.2" y="676.4">finnhub_service</text><text class="ns" x="952.2" y="691.4">485 LOC · TEST-ONLY</text></g>
+<g class="node dead" tabindex="0" role="button" aria-label="SVC: yfinance_service — DEAD — 107 LOC · BYPASSED" data-node-id="svc-yfinance" data-ring="svc" data-state="dead"><rect class="node-box" x="1011.3" y="559.0" width="166" height="38" rx="8"/><rect x="1140.7" y="564.0" width="31.6" height="13.5" rx="3" fill="#7f1d1d"/><text class="tag" x="1156.5" y="573.5" text-anchor="middle" fill="#fecaca">DEAD</text><text class="nt" x="1019.3" y="575.5">yfinance_service</text><text class="ns" x="1019.3" y="590.5">107 LOC · BYPASSED</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="SVC: key_validation — WIRED — ops probe · no UI" data-node-id="svc-key-validation" data-ring="svc" data-state="wired"><rect class="node-box" x="644.1" y="758.4" width="166" height="38" rx="8"/><rect x="768.1" y="763.4" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="786.6" y="772.9" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="652.1" y="774.9">key_validation</text><text class="ns" x="652.1" y="789.9">ops probe · no UI</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="API: /api/historical/* — WIRED — 2 GET · symbols, data" data-node-id="api-historical" data-ring="api" data-state="wired"><rect class="node-box" x="1101.5" y="371.7" width="176" height="40" rx="8"/><rect x="1235.5" y="376.7" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1254.0" y="386.2" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1109.5" y="388.2">/api/historical/*</text><text class="ns" x="1109.5" y="403.2">2 GET · symbols, data</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="API: /api/market/* — WIRED — 2 GET · conditions, hist" data-node-id="api-market" data-ring="api" data-state="wired"><rect class="node-box" x="1306.4" y="417.2" width="176" height="40" rx="8"/><rect x="1440.4" y="422.2" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1458.9" y="431.7" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1314.4" y="433.7">/api/market/*</text><text class="ns" x="1314.4" y="448.7">2 GET · conditions, hist</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="API: /api/signals/* — WIRED — 5 GET · active, hist, id" data-node-id="api-signals" data-ring="api" data-state="wired"><rect class="node-box" x="1459.2" y="498.4" width="176" height="40" rx="8"/><rect x="1593.2" y="503.4" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1611.7" y="512.9" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1467.2" y="514.9">/api/signals/*</text><text class="ns" x="1467.2" y="529.9">5 GET · active, hist, id</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="API: /api/performance/* — WIRED — 2 GET + POST /refresh" data-node-id="api-perf" data-ring="api" data-state="wired"><rect class="node-box" x="1587.8" y="614.2" width="176" height="40" rx="8"/><rect x="1721.8" y="619.2" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1740.3" y="628.7" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1595.8" y="630.7">/api/performance/*</text><text class="ns" x="1595.8" y="645.7">2 GET + POST /refresh</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="API: /api/scan/* — TANGLE — 3 job models + GET scan!" data-node-id="api-scan" data-ring="api" data-state="tangled"><rect class="node-box" x="1690.1" y="768.8" width="176" height="40" rx="8"/><rect x="1818.7" y="773.8" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1839.9" y="783.3" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1698.1" y="785.3">/api/scan/*</text><text class="ns" x="1698.1" y="800.3">3 job models + GET scan!</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="API: /api/options-hunter/* — TANGLE — dup scan w/ /api/scan" data-node-id="api-hunter" data-ring="api" data-state="tangled"><rect class="node-box" x="1751.2" y="956.7" width="176" height="40" rx="8"/><rect x="1879.8" y="961.7" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1901.0" y="971.2" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1759.2" y="973.2">/api/options-hunter/*</text><text class="ns" x="1759.2" y="988.2">dup scan w/ /api/scan</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="API: /api/market-mood/* — WIRED — polled 2x on /dashboard" data-node-id="api-mood" data-ring="api" data-state="wired"><rect class="node-box" x="1758.1" y="1154.2" width="176" height="40" rx="8"/><rect x="1892.1" y="1159.2" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1910.6" y="1168.7" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1766.1" y="1170.7">/api/market-mood/*</text><text class="ns" x="1766.1" y="1185.7">polled 2x on /dashboard</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="API: /api/live/* — TANGLE — 10 GET + misplaced chain" data-node-id="api-live" data-ring="api" data-state="tangled"><rect class="node-box" x="1705.6" y="1357.4" width="176" height="40" rx="8"/><rect x="1834.2" y="1362.4" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1855.4" y="1371.9" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1713.6" y="1373.9">/api/live/*</text><text class="ns" x="1713.6" y="1388.9">10 GET + misplaced chain</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="API: WS /ws — WIRED — subscribe · live frames" data-node-id="api-ws" data-ring="api" data-state="wired"><rect class="node-box" x="1595.9" y="1536.4" width="176" height="40" rx="8"/><rect x="1729.9" y="1541.4" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1748.4" y="1550.9" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1603.9" y="1552.9">WS /ws</text><text class="ns" x="1603.9" y="1567.9">subscribe · live frames</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="API: /api/options/* — TANGLE — 4 routes · 3 DTO shapes!" data-node-id="api-options" data-ring="api" data-state="tangled"><rect class="node-box" x="1318.0" y="1738.3" width="176" height="40" rx="8"/><rect x="1446.6" y="1743.3" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1467.8" y="1752.8" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1326.0" y="1754.8">/api/options/*</text><text class="ns" x="1326.0" y="1769.8">4 routes · 3 DTO shapes!</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="API: /api/paper-trading/* — TANGLE — 9 REST · envelope mismatch" data-node-id="api-paper" data-ring="api" data-state="tangled"><rect class="node-box" x="856.3" y="1762.5" width="176" height="40" rx="8"/><rect x="984.9" y="1767.5" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1006.1" y="1777.0" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="864.3" y="1779.0">/api/paper-trading/*</text><text class="ns" x="864.3" y="1794.0">9 REST · envelope mismatch</text></g>
+<g class="node partial" tabindex="0" role="button" aria-label="API: /api/backtests/* — PARTIAL — sync POST /run + 2 GET" data-node-id="api-backtest" data-ring="api" data-state="partial"><rect class="node-box" x="624.7" y="1647.0" width="176" height="40" rx="8"/><rect x="747.9" y="1652.0" width="47.8" height="13.5" rx="3" fill="#0c4a6e"/><text class="tag" x="771.8" y="1661.5" text-anchor="middle" fill="#7dd3fc">PARTIAL</text><text class="nt" x="632.7" y="1663.5">/api/backtests/*</text><text class="ns" x="632.7" y="1678.5">sync POST /run + 2 GET</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="API: /api/ai/* — WIRED — 4 GET · status, insights" data-node-id="api-ai" data-ring="api" data-state="wired"><rect class="node-box" x="463.4" y="1477.0" width="176" height="40" rx="8"/><rect x="597.4" y="1482.0" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="615.9" y="1491.5" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="471.4" y="1493.5">/api/ai/*</text><text class="ns" x="471.4" y="1508.5">4 GET · status, insights</text></g>
+<g class="node wired" tabindex="0" role="button" aria-label="API: /api/ira/* — WIRED — sync POST /scan + 4 routes" data-node-id="api-ira" data-ring="api" data-state="wired"><rect class="node-box" x="369.5" y="1275.7" width="176" height="40" rx="8"/><rect x="503.5" y="1280.7" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="522.0" y="1290.2" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="377.5" y="1292.2">/api/ira/*</text><text class="ns" x="377.5" y="1307.2">sync POST /scan + 4 routes</text></g>
+<g class="node todo-wire" tabindex="0" role="button" aria-label="API: [TODO] /api/agents/* — TODO — T03 · observations, promote" data-node-id="api-agents-todo" data-ring="api" data-state="todo-wire"><rect class="node-box" x="352.8" y="956.7" width="176" height="40" rx="8"/><rect x="492.2" y="961.7" width="31.6" height="13.5" rx="3" fill="#78350f"/><text class="tag" x="508.0" y="971.2" text-anchor="middle" fill="#fde68a">TODO</text><text class="nt" x="360.8" y="973.2">[TODO] /api/agents/*</text><text class="ns" x="360.8" y="988.2">T03 · observations, promote</text></g>
+<g class="node severed" tabindex="0" role="button" aria-label="API: system.py + GET / — 0 UI — 0 UI · /health/db · /ws/status" data-node-id="api-system-orphan" data-ring="api" data-state="severed"><rect class="node-box" x="558.8" y="569.3" width="176" height="40" rx="8"/><rect x="698.2" y="574.3" width="31.6" height="13.5" rx="3" fill="#7f1d1d"/><text class="tag" x="714.0" y="583.8" text-anchor="middle" fill="#fecaca">0 UI</text><text class="nt" x="566.8" y="585.8">system.py + GET /</text><text class="ns" x="566.8" y="600.8">0 UI · /health/db · /ws/status</text></g>
+<g class="node partial" tabindex="0" role="button" aria-label="UI: AppShell (partial) — PARTIAL — ContextStrip · stock order ticket" data-node-id="ui-shell" data-ring="ui" data-state="partial"><rect class="node-box" x="1301.2" y="161.0" width="204" height="42" rx="8"/><rect x="1452.4" y="166.0" width="47.8" height="13.5" rx="3" fill="#0c4a6e"/><text class="tag" x="1476.3" y="175.5" text-anchor="middle" fill="#7dd3fc">PARTIAL</text><text class="nt" x="1309.2" y="177.5">AppShell (partial)</text><text class="ns" x="1309.2" y="192.5">ContextStrip · stock order ticket</text></g>
+<g class="node ui-wired" tabindex="0" role="button" aria-label="UI: /signals &amp; /[id] — UI — 0 option-stage buttons" data-node-id="ui-signals" data-ring="ui" data-state="wired"><rect class="node-box" x="1701.4" y="392.0" width="204" height="42" rx="8"/><rect x="1879.6" y="397.0" width="20.8" height="13.5" rx="3" fill="#1e3a8a"/><text class="tag" x="1890.0" y="406.5" text-anchor="middle" fill="#bfdbfe">UI</text><text class="nt" x="1709.4" y="408.5">/signals &amp; /[id]</text><text class="ns" x="1709.4" y="423.5">0 option-stage buttons</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="UI: /dashboard (18 reqs!) — TANGLE — 9 cross-cutting strings + zombies" data-node-id="ui-dashboard" data-ring="ui" data-state="tangled"><rect class="node-box" x="1956.0" y="815.8" width="204" height="42" rx="8"/><rect x="2112.6" y="820.8" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="2133.8" y="830.3" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1964.0" y="832.3">/dashboard (18 reqs!)</text><text class="ns" x="1964.0" y="847.3">9 cross-cutting strings + zombies</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="UI: /options-hunter — TANGLE — structures ✓ · dup /scan route" data-node-id="ui-hunter" data-ring="ui" data-state="tangled"><rect class="node-box" x="1972.1" y="1277.6" width="204" height="42" rx="8"/><rect x="2128.7" y="1282.6" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="2149.9" y="1292.1" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1980.1" y="1294.1">/options-hunter</text><text class="ns" x="1980.1" y="1309.1">structures ✓ · dup /scan route</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="UI: /live (resets to SPY) — TANGLE — read-only OptionsChain · 7x fetch" data-node-id="ui-live" data-ring="ui" data-state="tangled"><rect class="node-box" x="1769.6" y="1692.9" width="204" height="42" rx="8"/><rect x="1926.2" y="1697.9" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1947.4" y="1707.4" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1777.6" y="1709.4">/live (resets to SPY)</text><text class="ns" x="1777.6" y="1724.4">read-only OptionsChain · 7x fetch</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="UI: /options-screener — TANGLE — Tab 2 hides PaperTradingDash!" data-node-id="ui-screener" data-ring="ui" data-state="tangled"><rect class="node-box" x="1333.1" y="1987.3" width="204" height="42" rx="8"/><rect x="1489.7" y="1992.3" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="1510.9" y="2001.8" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="1341.1" y="2003.8">/options-screener</text><text class="ns" x="1341.1" y="2018.8">Tab 2 hides PaperTradingDash!</text></g>
+<g class="node tangled" tabindex="0" role="button" aria-label="UI: PaperTrading (Tab 2) — TANGLE — unreachable outside screener!" data-node-id="ui-paper" data-ring="ui" data-state="tangled"><rect class="node-box" x="774.8" y="1997.0" width="204" height="42" rx="8"/><rect x="931.4" y="2002.0" width="42.4" height="13.5" rx="3" fill="#881337"/><text class="tag" x="952.6" y="2011.5" text-anchor="middle" fill="#fda4af">TANGLE</text><text class="nt" x="782.8" y="2013.5">PaperTrading (Tab 2)</text><text class="ns" x="782.8" y="2028.5">unreachable outside screener!</text></g>
+<g class="node ui-wired" tabindex="0" role="button" aria-label="UI: /backtests — UI — BacktestRunForm · Results" data-node-id="ui-backtest" data-ring="ui" data-state="wired"><rect class="node-box" x="424.1" y="1810.6" width="204" height="42" rx="8"/><rect x="602.3" y="1815.6" width="20.8" height="13.5" rx="3" fill="#1e3a8a"/><text class="tag" x="612.7" y="1825.1" text-anchor="middle" fill="#bfdbfe">UI</text><text class="nt" x="432.1" y="1827.1">/backtests</text><text class="ns" x="432.1" y="1842.1">BacktestRunForm · Results</text></g>
+<g class="node ui-wired" tabindex="0" role="button" aria-label="UI: /ira-builder — UI — + 5 orphaned UI cards in repo" data-node-id="ui-ira" data-ring="ui" data-state="wired"><rect class="node-box" x="152.5" y="1436.7" width="204" height="42" rx="8"/><rect x="330.7" y="1441.7" width="20.8" height="13.5" rx="3" fill="#1e3a8a"/><text class="tag" x="341.1" y="1451.2" text-anchor="middle" fill="#bfdbfe">UI</text><text class="nt" x="160.5" y="1453.2">/ira-builder</text><text class="ns" x="160.5" y="1468.2">+ 5 orphaned UI cards in repo</text></g>
+<g class="node todo-wire" tabindex="0" role="button" aria-label="UI: [TODO] Agent Review UI — TODO — T01 · queue, ideas, run logs" data-node-id="ui-agents-todo" data-ring="ui" data-state="todo-wire"><rect class="node-box" x="97.5" y="913.2" width="204" height="42" rx="8"/><rect x="264.9" y="918.2" width="31.6" height="13.5" rx="3" fill="#78350f"/><text class="tag" x="280.7" y="927.7" text-anchor="middle" fill="#fde68a">TODO</text><text class="nt" x="105.5" y="929.7">[TODO] Agent Review UI</text><text class="ns" x="105.5" y="944.7">T01 · queue, ideas, run logs</text></g>
+<rect class="summary-box" x="32" y="2044" width="640" height="164" rx="12"/><text class="sum-h" x="50" y="2070">DIAGNOSTIC KEY (COLOR + STROKE + BADGE)</text>
+<line x1="50" y1="2090" x2="92" y2="2090" stroke="#34d399" stroke-width="2.6"/><text class="sum-l" x="104" y="2094">WIRED — clean 1:1 service → route → UI trace</text>
+<line x1="50" y1="2114" x2="92" y2="2114" stroke="#fb7185" stroke-width="2.6"/><text class="sum-l" x="104" y="2118">TANGLE — cross-domain fan-out, duplicate scan/DTO, or broken handoff</text>
+<line x1="50" y1="2138" x2="92" y2="2138" stroke="#38bdf8" stroke-width="2.6" stroke-dasharray="4 4"/><text class="sum-l" x="104" y="2142">SCHED / PARTIAL — background-only job or uncounted WS / sync scan</text>
+<line x1="50" y1="2162" x2="92" y2="2162" stroke="#f87171" stroke-width="2.6" stroke-dasharray="5 4"/><text class="sum-l" x="104" y="2166">0 UI / DEAD — severed route (4 probes) or 0-importer dead module (3)</text>
+<line x1="50" y1="2186" x2="92" y2="2186" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="8 4 2 4"/><text class="sum-l" x="104" y="2190">TODO — planned /api/agents/* string + Agent Review UI bridge</text>
+<rect class="summary-box" x="1528" y="2044" width="720" height="164" rx="12"/><text class="sum-h" x="1546" y="2070">TOP 5 FULL-STACK TANGLES DIAGNOSED BY THIS WEB</text>
+<text class="sum-l" x="1546" y="2094">1. /dashboard fires 18 mount requests (4 zombie legacy cards duplicate mood/hunter/AI)</text>
+<text class="sum-l" x="1546" y="2118">2. PaperTradingDashboard trapped on /options-screener Tab 2 + response.data.success bug</text>
+<text class="sum-l" x="1546" y="2142">3. 4 options engines × 8 DTOs × 3 response shapes + broken ?symbol= handoff (30-40 flips)</text>
+<text class="sum-l" x="1546" y="2166">4. 4 competing scan models (scan_jobs vs 409 lock vs BackgroundTasks vs &gt;10s sync POST)</text>
+<text class="sum-l" x="1546" y="2190">5. 8 No-UI service groups (risk_management/finnhub/yfinance dead; hunter_pipeline unwired)</text>
+</svg>
+        </div>
+        <figcaption id="cap-web">Figure 1 — Current Spider-Web: rose <code>TANGLE</code> strings
+        expose cross-cutting fan-out (18 mount calls on <code>/dashboard</code>, duplicate scan
+        routes, 3 incompatible options DTO envelopes, trapped Tab-2 paper blotter) and the red
+        Gap Sector isolates 8 UI-less service groups.</figcaption>
+      </figure>
+
+      <figure class="diagram-panel" id="panel-detangled">
+        <div class="viewport" role="region" aria-labelledby="cap-detangled" tabindex="0" style="--base-w: 1880px">
+<svg xmlns="http://www.w3.org/2000/svg" id="detangled-svg" class="web-canvas-svg" viewBox="0 0 1880 1880" width="1880" height="1880" role="img" aria-labelledby="dt-title dt-desc">
+<title id="dt-title">The Real Game Time — target detangled spider-web architecture with six clean verticals and persistent execution shell</title>
+<desc id="dt-desc">Target post-overhaul architecture: six radial verticals with zero cross-vertical tangles. Each backend facade maps 1-to-1 through a single typed API contract to a focused UI workspace, encircled by an outer Persistent Terminal Shell ring (activeSymbol, MarketContextStrip, UnifiedOrderTicket, and ExecutionBlotterDock) enabling 5+ multi-leg option trades per session with zero route or tab switches.</desc>
+<style>
+.web-canvas-svg { background: #070d18; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.web-canvas-svg .canvas { fill: #070d18; }
+.web-canvas-svg .cobweb-ring { fill: none; stroke: #1b2a44; stroke-width: 1; stroke-dasharray: 3 5; }
+.web-canvas-svg .cobweb-spoke { stroke: #142038; stroke-width: 1; }
+.web-canvas-svg .ring-guide { fill: none; stroke: #243656; stroke-width: 1.2; }
+.web-canvas-svg .shell-halo { fill: none; stroke: #22d3ee; stroke-width: 2.2; stroke-dasharray: 10 5; opacity: 0.75; }
+.web-canvas-svg .gap-wedge { fill: #2a1219; fill-opacity: 0.42; stroke: #f87171; stroke-width: 1.4; stroke-dasharray: 7 5; }
+.web-canvas-svg .gap-banner { font-size: 12px; font-weight: 800; letter-spacing: 1.3px; fill: #fca5a5; }
+.web-canvas-svg .gap-sub { font-size: 11px; fill: #fecaca; }
+
+.web-canvas-svg .thread { fill: none; stroke-width: 1.7; opacity: 0.78; transition: opacity .15s ease, stroke-width .15s ease; }
+.web-canvas-svg .thread.wired { stroke: #34d399; }
+.web-canvas-svg .thread.partial { stroke: #38bdf8; }
+.web-canvas-svg .thread.tangled { stroke: #fb7185; stroke-width: 1.9; opacity: 0.84; }
+.web-canvas-svg .thread.severed { stroke: #f87171; stroke-dasharray: 5 4; stroke-width: 1.8; }
+.web-canvas-svg .thread.todo-wire { stroke: #f59e0b; stroke-dasharray: 8 4 2 4; stroke-width: 2.2; opacity: 0.95; }
+.web-canvas-svg .stub { stroke: #f87171; stroke-width: 1.6; stroke-dasharray: 3 4; fill: none; }
+.web-canvas-svg .stub-sched { stroke: #38bdf8; stroke-width: 1.6; stroke-dasharray: 4 4; fill: none; }
+
+.web-canvas-svg.dimmed .thread { opacity: 0.08; }
+.web-canvas-svg.dimmed .node { opacity: 0.22; }
+.web-canvas-svg.dimmed .thread.active { opacity: 1; stroke-width: 3.2; }
+.web-canvas-svg.dimmed .node.active { opacity: 1; }
+
+.web-canvas-svg .node { cursor: pointer; transition: opacity .15s ease; }
+.web-canvas-svg .node-box { stroke-width: 1.4; }
+.web-canvas-svg .node.wired .node-box { fill: #122136; stroke: #34d399; }
+.web-canvas-svg .node.partial .node-box { fill: #122238; stroke: #38bdf8; }
+.web-canvas-svg .node.tangled .node-box { fill: #291421; stroke: #fb7185; stroke-width: 1.7; }
+.web-canvas-svg .node.severed .node-box { fill: #28131a; stroke: #f87171; stroke-dasharray: 5 3; }
+.web-canvas-svg .node.dead .node-box { fill: #2b1219; stroke: #f87171; stroke-width: 1.8; stroke-dasharray: 4 3; }
+.web-canvas-svg .node.sched .node-box { fill: #102436; stroke: #38bdf8; stroke-dasharray: 6 3; }
+.web-canvas-svg .node.todo-wire .node-box { fill: #261c0b; stroke: #f59e0b; stroke-width: 1.9; stroke-dasharray: 8 4 2 4; }
+.web-canvas-svg .node.ui-wired .node-box { fill: #14203b; stroke: #60a5fa; }
+
+.web-canvas-svg .nt { font-size: 10.8px; font-weight: 700; fill: #f0f6ff; }
+.web-canvas-svg .ns { font-size: 9.4px; fill: #b2c5df; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.web-canvas-svg .tag { font-size: 8.3px; font-weight: 800; letter-spacing: .4px; }
+.web-canvas-svg .hub-circle { fill: #101d33; stroke: #60a5fa; stroke-width: 2.2; }
+.web-canvas-svg .hub-inner { fill: #162846; stroke: #34d399; stroke-width: 1.3; stroke-dasharray: 4 3; }
+.web-canvas-svg .hub-title { font-size: 14px; font-weight: 800; fill: #f0f6ff; letter-spacing: .6px; }
+.web-canvas-svg .hub-sub { font-size: 10.3px; fill: #a9bedb; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.web-canvas-svg .ring-tag { font-size: 10px; font-weight: 700; letter-spacing: 1.3px; fill: #7f97b8; }
+.web-canvas-svg .meta { font-size: 11px; fill: #8ba3c4; letter-spacing: 1px; }
+.web-canvas-svg .summary-box { fill: #0f1a2c; stroke: #273a59; stroke-width: 1.2; }
+.web-canvas-svg .sum-h { font-size: 11.5px; font-weight: 800; fill: #eaf2ff; letter-spacing: .8px; }
+.web-canvas-svg .sum-l { font-size: 10.6px; fill: #bdd0ea; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (forced-colors: active) {
+  .web-canvas-svg .canvas, .web-canvas-svg .node-box, .web-canvas-svg .hub-circle, .web-canvas-svg .summary-box { fill: Canvas; stroke: CanvasText; }
+  .web-canvas-svg .thread, .web-canvas-svg .stub, .web-canvas-svg .stub-sched { stroke: LinkText; }
+  .web-canvas-svg text { fill: CanvasText !important; }
+}
+</style>
+<rect class="canvas" x="0" y="0" width="1880" height="1880"/>
+<text class="meta" x="36" y="28">TARGET STATE · DETANGLED 6-VERTICAL SPIDER-WEB + PERSISTENT EXECUTION SHELL</text>
+<text class="meta" x="1844" y="28" text-anchor="end">0 CROSS-VERTICAL TANGLES · 3 DASHBOARD CALLS · 0 TAB FLIPS PER TRADE</text>
+<line class="cobweb-spoke" x1="940" y1="930" x2="940.0" y2="50.0"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="1380.0" y2="167.9"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="1702.1" y2="490.0"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="1820.0" y2="930.0"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="1702.1" y2="1370.0"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="1380.0" y2="1692.1"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="940.0" y2="1810.0"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="500.0" y2="1692.1"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="177.9" y2="1370.0"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="60.0" y2="930.0"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="177.9" y2="490.0"/>
+<line class="cobweb-spoke" x1="940" y1="930" x2="500.0" y2="167.9"/>
+<circle class="ring-guide" cx="940" cy="930" r="330"/>
+<circle class="ring-guide" cx="940" cy="930" r="560"/>
+<circle class="ring-guide" cx="940" cy="930" r="790"/>
+<circle class="shell-halo" cx="940" cy="930" r="865"/>
+<text class="gap-banner" style="fill:#67e8f9" x="940" y="53" text-anchor="middle">OUTER HALO · PERSISTENT APPSHELL (MarketContextStrip + UnifiedOrderTicket [T] + BlotterDock [B])</text>
+<line stroke="#34d399" stroke-width="2.6" x1="1003.0" y1="820.9" x2="1335.0" y2="245.8"/>
+<text class="ring-tag" style="fill:#a7f3d0" x="1335.0" y="213.8" text-anchor="middle">V1 · REGIME &amp; COMMAND</text>
+<line stroke="#34d399" stroke-width="2.6" x1="1066.0" y1="930.0" x2="1730.0" y2="930.0"/>
+<text class="ring-tag" style="fill:#a7f3d0" x="1730.0" y="898.0" text-anchor="middle">V2 · FLOW &amp; SIGNALS</text>
+<line stroke="#34d399" stroke-width="2.6" x1="1003.0" y1="1039.1" x2="1335.0" y2="1614.2"/>
+<text class="ring-tag" style="fill:#a7f3d0" x="1335.0" y="1582.2" text-anchor="middle">V3 · LIVE &amp; CHAIN</text>
+<line stroke="#34d399" stroke-width="2.6" x1="877.0" y1="1039.1" x2="545.0" y2="1614.2"/>
+<text class="ring-tag" style="fill:#a7f3d0" x="545.0" y="1582.2" text-anchor="middle">V4 · STRATEGY &amp; LAB</text>
+<line stroke="#34d399" stroke-width="2.6" x1="814.0" y1="930.0" x2="150.0" y2="930.0"/>
+<text class="ring-tag" style="fill:#a7f3d0" x="150.0" y="898.0" text-anchor="middle">V5 · EXECUTION &amp; RISK</text>
+<line stroke="#34d399" stroke-width="2.6" x1="877.0" y1="820.9" x2="545.0" y2="245.8"/>
+<text class="ring-tag" style="fill:#a7f3d0" x="545.0" y="213.8" text-anchor="middle">V6 · AGENTS &amp; WEALTH</text>
+<circle class="hub-circle" cx="940" cy="930" r="126"/>
+<circle class="hub-inner" cx="940" cy="930" r="112"/>
+<text class="hub-title" x="940" y="894" text-anchor="middle">UNIFIED CORE</text>
+<text class="hub-sub" x="940" y="915" text-anchor="middle">FastAPI :8000 + scan_jobs</text>
+<text class="hub-sub" x="940" y="930" text-anchor="middle">SOFR BAW/CRR + IVP/VRP</text>
+<text class="hub-sub" x="940" y="945" text-anchor="middle">COB slippage + FINRA 26-10</text>
+<text class="hub-sub" x="940" y="960" text-anchor="middle">↕ typed OpenAPI ↕</text>
+<text class="hub-sub" x="940" y="975" text-anchor="middle">useWorkspaceStore(persist)</text>
+<text class="hub-sub" x="940" y="990" text-anchor="middle">activeSymbol + stagedOrder</text>
+<g class="node wired" aria-label="SVC: market_context_facade — WIRED — mood + vix + gemini + perf" data-node-id="dt-s0" data-ring="svc" data-state="wired"><rect class="node-box" x="998.0" y="622.2" width="214" height="44" rx="8"/><rect x="1170.0" y="627.2" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1188.5" y="636.7" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1006.0" y="638.7">market_context_facade</text><text class="ns" x="1006.0" y="653.7">mood + vix + gemini + perf</text></g>
+<g class="node wired" aria-label="API: /api/market/terminal-summary — WIRED — 1 composite BFF call (was 18)" data-node-id="dt-a0" data-ring="api" data-state="wired"><rect class="node-box" x="1104.0" y="423.0" width="232" height="44" rx="8"/><rect x="1294.0" y="428.0" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1312.5" y="437.5" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1112.0" y="439.5">/api/market/terminal-summary</text><text class="ns" x="1112.0" y="454.5">1 composite BFF call (was 18)</text></g>
+<g class="node ui-wired" aria-label="UI: AppShell + /dashboard — UI — persistent Strip · 3 mount calls" data-node-id="dt-u0" data-ring="ui" data-state="wired"><rect class="node-box" x="1217.0" y="223.8" width="236" height="44" rx="8"/><rect x="1427.2" y="228.8" width="20.8" height="13.5" rx="3" fill="#1e3a8a"/><text class="tag" x="1437.6" y="238.3" text-anchor="middle" fill="#bfdbfe">UI</text><text class="nt" x="1225.0" y="240.3">AppShell + /dashboard</text><text class="ns" x="1225.0" y="255.3">persistent Strip · 3 mount calls</text></g>
+<g class="node wired" aria-label="SVC: discovery_facade + scan_jobs — WIRED — signed OOI Hunter + tech scan" data-node-id="dt-s1" data-ring="svc" data-state="wired"><rect class="node-box" x="1163.0" y="908.0" width="214" height="44" rx="8"/><rect x="1335.0" y="913.0" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1353.5" y="922.5" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1171.0" y="924.5">discovery_facade + scan_jobs</text><text class="ns" x="1171.0" y="939.5">signed OOI Hunter + tech scan</text></g>
+<g class="node wired" aria-label="API: /api/options-hunter + /signals — WIRED — all scans → 202 ScanJob" data-node-id="dt-a1" data-ring="api" data-state="wired"><rect class="node-box" x="1384.0" y="908.0" width="232" height="44" rx="8"/><rect x="1574.0" y="913.0" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1592.5" y="922.5" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1392.0" y="924.5">/api/options-hunter + /signals</text><text class="ns" x="1392.0" y="939.5">all scans → 202 ScanJob</text></g>
+<g class="node ui-wired" aria-label="UI: /options-hunter &amp; /signals — UI — 1-click Stage (T) · saved filters" data-node-id="dt-u1" data-ring="ui" data-state="wired"><rect class="node-box" x="1612.0" y="908.0" width="236" height="44" rx="8"/><rect x="1822.2" y="913.0" width="20.8" height="13.5" rx="3" fill="#1e3a8a"/><text class="tag" x="1832.6" y="922.5" text-anchor="middle" fill="#bfdbfe">UI</text><text class="nt" x="1620.0" y="924.5">/options-hunter &amp; /signals</text><text class="ns" x="1620.0" y="939.5">1-click Stage (T) · saved filters</text></g>
+<g class="node wired" aria-label="SVC: live_data + chain_ingestor — WIRED — ref-counted WS · 0-75 DTE NBBO" data-node-id="dt-s2" data-ring="svc" data-state="wired"><rect class="node-box" x="998.0" y="1193.8" width="214" height="44" rx="8"/><rect x="1170.0" y="1198.8" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1188.5" y="1208.3" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1006.0" y="1210.3">live_data + chain_ingestor</text><text class="ns" x="1006.0" y="1225.3">ref-counted WS · 0-75 DTE NBBO</text></g>
+<g class="node wired" aria-label="API: /api/live + /options/chain + /ws — WIRED — batched quotes · 0 raw fetch" data-node-id="dt-a2" data-ring="api" data-state="wired"><rect class="node-box" x="1104.0" y="1393.0" width="232" height="44" rx="8"/><rect x="1294.0" y="1398.0" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="1312.5" y="1407.5" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="1112.0" y="1409.5">/api/live + /options/chain + /ws</text><text class="ns" x="1112.0" y="1424.5">batched quotes · 0 raw fetch</text></g>
+<g class="node ui-wired" aria-label="UI: /live + interactive Chain — UI — click Bid/Ask → stage 1-4 legs" data-node-id="dt-u2" data-ring="ui" data-state="wired"><rect class="node-box" x="1217.0" y="1592.2" width="236" height="44" rx="8"/><rect x="1427.2" y="1597.2" width="20.8" height="13.5" rx="3" fill="#1e3a8a"/><text class="tag" x="1437.6" y="1606.7" text-anchor="middle" fill="#bfdbfe">UI</text><text class="nt" x="1225.0" y="1608.7">/live + interactive Chain</text><text class="ns" x="1225.0" y="1623.7">click Bid/Ask → stage 1-4 legs</text></g>
+<g class="node wired" aria-label="SVC: validated_options_engine — WIRED — IVP/VRP · BAW/CRR · COB · DSR" data-node-id="dt-s3" data-ring="svc" data-state="wired"><rect class="node-box" x="668.0" y="1193.8" width="214" height="44" rx="8"/><rect x="840.0" y="1198.8" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="858.5" y="1208.3" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="676.0" y="1210.3">validated_options_engine</text><text class="ns" x="676.0" y="1225.3">IVP/VRP · BAW/CRR · COB · DSR</text></g>
+<g class="node wired" aria-label="API: /api/options/screener + /backtests — WIRED — 1 canonical StrategySetupDTO" data-node-id="dt-a3" data-ring="api" data-state="wired"><rect class="node-box" x="544.0" y="1393.0" width="232" height="44" rx="8"/><rect x="734.0" y="1398.0" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="752.5" y="1407.5" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="552.0" y="1409.5">/api/options/screener + /backtests</text><text class="ns" x="552.0" y="1424.5">1 canonical StrategySetupDTO</text></g>
+<g class="node ui-wired" aria-label="UI: /options-screener &amp; /backtests — UI — net EV/CVaR · ratio_qty Stage" data-node-id="dt-u3" data-ring="ui" data-state="wired"><rect class="node-box" x="427.0" y="1592.2" width="236" height="44" rx="8"/><rect x="637.2" y="1597.2" width="20.8" height="13.5" rx="3" fill="#1e3a8a"/><text class="tag" x="647.6" y="1606.7" text-anchor="middle" fill="#bfdbfe">UI</text><text class="nt" x="435.0" y="1608.7">/options-screener &amp; /backtests</text><text class="ns" x="435.0" y="1623.7">net EV/CVaR · ratio_qty Stage</text></g>
+<g class="node wired" aria-label="SVC: paper_trading + risk_gate — WIRED — atomic MLEG · FINRA 26-10 BPU" data-node-id="dt-s4" data-ring="svc" data-state="wired"><rect class="node-box" x="503.0" y="908.0" width="214" height="44" rx="8"/><rect x="675.0" y="913.0" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="693.5" y="922.5" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="511.0" y="924.5">paper_trading + risk_gate</text><text class="ns" x="511.0" y="939.5">atomic MLEG · FINRA 26-10 BPU</text></g>
+<g class="node wired" aria-label="API: /api/paper-trading/* — WIRED — typed {success,data} + precheck" data-node-id="dt-a4" data-ring="api" data-state="wired"><rect class="node-box" x="264.0" y="908.0" width="232" height="44" rx="8"/><rect x="454.0" y="913.0" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="472.5" y="922.5" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="272.0" y="924.5">/api/paper-trading/*</text><text class="ns" x="272.0" y="939.5">typed {success,data} + precheck</text></g>
+<g class="node ui-wired" aria-label="UI: UnifiedOrderTicket + Blotter — UI — docked on EVERY trader route!" data-node-id="dt-u4" data-ring="ui" data-state="wired"><rect class="node-box" x="32.0" y="908.0" width="236" height="44" rx="8"/><rect x="242.2" y="913.0" width="20.8" height="13.5" rx="3" fill="#1e3a8a"/><text class="tag" x="252.6" y="922.5" text-anchor="middle" fill="#bfdbfe">UI</text><text class="nt" x="40.0" y="924.5">UnifiedOrderTicket + Blotter</text><text class="ns" x="40.0" y="939.5">docked on EVERY trader route!</text></g>
+<g class="node wired" aria-label="SVC: hunter_pipeline · ira_builder — WIRED — BQ observations · ETF/IRA" data-node-id="dt-s5" data-ring="svc" data-state="wired"><rect class="node-box" x="668.0" y="622.2" width="214" height="44" rx="8"/><rect x="840.0" y="627.2" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="858.5" y="636.7" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="676.0" y="638.7">hunter_pipeline · ira_builder</text><text class="ns" x="676.0" y="653.7">BQ observations · ETF/IRA</text></g>
+<g class="node wired" aria-label="API: /api/agents (auth) · /api/ira — WIRED — 202 ScanJob · status + promote" data-node-id="dt-a5" data-ring="api" data-state="wired"><rect class="node-box" x="544.0" y="423.0" width="232" height="44" rx="8"/><rect x="734.0" y="428.0" width="37.0" height="13.5" rx="3" fill="#064e3b"/><text class="tag" x="752.5" y="437.5" text-anchor="middle" fill="#6ee7b7">WIRED</text><text class="nt" x="552.0" y="439.5">/api/agents (auth) · /api/ira</text><text class="ns" x="552.0" y="454.5">202 ScanJob · status + promote</text></g>
+<g class="node ui-wired" aria-label="UI: Agent Review UI · /ira-builder — UI — separated Long-Horizon nav" data-node-id="dt-u5" data-ring="ui" data-state="wired"><rect class="node-box" x="427.0" y="223.8" width="236" height="44" rx="8"/><rect x="637.2" y="228.8" width="20.8" height="13.5" rx="3" fill="#1e3a8a"/><text class="tag" x="647.6" y="238.3" text-anchor="middle" fill="#bfdbfe">UI</text><text class="nt" x="435.0" y="240.3">Agent Review UI · /ira-builder</text><text class="ns" x="435.0" y="255.3">separated Long-Horizon nav</text></g>
+<rect class="summary-box" x="32" y="1730" width="1816" height="118" rx="12"/><text class="sum-h" x="52" y="1758">BEFORE → AFTER ARCHITECTURAL &amp; WORKFLOW METRICS</text><text class="sum-l" x="52" y="1784">• Route/tab switches per 5-trade options session:   30–40 switches  →  0 forced switches (in-place Stage [T] + Blotter [B])</text><text class="sum-l" x="52" y="1808">• /dashboard initial HTTP fan-out:                  18 requests     →  3 requests (/api/market/terminal-summary + signals + AI)</text><text class="sum-l" x="52" y="1832">• Options engines / DTOs / dead backend LOC:        7 modules &amp; 8 DTOs &amp; 1,288 dead LOC  →  1 validated engine + 1 StrategySetupDTO + 0 dead LOC</text>
+</svg>
+        </div>
+        <figcaption id="cap-detangled">Figure 2 — Target Detangled Web: 6 radial verticals with
+        zero crossing strings, encircled by the persistent <code>AppShell</code> execution halo
+        (<code>MarketContextStrip</code> + <code>UnifiedOrderTicket</code> + <code>ExecutionBlotterDock</code>)
+        cutting session tab-flipping from 30–40 switches to 0.</figcaption>
+      </figure>
+
+      <figure class="diagram-panel" id="panel-roadmap" hidden>
+        <div class="viewport" role="region" aria-labelledby="cap-roadmap" tabindex="0" style="--base-w: 1760px">
+<svg xmlns="http://www.w3.org/2000/svg" id="roadmap-svg" viewBox="0 0 1760 2406" width="1760" height="2406" role="img" aria-labelledby="rm-title rm-desc">
+<title id="rm-title">The Real Game Time — architecture with 14 documented future and overhaul improvements positioned in place</title>
+<desc id="rm-desc">Seven architectural lanes from the Next.js 14 client down to scheduler and CI operations. Shipped modules use solid navy cards; optional modules use dashed slate borders; documented future and overhaul items sit inside the exact lane they will occupy when implemented, marked with amber dash-dot borders, a TODO badge, target path, and doc citation.</desc>
+<style>
+#roadmap-svg { background: #0b1220; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#roadmap-svg .canvas { fill: #0b1220; }
+#roadmap-svg .band { fill: #111c2e; stroke: #26374f; stroke-width: 1; }
+#roadmap-svg .sep { stroke: #26374f; stroke-width: 1; }
+#roadmap-svg .todosep { stroke: #5b4318; stroke-width: 1; stroke-dasharray: 4 4; }
+#roadmap-svg .lanenum { font-size: 25px; font-weight: 700; }
+#roadmap-svg .lanetitle { font-size: 11.5px; font-weight: 700; letter-spacing: 1px; fill: #e6eefc; }
+#roadmap-svg .lanesub { font-size: 10.5px; fill: #9fb3cf; }
+#roadmap-svg .todolabel { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; fill: #fbbf24; }
+#roadmap-svg .card { fill: #16233a; stroke: #31456a; stroke-width: 1; }
+#roadmap-svg .card.optional { stroke-dasharray: 5 4; stroke: #64748b; }
+#roadmap-svg .card.todo { fill: #221a0d; stroke: #f59e0b; stroke-width: 1.6; stroke-dasharray: 8 4 2 4; }
+#roadmap-svg .ct { font-size: 12.5px; font-weight: 650; fill: #eaf2ff; }
+#roadmap-svg .ct-todo { font-size: 12.5px; font-weight: 700; fill: #fde68a; }
+#roadmap-svg .cl { font-size: 11px; fill: #b0c4de; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#roadmap-svg .cl-target { font-size: 10.8px; fill: #fcd34d; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#roadmap-svg .cl-body { font-size: 11px; fill: #e7dcc6; }
+#roadmap-svg .cl-cite { font-size: 10px; fill: #c4a977; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#roadmap-svg .pill { fill: #f59e0b; }
+#roadmap-svg .pilltext { font-size: 9.5px; font-weight: 800; letter-spacing: .5px; fill: #14100a; }
+#roadmap-svg .flow { stroke: #5b7ba8; stroke-width: 1.5; fill: none; }
+#roadmap-svg .flowlabel { font-size: 10.5px; fill: #93abc9; letter-spacing: .3px; }
+#roadmap-svg .arrow { fill: #5b7ba8; }
+#roadmap-svg .legendtext { font-size: 11.5px; fill: #b8cae2; }
+#roadmap-svg .meta { font-size: 11px; fill: #8ba3c4; letter-spacing: 1px; }
+@media (forced-colors: active) {
+  #roadmap-svg .canvas, #roadmap-svg .band, #roadmap-svg .card { fill: Canvas; stroke: CanvasText; }
+  #roadmap-svg .pill { fill: Highlight; }
+  #roadmap-svg text { fill: CanvasText !important; }
+  #roadmap-svg .pilltext { fill: HighlightText !important; }
+}
+</style>
+<rect class="canvas" x="0" y="0" width="1760" height="2406"/>
+<text class="meta" x="40" y="20">THE REAL GAME TIME · ARCHITECTURE + FUTURE &amp; OVERHAUL ROADMAP IN PLACE</text>
+<text class="meta" x="1720" y="20" text-anchor="end">SOURCE-VERIFIED · 2026-11-11</text>
+<rect class="band" x="24" y="32" width="1712" height="374" rx="14"/>
+<rect x="24" y="48" width="4" height="342" rx="2" style="fill:#60a5fa"/>
+<text class="lanenum" x="40" y="72" style="fill:#60a5fa">01</text>
+<text class="lanetitle" x="40" y="96">CLIENT &amp; FRONTEND</text>
+<text class="lanesub" x="40" y="115">Next.js 14 · :3000</text>
+<line class="sep" x1="248" y1="48" x2="248" y2="390"/>
+<rect class="card" x="264" y="52" width="180" height="102" rx="10"/>
+<text class="ct" x="277" y="76">Browser</text>
+<text class="cl" x="277" y="96">Trader · HTTPS + WSS</text>
+<rect class="card" x="456" y="52" width="300" height="102" rx="10"/>
+<text class="ct" x="469" y="76">App Router pages</text>
+<text class="cl" x="469" y="96">/dashboard · /signals · /live</text>
+<text class="cl" x="469" y="113">/options-hunter · /options-screener</text>
+<text class="cl" x="469" y="130">/ira-builder · /backtests</text>
+<rect class="card" x="768" y="52" width="280" height="102" rx="10"/>
+<text class="ct" x="781" y="76">Typed clients</text>
+<text class="cl" x="781" y="96">lib/api-client.ts (REST)</text>
+<text class="cl" x="781" y="113">lib/websocket-client.ts</text>
+<text class="cl" x="781" y="130">lib/generated/api-types.ts</text>
+<rect class="card" x="1060" y="52" width="310" height="102" rx="10"/>
+<text class="ct" x="1073" y="76">Components</text>
+<text class="cl" x="1073" y="96">AIInsightsCard · MarketMoodCard</text>
+<text class="cl" x="1073" y="113">OptionsChain · PaperTradingDash</text>
+<text class="cl" x="1073" y="130">SymbolDetailPanel · Drawers</text>
+<rect class="card" x="1382" y="52" width="338" height="102" rx="10"/>
+<text class="ct" x="1395" y="76">State &amp; auth</text>
+<text class="cl" x="1395" y="96">Zustand: paper-trading-store</text>
+<text class="cl" x="1395" y="113">workspace-store · MarketContext</text>
+<text class="cl" x="1395" y="130">auth reserved; no active session</text>
+<line class="todosep" x1="264" y1="165" x2="1720" y2="165"/>
+<text class="todolabel" x="40" y="189">FUTURE / TODO (3)</text>
+<g data-todo="T01"><rect class="card todo" x="264" y="175" width="722" height="100" rx="10"/><rect class="pill" x="276" y="185" width="137" height="18" rx="4"/><text class="pilltext" x="344.5" y="197.5" text-anchor="middle">TODO T01 · PLANNED</text><text class="ct-todo" x="423" y="199">Agent Review Queue &amp; Pipeline UI</text><text class="cl-target" x="276" y="220">target → app/dashboard + agent views (new)</text><text class="cl-body" x="276" y="239">Read-only observation queue, promoted ideas, learning logs &amp; run status cards</text><text class="cl-cite" x="276" y="259">doc: AI_AGENT_BIGQUERY_INTEGRATION.md:192 · AI_AGENT_DATA_HOWTO.md:207</text></g>
+<g data-todo="T13"><rect class="card todo" x="998" y="175" width="722" height="100" rx="10"/><rect class="pill" x="1010" y="185" width="286" height="18" rx="4"/><text class="pilltext" x="1153.0" y="197.5" text-anchor="middle">TODO T13 · OVERHAUL · W3.3 · STOCK TICKET</text><text class="ct-todo" x="1306" y="199">Zero-Tab-Flip Shell: Order Ticket + Blotter Dock + activeSymbol</text><text class="cl-target" x="1010" y="220">target → AppShell.tsx · UnifiedOrderTicket · ExecutionBlotterDock · workspace-store.ts</text><text class="cl-body" x="1010" y="239">Stock ticket: preview, confirm, and reconcile. Next: option packages and blotter</text><text class="cl-cite" x="1010" y="259">doc: plans/2026-11-18-wave3-3-execution-ticket-and-blotter-plan.md</text></g>
+<g data-todo="T02"><rect class="card todo" x="264" y="285" width="1456" height="100" rx="10"/><rect class="pill" x="276" y="295" width="137" height="18" rx="4"/><text class="pilltext" x="344.5" y="307.5" text-anchor="middle">TODO T02 · PLANNED</text><text class="ct-todo" x="423" y="309">Interactive OptionsChain Leg-Clicker + &lt;dialog&gt; / @container Polish</text><text class="cl-target" x="276" y="330">target → OptionsChain.tsx · Drawer.tsx (&lt;dialog&gt;) · CommandMenu ([popover])</text><text class="cl-body" x="276" y="349">Click Bid/Ask to build 2-4 leg MLEG spreads in-place; native top-layer overlays &amp; container queries</text><text class="cl-cite" x="276" y="369">doc: ALPACA_INTEGRATION_ROADMAP.md:294 · 2026-11-11-overhaul-design.md §5.2</text></g>
+<line class="flow" x1="960" y1="409" x2="960" y2="425"/>
+<polygon class="arrow" points="956,421 964,421 960,427"/>
+<text class="flowlabel" x="974" y="422.0">REST / JSON · WSS</text>
+<rect class="band" x="24" y="430" width="1712" height="370" rx="14"/>
+<rect x="24" y="446" width="4" height="338" rx="2" style="fill:#34d399"/>
+<text class="lanenum" x="40" y="470" style="fill:#34d399">02</text>
+<text class="lanetitle" x="40" y="494">API EDGE &amp; AUTH</text>
+<text class="lanesub" x="40" y="513">FastAPI · uvicorn · :8000</text>
+<line class="sep" x1="248" y1="446" x2="248" y2="784"/>
+<rect class="card" x="264" y="450" width="220" height="98" rx="10"/>
+<text class="ct" x="277" y="474">CORS + rate limit</text>
+<text class="cl" x="277" y="494">ALLOWED_ORIGINS</text>
+<text class="cl" x="277" y="511">health + /ws exempt</text>
+<text class="cl" x="277" y="528">Redis / in-proc counts</text>
+<rect class="card" x="496" y="450" width="320" height="98" rx="10"/>
+<text class="ct" x="509" y="474">14 REST routers</text>
+<text class="cl" x="509" y="494">/api/signals · /scan · /market</text>
+<text class="cl" x="509" y="511">/api/live · /options · /ai · /ira</text>
+<text class="cl" x="509" y="528">/api/paper-trading · /backtests</text>
+<rect class="card" x="828" y="450" width="220" height="98" rx="10"/>
+<text class="ct" x="841" y="474">Entry point</text>
+<text class="cl" x="841" y="494">main.py — GET /</text>
+<text class="cl" x="841" y="511">WS /ws (streaming)</text>
+<text class="cl" x="841" y="528">14 include_router calls</text>
+<rect class="card" x="1060" y="450" width="300" height="98" rx="10"/>
+<text class="ct" x="1073" y="474">Lifespan</text>
+<text class="cl" x="1073" y="494">startup: scheduler + broadcaster</text>
+<text class="cl" x="1073" y="511">shutdown: cancel tasks</text>
+<text class="cl" x="1073" y="528">await live_data_service.aclose()</text>
+<rect class="card" x="1372" y="450" width="348" height="98" rx="10"/>
+<text class="ct" x="1385" y="474">Coverage gate</text>
+<text class="cl" x="1385" y="494">scripts/check_api_coverage.py</text>
+<text class="cl" x="1385" y="511">0 unwired · 4 allowlisted probes</text>
+<text class="cl" x="1385" y="528">lib/api-coverage.json</text>
+<line class="todosep" x1="264" y1="559" x2="1720" y2="559"/>
+<text class="todolabel" x="40" y="583">FUTURE / TODO (3)</text>
+<g data-todo="T03"><rect class="card todo" x="264" y="569" width="722" height="100" rx="10"/><rect class="pill" x="276" y="579" width="137" height="18" rx="4"/><text class="pilltext" x="344.5" y="591.5" text-anchor="middle">TODO T03 · PLANNED</text><text class="ct-todo" x="423" y="593">Auth-Gated /api/agents/* Router</text><text class="cl-target" x="276" y="614">target → backend/routes/agents.py (new)</text><text class="cl-body" x="276" y="633">GET /observations, POST /observations/{id}/promote, local vs Agent Engine status</text><text class="cl-cite" x="276" y="653">doc: AI_AGENT_BIGQUERY_WORKFLOW.md:5 · AI_AGENT_DATA_HOWTO.md:269</text></g>
+<g data-todo="T04"><rect class="card todo" x="998" y="569" width="722" height="100" rx="10"/><rect class="pill" x="1010" y="579" width="143" height="18" rx="4"/><text class="pilltext" x="1081.5" y="591.5" text-anchor="middle">TODO T04 · DEFERRED</text><text class="ct-todo" x="1163" y="593">Enforce API Authentication Gate</text><text class="cl-target" x="1010" y="614">target → backend/routes/* dependencies + models.User</text><text class="cl-body" x="1010" y="633">NextAuth session verification across mutating &amp; agent routes (owner-deferred)</text><text class="cl-cite" x="1010" y="653">doc: docs/codebase/ARCHITECTURE.md:86 · CONCERNS.md:90</text></g>
+<g data-todo="T14"><rect class="card todo" x="264" y="679" width="1456" height="100" rx="10"/><rect class="pill" x="276" y="689" width="176" height="18" rx="4"/><text class="pilltext" x="364.0" y="701.5" text-anchor="middle">TODO T14 · OVERHAUL · W4</text><text class="ct-todo" x="462" y="703">Detangle API: /api/market/terminal-summary + Unified scan_jobs + StrategySetupDTO</text><text class="cl-target" x="276" y="724">target → routes/market.py · routes/scanner.py · routes/options.py · paper-trading-store.ts</text><text class="cl-body" x="276" y="743">Collapse 18 /dashboard mount calls → 3; run all scans via 202 scan_jobs; fix PaperTradeResult envelope</text><text class="cl-cite" x="276" y="763">doc: 2026-11-11-options-engine-and-terminal-ux-overhaul-design.md §3</text></g>
+<line class="flow" x1="960" y1="803" x2="960" y2="819"/>
+<polygon class="arrow" points="956,815 964,815 960,821"/>
+<text class="flowlabel" x="974" y="816.0">routers → services</text>
+<rect class="band" x="24" y="824" width="1712" height="490" rx="14"/>
+<rect x="24" y="840" width="4" height="458" rx="2" style="fill:#a78bfa"/>
+<text class="lanenum" x="40" y="864" style="fill:#a78bfa">03</text>
+<text class="lanetitle" x="40" y="888">BACKEND SERVICES</text>
+<text class="lanesub" x="40" y="907">57 modules · ~25.5k lines</text>
+<line class="sep" x1="248" y1="840" x2="248" y2="1298"/>
+<rect class="card" x="264" y="844" width="281" height="218" rx="10"/>
+<text class="ct" x="277" y="868">SCAN &amp; SIGNALS</text>
+<text class="cl" x="277" y="888">scanner_integration.py</text>
+<text class="cl" x="277" y="908">optimized_scanner_v2.py</text>
+<text class="cl" x="277" y="928">options_hunter_service.py</text>
+<text class="cl" x="277" y="948">market_mood_service.py</text>
+<text class="cl" x="277" y="968">etf_fund_scanner.py</text>
+<text class="cl" x="277" y="988">ira_portfolio_builder.py</text>
+<text class="cl" x="277" y="1008">scan_jobs.py</text>
+<rect class="card" x="557" y="844" width="281" height="218" rx="10"/>
+<text class="ct" x="570" y="868">OPTIONS &amp; PRICING</text>
+<text class="cl" x="570" y="888">market_data_options_service.py</text>
+<text class="cl" x="570" y="908">advanced_options_strategies.py</text>
+<text class="cl" x="570" y="928">zero_dte_strategies.py</text>
+<text class="cl" x="570" y="948">wheel_strategy.py</text>
+<text class="cl" x="570" y="968">options_pricing_engine.py</text>
+<text class="cl" x="570" y="988">options_backtester.py</text>
+<text class="cl" x="570" y="1008">options_integration.py</text>
+<rect class="card" x="850" y="844" width="281" height="218" rx="10"/>
+<text class="ct" x="863" y="868">LIVE &amp; STREAMING</text>
+<text class="cl" x="863" y="888">live_data_service.py</text>
+<text class="cl" x="863" y="908">websocket_manager.py</text>
+<text class="cl" x="863" y="928">websocket_data_streams.py</text>
+<text class="cl" x="863" y="948">alpaca_websocket_client.py</text>
+<text class="cl" x="863" y="968">alpaca_stream.py</text>
+<text class="cl" x="863" y="988">vix_service.py · market_clock.py</text>
+<text class="cl" x="863" y="1008">redis_cache.py · provider_health.py</text>
+<rect class="card" x="1143" y="844" width="281" height="218" rx="10"/>
+<text class="ct" x="1156" y="868">TRADING &amp; STORAGE</text>
+<text class="cl" x="1156" y="888">alpaca_paper_trading_service.py</text>
+<text class="cl" x="1156" y="908">alpaca_multi_leg_orders.py</text>
+<text class="cl" x="1156" y="928">alpaca_options_scanner.py</text>
+<text class="cl" x="1156" y="948">alpaca_options_filter.py</text>
+<text class="cl" x="1156" y="968">alpaca_market_data_service.py</text>
+<text class="cl" x="1156" y="988">recommendation_events.py</text>
+<text class="cl" x="1156" y="1008">options_storage_service.py</text>
+<rect class="card optional" x="1436" y="844" width="284" height="218" rx="10"/>
+<text class="ct" x="1449" y="868">AI &amp; DORMANT AGENTS</text>
+<text class="cl" x="1449" y="888">gemini_service.py → /api/ai/*</text>
+<text class="cl" x="1449" y="908">hunter_pipeline.py (no route)</text>
+<text class="cl" x="1449" y="928">agent_contracts.py</text>
+<text class="cl" x="1449" y="948">agent_storage.py</text>
+<text class="cl" x="1449" y="968">bigquery_repository.py</text>
+<text class="cl" x="1449" y="988">agent_engine_gateway.py (dormant)</text>
+<text class="cl" x="1449" y="1008">risk_management.py (dead)</text>
+<line class="todosep" x1="264" y1="1073" x2="1720" y2="1073"/>
+<text class="todolabel" x="40" y="1097">FUTURE / TODO (4)</text>
+<g data-todo="T15"><rect class="card todo" x="264" y="1083" width="722" height="100" rx="10"/><rect class="pill" x="276" y="1093" width="195" height="18" rx="4"/><text class="pilltext" x="373.5" y="1105.5" text-anchor="middle">TODO T15 · OVERHAUL · W1-W2</text><text class="ct-todo" x="481" y="1107">Empirically Validated Options Engine + FINRA 26-10 Portfolio Risk Gate</text><text class="cl-target" x="276" y="1128">target → volatility_context.py · options_pricing_engine.py · portfolio_risk_gate.py</text><text class="cl-body" x="276" y="1147">IVP/VRP/fwd-vol/earnings gates, SOFR BAW/CRR American pricer, COB slippage, signed OOI flow</text><text class="cl-cite" x="276" y="1167">doc: reports/Options strategy scanner validation.md · 2026-11-11-overhaul-design.md §4</text></g>
+<g data-todo="T16"><rect class="card todo" x="998" y="1083" width="722" height="100" rx="10"/><rect class="pill" x="1010" y="1093" width="176" height="18" rx="4"/><text class="pilltext" x="1098.0" y="1105.5" text-anchor="middle">TODO T16 · OVERHAUL · W2</text><text class="ct-todo" x="1196" y="1107">Synchronized NBBO Daily-MTM Backtester + DSR / CSCV Overfitting Gate</text><text class="cl-target" x="1010" y="1128">target → backend/options_backtester.py + routes/backtest.py</text><text class="cl-body" x="1010" y="1147">Fix 100x &amp; +200% credit P&amp;L bugs, simulate all 8 strategy types w/ COB slippage, require DSR &gt;= 0.95</text><text class="cl-cite" x="1010" y="1167">doc: reports/Options strategy scanner validation.md · FUTURE_IMPROVEMENTS.md:105</text></g>
+<g data-todo="T05"><rect class="card todo" x="264" y="1193" width="722" height="100" rx="10"/><rect class="pill" x="276" y="1203" width="176" height="18" rx="4"/><text class="pilltext" x="364.0" y="1215.5" text-anchor="middle">TODO T05 · BLOCKED · ADK</text><text class="ct-todo" x="462" y="1217">Google ADK Multi-Agent Orchestrator</text><text class="cl-target" x="276" y="1238">target → backend/agents/* + agent_engine_gateway.py</text><text class="cl-body" x="276" y="1257">Hunter → Risk → Strategy → Auditor LlmAgents (blocked on FastAPI/Starlette upgrade)</text><text class="cl-cite" x="276" y="1277">doc: AI_AGENT_BIGQUERY_INTEGRATION.md:165 · TOOLING_OPT_PLAN:128</text></g>
+<g data-todo="T06"><rect class="card todo" x="998" y="1193" width="722" height="100" rx="10"/><rect class="pill" x="1010" y="1203" width="137" height="18" rx="4"/><text class="pilltext" x="1078.5" y="1215.5" text-anchor="middle">TODO T06 · PLANNED</text><text class="ct-todo" x="1157" y="1217">Observation Reader, Triage Policy &amp; Strategy Monitor</text><text class="cl-target" x="1010" y="1238">target → ObservationReader · TriagePolicy · IdeaWriter · strategy_monitor.py</text><text class="cl-body" x="1010" y="1257">Score BQ observations into local agent_trade_ideas; monitor 50% TP / 21-DTE / ex-div rolls</text><text class="cl-cite" x="1010" y="1277">doc: AI_AGENT_DATA_HOWTO.md:241 · ALPACA_INTEGRATION_ROADMAP.md:215,400</text></g>
+<line class="flow" x1="960" y1="1317" x2="960" y2="1333"/>
+<polygon class="arrow" points="956,1329 964,1329 960,1335"/>
+<text class="flowlabel" x="974" y="1330.0">provider chain</text>
+<rect class="band" x="24" y="1338" width="1712" height="262" rx="14"/>
+<rect x="24" y="1354" width="4" height="230" rx="2" style="fill:#fbbf24"/>
+<text class="lanenum" x="40" y="1378" style="fill:#fbbf24">04</text>
+<text class="lanetitle" x="40" y="1402">MARKET DATA ROUTING</text>
+<text class="lanesub" x="40" y="1421">provider_order.py</text>
+<line class="sep" x1="248" y1="1354" x2="248" y2="1584"/>
+<rect class="card" x="264" y="1358" width="340" height="100" rx="10"/>
+<text class="ct" x="277" y="1382">provider_order.py</text>
+<text class="cl" x="277" y="1402">MARKET_DATA_PRIMARY + 3 fallbacks</text>
+<text class="cl" x="277" y="1419">DEFAULT: alpaca → massive →</text>
+<text class="cl" x="277" y="1436">marketdata → finnhub → alpha_vantage</text>
+<rect class="card" x="616" y="1358" width="340" height="100" rx="10"/>
+<text class="ct" x="629" y="1382">MarketDataService</text>
+<text class="cl" x="629" y="1402">historical bars + indicators</text>
+<text class="cl" x="629" y="1419">ScannerDataProvider adapter</text>
+<text class="cl" x="629" y="1436">httpx.AsyncClient</text>
+<rect class="card" x="968" y="1358" width="340" height="100" rx="10"/>
+<text class="ct" x="981" y="1382">LiveDataService</text>
+<text class="cl" x="981" y="1402">live quotes · 429 cooldowns</text>
+<text class="cl" x="981" y="1419">provider_health tracking</text>
+<text class="cl" x="981" y="1436">RedisJSONCache TTLs</text>
+<rect class="card" x="1320" y="1358" width="400" height="100" rx="10"/>
+<text class="ct" x="1333" y="1382">AlpacaMarketDataService</text>
+<text class="cl" x="1333" y="1402">bars · option snapshots · greeks</text>
+<text class="cl" x="1333" y="1419">alpaca-py SDK + WS streams</text>
+<text class="cl" x="1333" y="1436">databento_service (backtests only)</text>
+<line class="todosep" x1="264" y1="1469" x2="1720" y2="1469"/>
+<text class="todolabel" x="40" y="1493">FUTURE / TODO (1)</text>
+<g data-todo="T09"><rect class="card todo" x="264" y="1479" width="1456" height="100" rx="10"/><rect class="pill" x="276" y="1489" width="169" height="18" rx="4"/><text class="pilltext" x="360.5" y="1501.5" text-anchor="middle">TODO T09 · Q1 2027 · M3</text><text class="ct-todo" x="455" y="1503">Polygon &amp; Finnhub Options Chains + Earnings/Dividend Feed + Sub-Second WS Push</text><text class="cl-target" x="276" y="1524">target → market_data_options_service.py · websocket_data_streams.py · options routes</text><text class="cl-body" x="276" y="1543">Multi-provider option chains (incl. 0-1 DTE SPX/XSP), corporate-event calendar feed &amp; sub-second WS order/anomaly push</text><text class="cl-cite" x="276" y="1563">doc: docs/tracking/milestones.md:17 · FUTURE_IMPROVEMENTS.md:32,194 · OPTIONS_API_VALIDATION.md:295</text></g>
+<line class="flow" x1="960" y1="1603" x2="960" y2="1619"/>
+<polygon class="arrow" points="956,1615 964,1615 960,1621"/>
+<text class="flowlabel" x="974" y="1616.0">HTTPS · SDK · WS</text>
+<rect class="band" x="24" y="1624" width="1712" height="132" rx="14"/>
+<rect x="24" y="1640" width="4" height="100" rx="2" style="fill:#fb923c"/>
+<text class="lanenum" x="40" y="1664" style="fill:#fb923c">05</text>
+<text class="lanetitle" x="40" y="1688">EXTERNAL SERVICES</text>
+<text class="lanesub" x="40" y="1707">keys optional</text>
+<line class="sep" x1="248" y1="1640" x2="248" y2="1740"/>
+<rect class="card" x="264" y="1644" width="199" height="92" rx="10"/>
+<text class="ct" x="277" y="1668">Alpaca</text>
+<text class="cl" x="277" y="1688">data · paper · MLEG · WS</text>
+<rect class="card" x="473" y="1644" width="199" height="92" rx="10"/>
+<text class="ct" x="486" y="1668">MarketData.app</text>
+<text class="cl" x="486" y="1688">options chain (~24h)</text>
+<rect class="card" x="682" y="1644" width="199" height="92" rx="10"/>
+<text class="ct" x="695" y="1668">Finnhub</text>
+<text class="cl" x="695" y="1688">quotes · news · profile</text>
+<rect class="card" x="891" y="1644" width="199" height="92" rx="10"/>
+<text class="ct" x="904" y="1668">Massive / Polygon</text>
+<text class="cl" x="904" y="1688">quotes · grouped bars</text>
+<rect class="card" x="1100" y="1644" width="199" height="92" rx="10"/>
+<text class="ct" x="1113" y="1668">Alpha Vantage</text>
+<text class="cl" x="1113" y="1688">fallback bars</text>
+<rect class="card optional" x="1309" y="1644" width="199" height="92" rx="10"/>
+<text class="ct" x="1322" y="1668">yfinance</text>
+<text class="cl" x="1322" y="1688">free · final fallback</text>
+<rect class="card optional" x="1518" y="1644" width="202" height="92" rx="10"/>
+<text class="ct" x="1531" y="1668">Vertex AI</text>
+<text class="cl" x="1531" y="1688">gemini-2.5-flash · ADC</text>
+<line class="flow" x1="960" y1="1759" x2="960" y2="1775"/>
+<polygon class="arrow" points="956,1771 964,1771 960,1777"/>
+<text class="flowlabel" x="974" y="1772.0">services persist results</text>
+<rect class="band" x="24" y="1780" width="1712" height="278" rx="14"/>
+<rect x="24" y="1796" width="4" height="246" rx="2" style="fill:#f472b6"/>
+<text class="lanenum" x="40" y="1820" style="fill:#f472b6">06</text>
+<text class="lanetitle" x="40" y="1844">PERSISTENCE &amp; EXPORT</text>
+<text class="lanesub" x="40" y="1863">SQLAlchemy · Redis · GCS</text>
+<line class="sep" x1="248" y1="1796" x2="248" y2="2042"/>
+<rect class="card" x="264" y="1800" width="355" height="116" rx="10"/>
+<text class="ct" x="277" y="1824">SQLAlchemy ORM</text>
+<text class="cl" x="277" y="1844">DATABASE_URL → PostgreSQL 16</text>
+<text class="cl" x="277" y="1861">SQLite only via explicit opt-in</text>
+<text class="cl" x="277" y="1878">models.py + models_extended.py</text>
+<text class="cl" x="277" y="1895">30 tables · create_all at boot</text>
+<rect class="card optional" x="631" y="1800" width="355" height="116" rx="10"/>
+<text class="ct" x="644" y="1824">Redis 7 · optional</text>
+<text class="cl" x="644" y="1844">RedisJSONCache (as-of TTLs)</text>
+<text class="cl" x="644" y="1861">rate limiter shared counts</text>
+<text class="cl" x="644" y="1878">graceful in-memory fallback</text>
+<rect class="card optional" x="998" y="1800" width="355" height="116" rx="10"/>
+<text class="ct" x="1011" y="1824">GCS + BigQuery lake</text>
+<text class="cl" x="1011" y="1844">backend/exporters/* (scheduler)</text>
+<text class="cl" x="1011" y="1861">GCS_EXPORT_ENABLED=false default</text>
+<text class="cl" x="1011" y="1878">raw/ · current/ · search/ · _rejects/</text>
+<text class="cl" x="1011" y="1895">BQ snapshot + _history partitions</text>
+<rect class="card optional" x="1365" y="1800" width="355" height="116" rx="10"/>
+<text class="ct" x="1378" y="1824">Agent state &amp; BQ sink</text>
+<text class="cl" x="1378" y="1844">AgentRunState / AgentTradeIdea SQL</text>
+<text class="cl" x="1378" y="1861">hunter_observations → BigQuery</text>
+<text class="cl" x="1378" y="1878">AI_AGENT_BIGQUERY_ENABLED=false</text>
+<text class="cl" x="1378" y="1895">deterministic observation_id</text>
+<line class="todosep" x1="264" y1="1927" x2="1720" y2="1927"/>
+<text class="todolabel" x="40" y="1951">FUTURE / TODO (1)</text>
+<g data-todo="T10"><rect class="card todo" x="264" y="1937" width="1456" height="100" rx="10"/><rect class="pill" x="276" y="1947" width="169" height="18" rx="4"/><text class="pilltext" x="360.5" y="1959.5" text-anchor="middle">TODO T10 · Q2 2027 · M4</text><text class="ct-todo" x="455" y="1961">OptionsContract Table + Backtest Trial Ledger (DSR) + Alembic + BQ Feedback Loop</text><text class="cl-target" x="276" y="1982">target → backend/models.py (OptionsContract, BacktestTrial) · alembic/ · BigQuery hunter_observations</text><text class="cl-body" x="276" y="2001">Normalized contract table, immutable trial ledger for Deflated Sharpe N_eff, Alembic migrations &amp; BQ accuracy loop</text><text class="cl-cite" x="276" y="2021">doc: FUTURE_IMPROVEMENTS.md:129 · AI_AGENT_BIGQUERY_INTEGRATION.md:103 · milestones.md:18</text></g>
+<line class="flow" x1="960" y1="2079" x2="960" y2="2063"/>
+<polygon class="arrow" points="956,2067 964,2067 960,2061"/>
+<text class="flowlabel" x="974" y="2074.0">scheduler &amp; CI drive stack ↑</text>
+<rect class="band" x="24" y="2082" width="1712" height="262" rx="14"/>
+<rect x="24" y="2098" width="4" height="230" rx="2" style="fill:#22d3ee"/>
+<text class="lanenum" x="40" y="2122" style="fill:#22d3ee">07</text>
+<text class="lanetitle" x="40" y="2146">SCHEDULER, CI &amp; OPS</text>
+<text class="lanesub" x="40" y="2165">America/New_York · NYSE</text>
+<line class="sep" x1="248" y1="2098" x2="248" y2="2328"/>
+<rect class="card" x="264" y="2102" width="355" height="100" rx="10"/>
+<text class="ct" x="277" y="2126">MarketScheduler</text>
+<text class="cl" x="277" y="2146">America/New_York · NYSE holidays</text>
+<text class="cl" x="277" y="2163">15-min signal perf · 09:00 scans</text>
+<text class="cl" x="277" y="2180">DatabaseCompletionStore</text>
+<rect class="card" x="631" y="2102" width="355" height="100" rx="10"/>
+<text class="ct" x="644" y="2126">Lifespan tasks</text>
+<text class="cl" x="644" y="2146">scheduler_loop · broadcaster.start()</text>
+<text class="cl" x="644" y="2163">scan_jobs · run_options_snapshot</text>
+<text class="cl" x="644" y="2180">export_scheduler hook</text>
+<rect class="card" x="998" y="2102" width="355" height="100" rx="10"/>
+<text class="ct" x="1011" y="2126">Docker Compose</text>
+<text class="cl" x="1011" y="2146">postgres :5432 · redis :6369→6379</text>
+<text class="cl" x="1011" y="2163">backend :8000 · frontend :3000</text>
+<text class="cl" x="1011" y="2180">uvicorn from workspace root</text>
+<rect class="card" x="1365" y="2102" width="355" height="100" rx="10"/>
+<text class="ct" x="1378" y="2126">Deploy &amp; branches</text>
+<text class="cl" x="1378" y="2146">Coolify deploys master</text>
+<text class="cl" x="1378" y="2163">PRs → staging-dev → master</text>
+<text class="cl" x="1378" y="2180">promotion_policy.py · worktrees</text>
+<line class="todosep" x1="264" y1="2213" x2="1720" y2="2213"/>
+<text class="todolabel" x="40" y="2237">FUTURE / TODO (2)</text>
+<g data-todo="T11"><rect class="card todo" x="264" y="2223" width="722" height="100" rx="10"/><rect class="pill" x="276" y="2233" width="169" height="18" rx="4"/><text class="pilltext" x="360.5" y="2245.5" text-anchor="middle">TODO T11 · PLANNED · CI</text><text class="ct-todo" x="455" y="2247">Gate-Verified Coolify Deploy Workflow</text><text class="cl-target" x="276" y="2268">target → .github/workflows/deploy.yml (new)</text><text class="cl-body" x="276" y="2287">workflow_run-gated smoke test → Coolify webhook; disable raw push auto-deploy</text><text class="cl-cite" x="276" y="2307">doc: DEPLOYMENT_ROADMAP.md:255 · TOOLING_OPT_PLAN:84</text></g>
+<g data-todo="T12"><rect class="card todo" x="998" y="2223" width="722" height="100" rx="10"/><rect class="pill" x="1010" y="2233" width="176" height="18" rx="4"/><text class="pilltext" x="1098.0" y="2245.5" text-anchor="middle">TODO T12 · PLANNED · OPS</text><text class="ct-todo" x="1196" y="2247">Scheduler Agent Guards + Sentry / OTel + Lake Provisioning</text><text class="cl-target" x="1010" y="2268">target → market_scheduler.py · logging_config.py · GCP [analytics dataset]</text><text class="cl-body" x="1010" y="2287">Concurrency &amp; token/cost caps on agent runs, Sentry/uptime monitoring and telemetry, one-time GCS+BQ+Search setup</text><text class="cl-cite" x="1010" y="2307">doc: AI_AGENT_BIGQUERY_INTEGRATION.md:189 · DEPLOYMENT_ROADMAP.md:229 · data-lake.md:152</text></g>
+<rect x="40" y="2374" width="22" height="14" rx="3" fill="#16233a" stroke="#31456a" stroke-width="1.6"/>
+<text class="legendtext" x="70" y="2385">Shipped module</text>
+<rect x="208" y="2374" width="22" height="14" rx="3" fill="#16233a" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text class="legendtext" x="238" y="2385">Optional / off by default</text>
+<rect x="453" y="2374" width="22" height="14" rx="3" fill="#221a0d" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="8 4 2 4"/>
+<text class="legendtext" x="483" y="2385">[TODO] Documented future / overhaul item (in target lane)</text>
+</svg>
+        </div>
+        <figcaption id="cap-roadmap">Figure 3 — 7-lane architecture with 14 documented roadmap &amp;
+        overhaul items positioned directly inside their target lanes.</figcaption>
+      </figure>
+    </div>
+
+    <aside class="inspector" id="inspector" aria-labelledby="insp-heading" hidden>
+      <h2 id="insp-heading" style="margin-block-start:0">Thread &amp; tangle inspector</h2>
+      <h3 id="insp-title">Select any service, API string, or UI node</h3>
+      <p id="insp-meta">Click (or press Enter/Space on) a node in the current spider-web to pin its
+      full end-to-end trace and tangle diagnosis.</p>
+      <ul id="insp-list"></ul>
+      <button class="btn" type="button" id="insp-clear" hidden>Clear selection</button>
+    </aside>
+  </div>
+
+  <section class="data-section" aria-labelledby="trace-heading">
+    <h2 id="trace-heading">Complete service → API string → UI consumer &amp; tangle ledger</h2>
+    <p>Accessible tabular equivalent of the spider-web, filterable by state or keyword.</p>
+
+    <search>
+      <div class="filter-bar">
+        <label for="trace-q">Filter ledger:</label>
+        <input type="search" id="trace-q" placeholder="e.g. tangle, hunter, paper, dead">
+        <label for="trace-state">State:</label>
+        <select id="trace-state">
+          <option value="all">All states</option>
+          <option value="tangled">TANGLE (architectural misalignment)</option>
+          <option value="wired">WIRED (clean end-to-end)</option>
+          <option value="partial">PARTIAL</option>
+          <option value="severed">0 UI (route has no UI caller)</option>
+          <option value="sched">SCHED (background/lifespan only)</option>
+          <option value="dead">DEAD (0 production importers)</option>
+          <option value="todo-wire">TODO (planned agent bridge)</option>
+        </select>
+        <span id="trace-count" aria-live="polite"></span>
+      </div>
+    </search>
+
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="trace-caption">
+      <table>
+        <caption id="trace-caption">Service-to-UI trace, tangle &amp; gap audit (43 entries)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Backend service / group</th>
+            <th scope="col">State</th>
+            <th scope="col">API string</th>
+            <th scope="col">Frontend UI consumer</th>
+            <th scope="col">Methods &amp; diagnosis</th>
+            <th scope="col">Source evidence</th>
+          </tr>
+        </thead>
+        <tbody id="trace-tbody">
+<tr data-state="wired"><th scope="row">Direct ORM</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/historical/*</code></td><td data-col="UI consumer">AppShell (partial)</td><td data-col="Methods &amp; diagnosis">HistoricalPrice → CommandMenu &amp; useChartData</td><td data-col="Evidence"><code>backend/routes/historical.py:14,29 → components/app-shell/CommandMenu.tsx:82</code></td></tr>
+<tr data-state="wired"><th scope="row">Direct ORM</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/historical/*</code></td><td data-col="UI consumer">/live (resets to SPY)</td><td data-col="Methods &amp; diagnosis">HistoricalPrice → SymbolDetailPanel</td><td data-col="Evidence"><code>backend/routes/historical.py:29 → components/live/SymbolDetailPanel.tsx:70</code></td></tr>
+<tr data-state="tangled"><th scope="row">Direct ORM</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/market/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">TANGLE: /dashboard pulls /api/market/conditions directly on mount</td><td data-col="Evidence"><code>backend/routes/market.py:12 → app/dashboard/page.tsx:52</code></td></tr>
+<tr data-state="wired"><th scope="row">Direct ORM</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/market/*</code></td><td data-col="UI consumer">AppShell (partial)</td><td data-col="Methods &amp; diagnosis">MarketCondition → MarketContextChart</td><td data-col="Evidence"><code>backend/routes/market.py:26 → components/analytics/MarketContextChart.tsx:30</code></td></tr>
+<tr data-state="wired"><th scope="row">Direct ORM</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/signals/*</code></td><td data-col="UI consumer">/signals &amp; /[id]</td><td data-col="Methods &amp; diagnosis">Signal + SignalUpdate → /signals &amp; detail drawer</td><td data-col="Evidence"><code>backend/routes/signals.py:56,140 → app/signals/page.tsx:64</code></td></tr>
+<tr data-state="tangled"><th scope="row">Direct ORM</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/signals/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">TANGLE: /dashboard pulls active + top-performers separately</td><td data-col="Evidence"><code>backend/routes/signals.py:56,114 → app/dashboard/page.tsx:51</code></td></tr>
+<tr data-state="wired"><th scope="row">scanner_integration</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/performance/*</code></td><td data-col="UI consumer">/signals &amp; /[id]</td><td data-col="Methods &amp; diagnosis">update_signal_performance → SignalPerformanceSummary</td><td data-col="Evidence"><code>backend/routes/performance.py:82 → components/analytics/SignalPerformanceSummary.tsx:80</code></td></tr>
+<tr data-state="tangled"><th scope="row">scanner_integration</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/performance/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">TANGLE: /dashboard fires 2 separate /api/performance/* calls</td><td data-col="Evidence"><code>backend/routes/performance.py:17,89 → app/dashboard/page.tsx:53</code></td></tr>
+<tr data-state="wired"><th scope="row">scanner_integration</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/scan/*</code></td><td data-col="UI consumer">/signals &amp; /[id]</td><td data-col="Methods &amp; diagnosis">reserve_scan · start_reserved_scan → /signals</td><td data-col="Evidence"><code>backend/routes/scanner.py:58 → app/signals/page.tsx:103</code></td></tr>
+<tr data-state="tangled"><th scope="row">scanner_integration</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/scan/*</code></td><td data-col="UI consumer">/options-hunter</td><td data-col="Methods &amp; diagnosis">TANGLE: GET /rsi-oversold &amp; /golden-cross run live scans on every mount!</td><td data-col="Evidence"><code>backend/routes/scanner.py:106,117 → features/options-hunter/hooks/useOptionsScan.ts:198</code></td></tr>
+<tr data-state="tangled"><th scope="row">scanner_integration</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/scan/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">TANGLE: legacy zombie ScreenerCard still mounted on /dashboard</td><td data-col="Evidence"><code>backend/routes/scanner.py:22 → components/dashboard/ScreenerCard.tsx:29 · app/dashboard/page.tsx:189</code></td></tr>
+<tr data-state="partial"><th scope="row">scan_jobs</th><td data-col="State"><span class="status-chip">PARTIAL</span></td><td data-col="API string"><code>/api/scan/*</code></td><td data-col="UI consumer">/options-hunter</td><td data-col="Methods &amp; diagnosis">scan_jobs.submit/get (only screener uses it on /api/scan)</td><td data-col="Evidence"><code>backend/routes/scanner.py:27,30 → features/options-hunter/hooks/useOptionsScan.ts:195</code></td></tr>
+<tr data-state="wired"><th scope="row">scan_jobs</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/market-mood/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">scan_jobs.submit(&#x27;market_mood&#x27;) → MarketMoodCard</td><td data-col="Evidence"><code>backend/routes/market_mood.py:79 → components/dashboard/MarketMoodCard.tsx:176</code></td></tr>
+<tr data-state="tangled"><th scope="row">options_hunter_svc</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/scan/*</code></td><td data-col="UI consumer">/options-hunter</td><td data-col="Methods &amp; diagnosis">TANGLE: duplicate POST /api/scan/options + immediate stale reload</td><td data-col="Evidence"><code>backend/routes/scanner.py:81 → features/options-hunter/hooks/useOptionsScan.ts:227,231</code></td></tr>
+<tr data-state="wired"><th scope="row">options_hunter_svc</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/options-hunter/*</code></td><td data-col="UI consumer">/options-hunter</td><td data-col="Methods &amp; diagnosis">OptionsHunterResult + OptionsAnomaly → /options-hunter</td><td data-col="Evidence"><code>backend/routes/options_hunter.py:11,42,104 → features/options-hunter/hooks/useOptionsScan.ts:107</code></td></tr>
+<tr data-state="tangled"><th scope="row">options_hunter_svc</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/options-hunter/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">TANGLE: /api/options-hunter fetched TWICE on /dashboard mount</td><td data-col="Evidence"><code>components/analytics/OptionsHunterSummary.tsx:35 + zombie components/dashboard/OptionsHunterCard.tsx:136</code></td></tr>
+<tr data-state="tangled"><th scope="row">market_mood_service</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/market-mood/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">TANGLE: /api/market-mood fetched TWICE on /dashboard mount</td><td data-col="Evidence"><code>components/alerts/AlertsWatchlistPanel.tsx:96 + zombie components/dashboard/MarketMoodCard.tsx:152</code></td></tr>
+<tr data-state="wired"><th scope="row">market_mood_service</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/market-mood/*</code></td><td data-col="UI consumer">AppShell (partial)</td><td data-col="Methods &amp; diagnosis">getMarketMood → AlertsWatchlistPanel</td><td data-col="Evidence"><code>backend/routes/market_mood.py:12 → components/alerts/AlertsWatchlistPanel.tsx:105</code></td></tr>
+<tr data-state="tangled"><th scope="row">live_data_service</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/live/*</code></td><td data-col="UI consumer">/live (resets to SPY)</td><td data-col="Methods &amp; diagnosis">TANGLE: batched getLivePrices + 6 duplicate raw fetch() calls</td><td data-col="Evidence"><code>components/LiveMarketTicker.tsx:159 + lib/websocket-client.ts:418</code></td></tr>
+<tr data-state="wired"><th scope="row">live_data_service</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/live/*</code></td><td data-col="UI consumer">AppShell (partial)</td><td data-col="Methods &amp; diagnosis">get_market_status → TopUtilityBar</td><td data-col="Evidence"><code>backend/routes/live.py:46 → components/app-shell/TopUtilityBar.tsx:152</code></td></tr>
+<tr data-state="wired"><th scope="row">live_data_service</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/live/*</code></td><td data-col="UI consumer">/options-hunter</td><td data-col="Methods &amp; diagnosis">get_options_chain → OptionsDetailDrawer</td><td data-col="Evidence"><code>backend/routes/live.py:58 → features/options-hunter/components/OptionsDetailDrawer.tsx:98</code></td></tr>
+<tr data-state="partial"><th scope="row">websocket_manager</th><td data-col="State"><span class="status-chip">PARTIAL</span></td><td data-col="API string"><code>WS /ws</code></td><td data-col="UI consumer">/live (resets to SPY)</td><td data-col="Methods &amp; diagnosis">WS stream — unmounting LivePriceCard(&#x27;SPY&#x27;) unsubscribes ticker!</td><td data-col="Evidence"><code>backend/main.py:240 → lib/websocket-client.ts:166,394</code></td></tr>
+<tr data-state="tangled"><th scope="row">options_integration</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/live/*</code></td><td data-col="UI consumer">/options-screener</td><td data-col="Methods &amp; diagnosis">TANGLE: options chain lives on /api/live/options/{symbol}</td><td data-col="Evidence"><code>backend/routes/live.py:62 → components/OptionsChain.tsx:79,135</code></td></tr>
+<tr data-state="wired"><th scope="row">options_integration</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/options/*</code></td><td data-col="UI consumer">/options-screener</td><td data-col="Methods &amp; diagnosis">wheel/0DTE/advanced (session-wrapped; retired placeholders → 400)</td><td data-col="Evidence"><code>backend/routes/options.py:159 · backend/options_integration.py:70-167</code></td></tr>
+<tr data-state="tangled"><th scope="row">market_data_options</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/options/*</code></td><td data-col="UI consumer">/options-screener</td><td data-col="Methods &amp; diagnosis">TANGLE: 10 find_* methods + 65-line UI any-normalizer</td><td data-col="Evidence"><code>backend/routes/options.py:98-215 → app/options-screener/page.tsx:59-124</code></td></tr>
+<tr data-state="tangled"><th scope="row">alpaca_options_scan</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/options/*</code></td><td data-col="UI consumer">/options-screener</td><td data-col="Methods &amp; diagnosis">TANGLE: parallel Alpaca screener DTO (strategy names now aligned via /screener/config)</td><td data-col="Evidence"><code>backend/routes/options.py:50,328 → app/options-screener/page.tsx:152</code></td></tr>
+<tr data-state="severed"><th scope="row">alpaca_market_data</th><td data-col="State"><span class="status-chip">0 UI</span></td><td data-col="API string"><code>/api/options/*</code></td><td data-col="UI consumer">— NONE (0 UI callers)</td><td data-col="Methods &amp; diagnosis">GET /api/options/alpaca/test-data/{symbol} — 0 UI callers</td><td data-col="Evidence"><code>backend/routes/options.py:454 · lib/api-coverage.json:7</code></td></tr>
+<tr data-state="wired"><th scope="row">execution_adapter</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/paper-trading/*</code></td><td data-col="UI consumer">PaperTrading (Tab 2)</td><td data-col="Methods &amp; diagnosis">Envelope unwrapped (unwrapOrderSubmission) · MLEG keeps ratio_qty · adapter validates first</td><td data-col="Evidence"><code>lib/paper-trading-store.ts:192 · components/OptionsStrategyVisualizer.tsx:97 · backend/execution_adapter.py:873</code></td></tr>
+<tr data-state="tangled"><th scope="row">execution_adapter</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/paper-trading/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">TANGLE: TradeEntryCard only trades STOCK/CRYPTO (no options!)</td><td data-col="Evidence"><code>components/dashboard/TradeEntryCard.tsx:41 → lib/paper-trading-store.ts:172</code></td></tr>
+<tr data-state="partial"><th scope="row">options_backtester</th><td data-col="State"><span class="status-chip">PARTIAL</span></td><td data-col="API string"><code>/api/backtests/*</code></td><td data-col="UI consumer">/backtests</td><td data-col="Methods &amp; diagnosis">sync POST /api/backtests/run (10s timeout risk + ledger bugs)</td><td data-col="Evidence"><code>backend/routes/backtest.py:15 → components/backtests/BacktestRunForm.tsx:66</code></td></tr>
+<tr data-state="tangled"><th scope="row">gemini_service</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/ai/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">TANGLE: zombie AIInsightsCard + RegimePanel both pull /api/ai/* on mount</td><td data-col="Evidence"><code>components/dashboard/AIInsightsCard.tsx:65 + components/market-context/RegimePanel.tsx:122</code></td></tr>
+<tr data-state="wired"><th scope="row">gemini_service</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/ai/*</code></td><td data-col="UI consumer">/signals &amp; /[id]</td><td data-col="Methods &amp; diagnosis">analyze_signal → Signal detail &amp; drawer</td><td data-col="Evidence"><code>backend/routes/ai.py:132 → components/signals/SignalDetailDrawer.tsx:59</code></td></tr>
+<tr data-state="wired"><th scope="row">etf_fund_scanner</th><td data-col="State"><span class="status-chip">WIRED</span></td><td data-col="API string"><code>/api/ira/*</code></td><td data-col="UI consumer">/ira-builder</td><td data-col="Methods &amp; diagnosis">FundScanner + IRAPortfolioBuilder → /ira-builder</td><td data-col="Evidence"><code>backend/routes/ira.py:20,111 → app/ira-builder/page.tsx:98</code></td></tr>
+<tr data-state="tangled"><th scope="row">etf_fund_scanner</th><td data-col="State"><span class="status-chip">TANGLE</span></td><td data-col="API string"><code>/api/ira/*</code></td><td data-col="UI consumer">/dashboard (18 reqs!)</td><td data-col="Methods &amp; diagnosis">TANGLE: IRA retirement summary mixed into active intraday dashboard</td><td data-col="Evidence"><code>backend/routes/ira.py:82,156 → components/ira/IraBuilderSummary.tsx:32</code></td></tr>
+<tr data-state="severed"><th scope="row">websocket_manager</th><td data-col="State"><span class="status-chip">0 UI</span></td><td data-col="API string"><code>system.py + GET /</code></td><td data-col="UI consumer">— NONE (0 UI callers)</td><td data-col="Methods &amp; diagnosis">GET /api/ws/status &amp; /api/health/db — ops probes, 0 UI callers</td><td data-col="Evidence"><code>backend/routes/system.py:12,38 · lib/api-coverage.json:2,17</code></td></tr>
+<tr data-state="todo-wire"><th scope="row">hunter_pipeline</th><td data-col="State"><span class="status-chip">TODO</span></td><td data-col="API string"><code>[TODO] /api/agents/*</code></td><td data-col="UI consumer">[TODO] Agent Review UI</td><td data-col="Methods &amp; diagnosis">[TODO T03→T01] Hunter observations &amp; promote → Agent Review UI</td><td data-col="Evidence"><code>AI_AGENT_BIGQUERY_WORKFLOW.md:5 · AI_AGENT_DATA_HOWTO.md:269</code></td></tr>
+<tr data-state="todo-wire"><th scope="row">agent_engine_gateway</th><td data-col="State"><span class="status-chip">TODO</span></td><td data-col="API string"><code>[TODO] /api/agents/*</code></td><td data-col="UI consumer">[TODO] Agent Review UI</td><td data-col="Methods &amp; diagnosis">[TODO T05→T03] Vertex Agent Engine + ADK pipeline → /api/agents/*</td><td data-col="Evidence"><code>AI_AGENT_BIGQUERY_INTEGRATION.md:165-193</code></td></tr>
+<tr data-state="sched"><th scope="row">exporters/*</th><td data-col="State"><span class="status-chip">SCHED</span></td><td data-col="API string"><em>— no HTTP/WS route —</em></td><td data-col="UI consumer"><em>— none —</em></td><td data-col="Methods &amp; diagnosis">run_daily_export · gcs_export · bq_load (incl. options_signal_structures &amp; legs) — scheduler-only</td><td data-col="Evidence"><code>backend/exporters/pipeline.py · backend/exporters/tables.py · backend/exporters/scheduler_hook.py</code></td></tr>
+<tr data-state="sched"><th scope="row">options_storage_svc</th><td data-col="State"><span class="status-chip">SCHED</span></td><td data-col="API string"><em>— no HTTP/WS route —</em></td><td data-col="UI consumer"><em>— none —</em></td><td data-col="Methods &amp; diagnosis">run_options_snapshot — MarketScheduler 16:00 ET job only, no admin/status route</td><td data-col="Evidence"><code>backend/options_storage_service.py:18,111</code></td></tr>
+<tr data-state="sched"><th scope="row">market_scheduler</th><td data-col="State"><span class="status-chip">SCHED</span></td><td data-col="API string"><em>— no HTTP/WS route —</em></td><td data-col="UI consumer"><em>— none —</em></td><td data-col="Methods &amp; diagnosis">MarketScheduler.run · DatabaseCompletionStore — lifespan task, no schedule UI</td><td data-col="Evidence"><code>backend/market_scheduler.py:163 · backend/scheduler_completion_store.py:14</code></td></tr>
+<tr data-state="dead"><th scope="row">risk_management</th><td data-col="State"><span class="status-chip">DEAD</span></td><td data-col="API string"><em>— no HTTP/WS route —</em></td><td data-col="UI consumer"><em>— none —</em></td><td data-col="Methods &amp; diagnosis">RiskManager — dead today; replace w/ FINRA 26-10 portfolio_risk_gate [T15]</td><td data-col="Evidence"><code>backend/risk_management.py:63</code></td></tr>
+<tr data-state="dead"><th scope="row">finnhub_service</th><td data-col="State"><span class="status-chip">DEAD</span></td><td data-col="API string"><em>— no HTTP/WS route —</em></td><td data-col="UI consumer"><em>— none —</em></td><td data-col="Methods &amp; diagnosis">FinnhubService — imported only by its own unit test (retire in Wave 5)</td><td data-col="Evidence"><code>backend/finnhub_service.py:206</code></td></tr>
+<tr data-state="dead"><th scope="row">yfinance_service</th><td data-col="State"><span class="status-chip">DEAD</span></td><td data-col="API string"><em>— no HTTP/WS route —</em></td><td data-col="UI consumer"><em>— none —</em></td><td data-col="Methods &amp; diagnosis">YFinanceService — test-only; 6 modules call raw yf.Ticker() directly</td><td data-col="Evidence"><code>backend/yfinance_service.py:18</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="data-section" aria-labelledby="todo-heading">
+    <h2 id="todo-heading">Documented future &amp; overhaul items placed in target lanes</h2>
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="todo-caption">
+      <table>
+        <caption id="todo-caption">Planned architecture &amp; overhaul additions (14 items)</caption>
+        <thead>
+          <tr>
+            <th scope="col">ID &amp; title</th>
+            <th scope="col">Target lane</th>
+            <th scope="col">Status</th>
+            <th scope="col">Target module / path</th>
+            <th scope="col">Scope</th>
+            <th scope="col">Citing doc</th>
+          </tr>
+        </thead>
+        <tbody>
+<tr><th scope="row"><code>T01</code> · Agent Review Queue &amp; Pipeline UI</th><td data-col="Lane">01 · CLIENT &amp; FRONTEND</td><td data-col="Status"><span class="status-chip">PLANNED</span></td><td data-col="Target"><code>app/dashboard + agent views (new)</code></td><td data-col="Summary">Read-only observation queue, promoted ideas, learning logs &amp; run status cards</td><td data-col="Source doc"><code>AI_AGENT_BIGQUERY_INTEGRATION.md:192 · AI_AGENT_DATA_HOWTO.md:207</code></td></tr>
+<tr><th scope="row"><code>T13</code> · Zero-Tab-Flip Shell: Order Ticket + Blotter Dock + activeSymbol</th><td data-col="Lane">01 · CLIENT &amp; FRONTEND</td><td data-col="Status"><span class="status-chip">OVERHAUL · W3.3 · STOCK TICKET</span></td><td data-col="Target"><code>AppShell.tsx · UnifiedOrderTicket · ExecutionBlotterDock · workspace-store.ts</code></td><td data-col="Summary">Stock ticket: preview, confirm, and reconcile. Next: option packages and blotter</td><td data-col="Source doc"><code>plans/2026-11-18-wave3-3-execution-ticket-and-blotter-plan.md</code></td></tr>
+<tr><th scope="row"><code>T02</code> · Interactive OptionsChain Leg-Clicker + &lt;dialog&gt; / @container Polish</th><td data-col="Lane">01 · CLIENT &amp; FRONTEND</td><td data-col="Status"><span class="status-chip">PLANNED</span></td><td data-col="Target"><code>OptionsChain.tsx · Drawer.tsx (&lt;dialog&gt;) · CommandMenu ([popover])</code></td><td data-col="Summary">Click Bid/Ask to build 2-4 leg MLEG spreads in-place; native top-layer overlays &amp; container queries</td><td data-col="Source doc"><code>ALPACA_INTEGRATION_ROADMAP.md:294 · 2026-11-11-overhaul-design.md §5.2</code></td></tr>
+<tr><th scope="row"><code>T03</code> · Auth-Gated /api/agents/* Router</th><td data-col="Lane">02 · API EDGE &amp; AUTH</td><td data-col="Status"><span class="status-chip">PLANNED</span></td><td data-col="Target"><code>backend/routes/agents.py (new)</code></td><td data-col="Summary">GET /observations, POST /observations/{id}/promote, local vs Agent Engine status</td><td data-col="Source doc"><code>AI_AGENT_BIGQUERY_WORKFLOW.md:5 · AI_AGENT_DATA_HOWTO.md:269</code></td></tr>
+<tr><th scope="row"><code>T04</code> · Enforce API Authentication Gate</th><td data-col="Lane">02 · API EDGE &amp; AUTH</td><td data-col="Status"><span class="status-chip">DEFERRED</span></td><td data-col="Target"><code>backend/routes/* dependencies + models.User</code></td><td data-col="Summary">NextAuth session verification across mutating &amp; agent routes (owner-deferred)</td><td data-col="Source doc"><code>docs/codebase/ARCHITECTURE.md:86 · CONCERNS.md:90</code></td></tr>
+<tr><th scope="row"><code>T14</code> · Detangle API: /api/market/terminal-summary + Unified scan_jobs + StrategySetupDTO</th><td data-col="Lane">02 · API EDGE &amp; AUTH</td><td data-col="Status"><span class="status-chip">OVERHAUL · W4</span></td><td data-col="Target"><code>routes/market.py · routes/scanner.py · routes/options.py · paper-trading-store.ts</code></td><td data-col="Summary">Collapse 18 /dashboard mount calls → 3; run all scans via 202 scan_jobs; fix PaperTradeResult envelope</td><td data-col="Source doc"><code>2026-11-11-options-engine-and-terminal-ux-overhaul-design.md §3</code></td></tr>
+<tr><th scope="row"><code>T15</code> · Empirically Validated Options Engine + FINRA 26-10 Portfolio Risk Gate</th><td data-col="Lane">03 · BACKEND SERVICES</td><td data-col="Status"><span class="status-chip">OVERHAUL · W1-W2</span></td><td data-col="Target"><code>volatility_context.py · options_pricing_engine.py · portfolio_risk_gate.py</code></td><td data-col="Summary">IVP/VRP/fwd-vol/earnings gates, SOFR BAW/CRR American pricer, COB slippage, signed OOI flow</td><td data-col="Source doc"><code>reports/Options strategy scanner validation.md · 2026-11-11-overhaul-design.md §4</code></td></tr>
+<tr><th scope="row"><code>T16</code> · Synchronized NBBO Daily-MTM Backtester + DSR / CSCV Overfitting Gate</th><td data-col="Lane">03 · BACKEND SERVICES</td><td data-col="Status"><span class="status-chip">OVERHAUL · W2</span></td><td data-col="Target"><code>backend/options_backtester.py + routes/backtest.py</code></td><td data-col="Summary">Fix 100x &amp; +200% credit P&amp;L bugs, simulate all 8 strategy types w/ COB slippage, require DSR &gt;= 0.95</td><td data-col="Source doc"><code>reports/Options strategy scanner validation.md · FUTURE_IMPROVEMENTS.md:105</code></td></tr>
+<tr><th scope="row"><code>T05</code> · Google ADK Multi-Agent Orchestrator</th><td data-col="Lane">03 · BACKEND SERVICES</td><td data-col="Status"><span class="status-chip">BLOCKED · ADK</span></td><td data-col="Target"><code>backend/agents/* + agent_engine_gateway.py</code></td><td data-col="Summary">Hunter → Risk → Strategy → Auditor LlmAgents (blocked on FastAPI/Starlette upgrade)</td><td data-col="Source doc"><code>AI_AGENT_BIGQUERY_INTEGRATION.md:165 · TOOLING_OPT_PLAN:128</code></td></tr>
+<tr><th scope="row"><code>T06</code> · Observation Reader, Triage Policy &amp; Strategy Monitor</th><td data-col="Lane">03 · BACKEND SERVICES</td><td data-col="Status"><span class="status-chip">PLANNED</span></td><td data-col="Target"><code>ObservationReader · TriagePolicy · IdeaWriter · strategy_monitor.py</code></td><td data-col="Summary">Score BQ observations into local agent_trade_ideas; monitor 50% TP / 21-DTE / ex-div rolls</td><td data-col="Source doc"><code>AI_AGENT_DATA_HOWTO.md:241 · ALPACA_INTEGRATION_ROADMAP.md:215,400</code></td></tr>
+<tr><th scope="row"><code>T09</code> · Polygon &amp; Finnhub Options Chains + Earnings/Dividend Feed + Sub-Second WS Push</th><td data-col="Lane">04 · MARKET DATA ROUTING</td><td data-col="Status"><span class="status-chip">Q1 2027 · M3</span></td><td data-col="Target"><code>market_data_options_service.py · websocket_data_streams.py · options routes</code></td><td data-col="Summary">Multi-provider option chains (incl. 0-1 DTE SPX/XSP), corporate-event calendar feed &amp; sub-second WS order/anomaly push</td><td data-col="Source doc"><code>docs/tracking/milestones.md:17 · FUTURE_IMPROVEMENTS.md:32,194 · OPTIONS_API_VALIDATION.md:295</code></td></tr>
+<tr><th scope="row"><code>T10</code> · OptionsContract Table + Backtest Trial Ledger (DSR) + Alembic + BQ Feedback Loop</th><td data-col="Lane">06 · PERSISTENCE &amp; EXPORT</td><td data-col="Status"><span class="status-chip">Q2 2027 · M4</span></td><td data-col="Target"><code>backend/models.py (OptionsContract, BacktestTrial) · alembic/ · BigQuery hunter_observations</code></td><td data-col="Summary">Normalized contract table, immutable trial ledger for Deflated Sharpe N_eff, Alembic migrations &amp; BQ accuracy loop</td><td data-col="Source doc"><code>FUTURE_IMPROVEMENTS.md:129 · AI_AGENT_BIGQUERY_INTEGRATION.md:103 · milestones.md:18</code></td></tr>
+<tr><th scope="row"><code>T11</code> · Gate-Verified Coolify Deploy Workflow</th><td data-col="Lane">07 · SCHEDULER, CI &amp; OPS</td><td data-col="Status"><span class="status-chip">PLANNED · CI</span></td><td data-col="Target"><code>.github/workflows/deploy.yml (new)</code></td><td data-col="Summary">workflow_run-gated smoke test → Coolify webhook; disable raw push auto-deploy</td><td data-col="Source doc"><code>DEPLOYMENT_ROADMAP.md:255 · TOOLING_OPT_PLAN:84</code></td></tr>
+<tr><th scope="row"><code>T12</code> · Scheduler Agent Guards + Sentry / OTel + Lake Provisioning</th><td data-col="Lane">07 · SCHEDULER, CI &amp; OPS</td><td data-col="Status"><span class="status-chip">PLANNED · OPS</span></td><td data-col="Target"><code>market_scheduler.py · logging_config.py · GCP [analytics dataset]</code></td><td data-col="Summary">Concurrency &amp; token/cost caps on agent runs, Sentry/uptime monitoring and telemetry, one-time GCS+BQ+Search setup</td><td data-col="Source doc"><code>AI_AGENT_BIGQUERY_INTEGRATION.md:189 · DEPLOYMENT_ROADMAP.md:229 · data-lake.md:152</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Generated by <code>python3 scripts/render_architecture_v2.py --png</code>. Portfolio edition: project topology and trace evidence, with operational identifiers omitted.</p>
+</footer>
+
+<script type="application/json" id="web-model-data">{"services": [{"id": "svc-orm", "label": "Direct ORM", "sub": "Signal \u00b7 Market \u00b7 Historical", "angle": 10, "tier": 0, "state": "wired", "methods": "SQLAlchemy select() in signals.py, market.py, historical.py (no service wrapper)", "file": "backend/models.py \u00b7 backend/models_extended.py \u00b7 backend/database.py", "_r": 260}, {"id": "svc-scanner", "label": "scanner_integration", "sub": "+ optimized_scanner_v2", "angle": 27, "tier": 1, "state": "wired", "methods": "reserve_scan \u00b7 start_reserved_scan \u00b7 get_screener_results \u00b7 update_signal_performance", "file": "backend/scanner_integration.py:36 \u00b7 backend/optimized_scanner_v2.py:75", "_r": 348}, {"id": "svc-scanjobs", "label": "scan_jobs", "sub": "used by only 2 of 7 scans", "angle": 44, "tier": 0, "state": "partial", "methods": "submit \u00b7 get \u2014 used by /scan/screener & /market-mood/scan; bypassed by 5 other scans!", "file": "backend/scan_jobs.py:35", "_r": 524}, {"id": "svc-hunter", "label": "options_hunter_svc", "sub": "split across 2 routers!", "angle": 61, "tier": 1, "state": "tangled", "methods": "run_scan (/api/scan/options) vs run_options_hunter_scan (/api/options-hunter/scan) \u00b7 structures + IVP/earnings", "file": "backend/options_hunter_service.py:244,1101 \u00b7 backend/options_structures.py \u00b7 backend/options_structure_store.py \u00b7 backend/volatility_context.py", "_r": 524}, {"id": "svc-mood", "label": "market_mood_service", "sub": "fetched 2x on /dashboard", "angle": 78, "tier": 0, "state": "wired", "methods": "MarketMoodService.run_analysis (UI) \u00b7 run_market_mood_scan (scheduler)", "file": "backend/market_mood_service.py:82,478", "_r": 260}, {"id": "svc-live", "label": "live_data_service", "sub": "raw fetch N+1 in ws-client", "angle": 96, "tier": 1, "state": "tangled", "methods": "get_live_prices_batch + 7x duplicate raw fetch() in websocket-client.ts:418", "file": "backend/live_data_service.py:143 \u00b7 lib/websocket-client.ts:331,418", "_r": 348}, {"id": "svc-ws", "label": "websocket_manager", "sub": "uncounted Set unsubscribe", "angle": 114, "tier": 0, "state": "partial", "methods": "ConnectionManager \u00b7 DataBroadcaster; client Set<symbol> drops shared SPY stream", "file": "backend/websocket_manager.py:28 \u00b7 lib/websocket-client.ts:166", "_r": 436}, {"id": "svc-optint", "label": "options_integration", "sub": "straddles /live & /options", "angle": 132, "tier": 1, "state": "tangled", "methods": "get_options_chain on /api/live/* + wheel/0DTE/advanced on /api/options/* (session-wrapped; 0DTE placeholders retired)", "file": "backend/options_integration.py:70 \u00b7 backend/routes/live.py:62 \u00b7 backend/routes/options.py:159", "_r": 524}, {"id": "svc-mdopt", "label": "market_data_options", "sub": "10 find_* \u00b7 4x dup builders", "angle": 150, "tier": 0, "state": "tangled", "methods": "10 find_* methods + 7-42 DTE gate breaking 0DTE + 3 incompatible response shapes", "file": "backend/market_data_options_service.py:570", "_r": 260}, {"id": "svc-alpscan", "label": "alpaca_options_scan", "sub": "parallel strategy engine", "angle": 168, "tier": 1, "state": "tangled", "methods": "parallel strategy screener w/ separate DTO (ALPACA_SCAN_STRATEGIES aligned w/ /screener/config)", "file": "backend/alpaca_options_scanner.py:80 \u00b7 backend/routes/options.py:50,328", "_r": 348}, {"id": "svc-alpmds", "label": "alpaca_market_data", "sub": "direct route has 0 UI", "angle": 185, "tier": 0, "state": "partial", "methods": "used internally by chain; direct route /alpaca/test-data has NO UI caller", "file": "backend/alpaca_market_data_service.py:77", "_r": 436}, {"id": "svc-paper", "label": "execution_adapter", "sub": "safeguards \u2192 Alpaca paper", "angle": 202, "tier": 1, "state": "wired", "methods": "submit/preview stock\u00b7crypto\u00b7options \u00b7 cancel_order \u00b7 close_option_package \u2014 validated, idempotent, status-reconciled", "file": "backend/execution_adapter.py \u00b7 backend/alpaca_paper_trading_service.py \u00b7 lib/paper-trading-store.ts:192", "_r": 524}, {"id": "svc-backtest", "label": "options_backtester", "sub": "100x & +200% P&L bugs", "angle": 219, "tier": 0, "state": "partial", "methods": "run_backtest \u2014 sync POST >10s risk; 6 of 8 strategies substitute single long call", "file": "backend/options_backtester.py:43 \u00b7 backend/advanced_options_strategies.py", "_r": 260}, {"id": "svc-gemini", "label": "gemini_service", "sub": "Vertex Gemini 2.5 + fallback", "angle": 236, "tier": 1, "state": "wired", "methods": "get_status \u00b7 generate_market_insights \u00b7 analyze_signal \u00b7 generate_daily_briefing", "file": "backend/gemini_service.py:192", "_r": 436}, {"id": "svc-ira", "label": "etf_fund_scanner", "sub": "+ ira_portfolio_builder", "angle": 252, "tier": 0, "state": "wired", "methods": "FundScanner.scan_funds (sync POST) \u00b7 IRAPortfolioBuilder.build_portfolio", "file": "backend/etf_fund_scanner.py:57 \u00b7 backend/ira_portfolio_builder.py:41 \u00b7 backend/recommendation_events.py", "_r": 436}, {"id": "svc-hunter-pipe", "label": "hunter_pipeline", "sub": "+ bigquery_repo + storage", "angle": 274, "tier": 1, "state": "todo-wire", "methods": "HunterPipeline.run \u00b7 BigQueryObservationRepository \u2014 0 routes [target of T03]", "file": "backend/hunter_pipeline.py:86 \u00b7 bigquery_repository.py:100", "_r": 524}, {"id": "svc-agent-gw", "label": "agent_engine_gateway", "sub": "+ agents/ (.pyc only)", "angle": 286, "tier": 0, "state": "todo-wire", "methods": "AgentEngineGateway.query \u2014 0 prod callers; backend/agents/ has 0 .py files [T05]", "file": "backend/agent_engine_gateway.py:75 \u00b7 backend/agents/", "_r": 260}, {"id": "svc-exporters", "label": "exporters/*", "sub": "GCS \u00b7 BigQuery \u00b7 Search", "angle": 298, "tier": 1, "state": "sched", "methods": "run_daily_export \u00b7 gcs_export \u00b7 bq_load (incl. options_signal_structures & legs) \u2014 scheduler-only", "file": "backend/exporters/pipeline.py \u00b7 backend/exporters/tables.py \u00b7 backend/exporters/scheduler_hook.py", "_r": 348}, {"id": "svc-optstore", "label": "options_storage_svc", "sub": "daily chain snapshot", "angle": 310, "tier": 0, "state": "sched", "methods": "run_options_snapshot \u2014 MarketScheduler 16:00 ET job only, no admin/status route", "file": "backend/options_storage_service.py:18,111", "_r": 436}, {"id": "svc-sched", "label": "market_scheduler", "sub": "+ completion_store", "angle": 322, "tier": 1, "state": "sched", "methods": "MarketScheduler.run \u00b7 DatabaseCompletionStore \u2014 lifespan task, no schedule UI", "file": "backend/market_scheduler.py:163 \u00b7 backend/scheduler_completion_store.py:14", "_r": 524}, {"id": "svc-risk", "label": "risk_management", "sub": "696 LOC \u00b7 0 IMPORTERS", "angle": 334, "tier": 0, "state": "dead", "methods": "RiskManager \u2014 dead today; replace w/ FINRA 26-10 portfolio_risk_gate [T15]", "file": "backend/risk_management.py:63", "_r": 348}, {"id": "svc-finnhub", "label": "finnhub_service", "sub": "485 LOC \u00b7 TEST-ONLY", "angle": 345, "tier": 1, "state": "dead", "methods": "FinnhubService \u2014 imported only by its own unit test (retire in Wave 5)", "file": "backend/finnhub_service.py:206", "_r": 436}, {"id": "svc-yfinance", "label": "yfinance_service", "sub": "107 LOC \u00b7 BYPASSED", "angle": 355, "tier": 0, "state": "dead", "methods": "YFinanceService \u2014 test-only; 6 modules call raw yf.Ticker() directly", "file": "backend/yfinance_service.py:18", "_r": 524}, {"id": "svc-key-validation", "label": "key_validation", "sub": "ops probe \u00b7 no UI", "angle": 308, "tier": 0, "state": "wired", "methods": "validate_provider_keys \u00b7 scrubbed results for the CLI smoke script and Coolify deploy gate", "file": "backend/key_validation.py \u00b7 backend/scripts/provider_smoke.py \u00b7 tools/coolify_env_sync/key_probe.py", "_r": 524}], "apis": [{"id": "api-historical", "label": "/api/historical/*", "sub": "2 GET \u00b7 symbols, data", "angle": 4, "state": "wired", "file": "backend/routes/historical.py:12"}, {"id": "api-market", "label": "/api/market/*", "sub": "2 GET \u00b7 conditions, hist", "angle": 21, "state": "wired", "file": "backend/routes/market.py:10"}, {"id": "api-signals", "label": "/api/signals/*", "sub": "5 GET \u00b7 active, hist, id", "angle": 35, "state": "wired", "file": "backend/routes/signals.py:13"}, {"id": "api-perf", "label": "/api/performance/*", "sub": "2 GET + POST /refresh", "angle": 49, "state": "wired", "file": "backend/routes/performance.py:13"}, {"id": "api-scan", "label": "/api/scan/*", "sub": "3 job models + GET scan!", "angle": 64, "state": "tangled", "file": "backend/routes/scanner.py:14 (sync scan on GET; dup /options)"}, {"id": "api-hunter", "label": "/api/options-hunter/*", "sub": "dup scan w/ /api/scan", "angle": 80, "state": "tangled", "file": "backend/routes/options_hunter.py:9"}, {"id": "api-mood", "label": "/api/market-mood/*", "sub": "polled 2x on /dashboard", "angle": 96, "state": "wired", "file": "backend/routes/market_mood.py:10"}, {"id": "api-live", "label": "/api/live/*", "sub": "10 GET + misplaced chain", "angle": 113, "state": "tangled", "file": "backend/routes/live.py:10,58"}, {"id": "api-ws", "label": "WS /ws", "sub": "subscribe \u00b7 live frames", "angle": 130, "state": "wired", "file": "backend/main.py:240"}, {"id": "api-options", "label": "/api/options/*", "sub": "4 routes \u00b7 3 DTO shapes!", "angle": 158, "state": "tangled", "file": "backend/routes/options.py:25 (65-line UI any-normalizer)"}, {"id": "api-paper", "label": "/api/paper-trading/*", "sub": "9 REST \u00b7 envelope mismatch", "angle": 196, "state": "tangled", "file": "backend/routes/paper_trading.py:13"}, {"id": "api-backtest", "label": "/api/backtests/*", "sub": "sync POST /run + 2 GET", "angle": 217, "state": "partial", "file": "backend/routes/backtest.py:13"}, {"id": "api-ai", "label": "/api/ai/*", "sub": "4 GET \u00b7 status, insights", "angle": 236, "state": "wired", "file": "backend/routes/ai.py:20"}, {"id": "api-ira", "label": "/api/ira/*", "sub": "sync POST /scan + 4 routes", "angle": 254, "state": "wired", "file": "backend/routes/ira.py:18"}, {"id": "api-agents-todo", "label": "[TODO] /api/agents/*", "sub": "T03 \u00b7 observations, promote", "angle": 280, "state": "todo-wire", "file": "backend/routes/agents.py (planned \u2014 AI_AGENT_BIGQUERY_WORKFLOW.md:5)"}, {"id": "api-system-orphan", "label": "system.py + GET /", "sub": "0 UI \u00b7 /health/db \u00b7 /ws/status", "angle": 316, "state": "severed", "file": "backend/routes/system.py:12,38 \u00b7 lib/api-coverage.json"}], "uis": [{"id": "ui-shell", "label": "AppShell (partial)", "sub": "ContextStrip \u00b7 stock order ticket", "angle": 16, "state": "partial", "file": "components/app-shell/AppShell.tsx \u00b7 components/execution/UnifiedOrderTicket.tsx (option ticket and blotter pending)"}, {"id": "ui-signals", "label": "/signals & /[id]", "sub": "0 option-stage buttons", "angle": 44, "state": "wired", "file": "app/signals/page.tsx \u00b7 app/signals/[id]/page.tsx \u00b7 components/signals/SignalDetailDrawer.tsx"}, {"id": "ui-dashboard", "label": "/dashboard (18 reqs!)", "sub": "9 cross-cutting strings + zombies", "angle": 74, "state": "tangled", "file": "app/dashboard/page.tsx:51,182-195 (mounts 4 duplicate legacy cards)"}, {"id": "ui-hunter", "label": "/options-hunter", "sub": "structures \u2713 \u00b7 dup /scan route", "angle": 102, "state": "tangled", "file": "app/options-hunter/page.tsx \u00b7 app/scanners/page.tsx (redirect) \u00b7 features/options-hunter/* (features/options-hunter/components/OptionsDetailDrawer.tsx:522 ?symbol handoff wired)"}, {"id": "ui-live", "label": "/live (resets to SPY)", "sub": "read-only OptionsChain \u00b7 7x fetch", "angle": 130, "state": "tangled", "file": "app/live/page.tsx:34 \u00b7 components/OptionsChain.tsx"}, {"id": "ui-screener", "label": "/options-screener", "sub": "Tab 2 hides PaperTradingDash!", "angle": 162, "state": "tangled", "file": "app/options-screener/page.tsx:28,339,669"}, {"id": "ui-paper", "label": "PaperTrading (Tab 2)", "sub": "unreachable outside screener!", "angle": 196, "state": "tangled", "file": "components/PaperTradingDashboard.tsx \u00b7 TradeEntryCard (no options!)"}, {"id": "ui-backtest", "label": "/backtests", "sub": "BacktestRunForm \u00b7 Results", "angle": 220, "state": "wired", "file": "app/backtests/page.tsx \u00b7 components/backtests/*"}, {"id": "ui-ira", "label": "/ira-builder", "sub": "+ 5 orphaned UI cards in repo", "angle": 248, "state": "wired", "file": "app/ira-builder/page.tsx"}, {"id": "ui-agents-todo", "label": "[TODO] Agent Review UI", "sub": "T01 \u00b7 queue, ideas, run logs", "angle": 280, "state": "todo-wire", "file": "planned \u2014 AI_AGENT_BIGQUERY_INTEGRATION.md:192"}], "traces": [{"svc": "svc-orm", "api": "api-historical", "ui": "ui-shell", "state": "wired", "call": "HistoricalPrice \u2192 CommandMenu & useChartData", "evidence": "backend/routes/historical.py:14,29 \u2192 components/app-shell/CommandMenu.tsx:82"}, {"svc": "svc-orm", "api": "api-historical", "ui": "ui-live", "state": "wired", "call": "HistoricalPrice \u2192 SymbolDetailPanel", "evidence": "backend/routes/historical.py:29 \u2192 components/live/SymbolDetailPanel.tsx:70"}, {"svc": "svc-orm", "api": "api-market", "ui": "ui-dashboard", "state": "tangled", "call": "TANGLE: /dashboard pulls /api/market/conditions directly on mount", "evidence": "backend/routes/market.py:12 \u2192 app/dashboard/page.tsx:52"}, {"svc": "svc-orm", "api": "api-market", "ui": "ui-shell", "state": "wired", "call": "MarketCondition \u2192 MarketContextChart", "evidence": "backend/routes/market.py:26 \u2192 components/analytics/MarketContextChart.tsx:30"}, {"svc": "svc-orm", "api": "api-signals", "ui": "ui-signals", "state": "wired", "call": "Signal + SignalUpdate \u2192 /signals & detail drawer", "evidence": "backend/routes/signals.py:56,140 \u2192 app/signals/page.tsx:64"}, {"svc": "svc-orm", "api": "api-signals", "ui": "ui-dashboard", "state": "tangled", "call": "TANGLE: /dashboard pulls active + top-performers separately", "evidence": "backend/routes/signals.py:56,114 \u2192 app/dashboard/page.tsx:51"}, {"svc": "svc-scanner", "api": "api-perf", "ui": "ui-signals", "state": "wired", "call": "update_signal_performance \u2192 SignalPerformanceSummary", "evidence": "backend/routes/performance.py:82 \u2192 components/analytics/SignalPerformanceSummary.tsx:80"}, {"svc": "svc-scanner", "api": "api-perf", "ui": "ui-dashboard", "state": "tangled", "call": "TANGLE: /dashboard fires 2 separate /api/performance/* calls", "evidence": "backend/routes/performance.py:17,89 \u2192 app/dashboard/page.tsx:53"}, {"svc": "svc-scanner", "api": "api-scan", "ui": "ui-signals", "state": "wired", "call": "reserve_scan \u00b7 start_reserved_scan \u2192 /signals", "evidence": "backend/routes/scanner.py:58 \u2192 app/signals/page.tsx:103"}, {"svc": "svc-scanner", "api": "api-scan", "ui": "ui-hunter", "state": "tangled", "call": "TANGLE: GET /rsi-oversold & /golden-cross run live scans on every mount!", "evidence": "backend/routes/scanner.py:106,117 \u2192 features/options-hunter/hooks/useOptionsScan.ts:198"}, {"svc": "svc-scanner", "api": "api-scan", "ui": "ui-dashboard", "state": "tangled", "call": "TANGLE: legacy zombie ScreenerCard still mounted on /dashboard", "evidence": "backend/routes/scanner.py:22 \u2192 components/dashboard/ScreenerCard.tsx:29 \u00b7 app/dashboard/page.tsx:189"}, {"svc": "svc-scanjobs", "api": "api-scan", "ui": "ui-hunter", "state": "partial", "call": "scan_jobs.submit/get (only screener uses it on /api/scan)", "evidence": "backend/routes/scanner.py:27,30 \u2192 features/options-hunter/hooks/useOptionsScan.ts:195"}, {"svc": "svc-scanjobs", "api": "api-mood", "ui": "ui-dashboard", "state": "wired", "call": "scan_jobs.submit('market_mood') \u2192 MarketMoodCard", "evidence": "backend/routes/market_mood.py:79 \u2192 components/dashboard/MarketMoodCard.tsx:176"}, {"svc": "svc-hunter", "api": "api-scan", "ui": "ui-hunter", "state": "tangled", "call": "TANGLE: duplicate POST /api/scan/options + immediate stale reload", "evidence": "backend/routes/scanner.py:81 \u2192 features/options-hunter/hooks/useOptionsScan.ts:227,231"}, {"svc": "svc-hunter", "api": "api-hunter", "ui": "ui-hunter", "state": "wired", "call": "OptionsHunterResult + OptionsAnomaly \u2192 /options-hunter", "evidence": "backend/routes/options_hunter.py:11,42,104 \u2192 features/options-hunter/hooks/useOptionsScan.ts:107"}, {"svc": "svc-hunter", "api": "api-hunter", "ui": "ui-dashboard", "state": "tangled", "call": "TANGLE: /api/options-hunter fetched TWICE on /dashboard mount", "evidence": "components/analytics/OptionsHunterSummary.tsx:35 + zombie components/dashboard/OptionsHunterCard.tsx:136"}, {"svc": "svc-mood", "api": "api-mood", "ui": "ui-dashboard", "state": "tangled", "call": "TANGLE: /api/market-mood fetched TWICE on /dashboard mount", "evidence": "components/alerts/AlertsWatchlistPanel.tsx:96 + zombie components/dashboard/MarketMoodCard.tsx:152"}, {"svc": "svc-mood", "api": "api-mood", "ui": "ui-shell", "state": "wired", "call": "getMarketMood \u2192 AlertsWatchlistPanel", "evidence": "backend/routes/market_mood.py:12 \u2192 components/alerts/AlertsWatchlistPanel.tsx:105"}, {"svc": "svc-live", "api": "api-live", "ui": "ui-live", "state": "tangled", "call": "TANGLE: batched getLivePrices + 6 duplicate raw fetch() calls", "evidence": "components/LiveMarketTicker.tsx:159 + lib/websocket-client.ts:418"}, {"svc": "svc-live", "api": "api-live", "ui": "ui-shell", "state": "wired", "call": "get_market_status \u2192 TopUtilityBar", "evidence": "backend/routes/live.py:46 \u2192 components/app-shell/TopUtilityBar.tsx:152"}, {"svc": "svc-live", "api": "api-live", "ui": "ui-hunter", "state": "wired", "call": "get_options_chain \u2192 OptionsDetailDrawer", "evidence": "backend/routes/live.py:58 \u2192 features/options-hunter/components/OptionsDetailDrawer.tsx:98"}, {"svc": "svc-ws", "api": "api-ws", "ui": "ui-live", "state": "partial", "call": "WS stream \u2014 unmounting LivePriceCard('SPY') unsubscribes ticker!", "evidence": "backend/main.py:240 \u2192 lib/websocket-client.ts:166,394"}, {"svc": "svc-optint", "api": "api-live", "ui": "ui-screener", "state": "tangled", "call": "TANGLE: options chain lives on /api/live/options/{symbol}", "evidence": "backend/routes/live.py:62 \u2192 components/OptionsChain.tsx:79,135"}, {"svc": "svc-optint", "api": "api-options", "ui": "ui-screener", "state": "wired", "call": "wheel/0DTE/advanced (session-wrapped; retired placeholders \u2192 400)", "evidence": "backend/routes/options.py:159 \u00b7 backend/options_integration.py:70-167"}, {"svc": "svc-mdopt", "api": "api-options", "ui": "ui-screener", "state": "tangled", "call": "TANGLE: 10 find_* methods + 65-line UI any-normalizer", "evidence": "backend/routes/options.py:98-215 \u2192 app/options-screener/page.tsx:59-124"}, {"svc": "svc-alpscan", "api": "api-options", "ui": "ui-screener", "state": "tangled", "call": "TANGLE: parallel Alpaca screener DTO (strategy names now aligned via /screener/config)", "evidence": "backend/routes/options.py:50,328 \u2192 app/options-screener/page.tsx:152"}, {"svc": "svc-alpmds", "api": "api-options", "ui": null, "state": "severed", "call": "GET /api/options/alpaca/test-data/{symbol} \u2014 0 UI callers", "evidence": "backend/routes/options.py:454 \u00b7 lib/api-coverage.json:7"}, {"svc": "svc-paper", "api": "api-paper", "ui": "ui-paper", "state": "wired", "call": "Envelope unwrapped (unwrapOrderSubmission) \u00b7 MLEG keeps ratio_qty \u00b7 adapter validates first", "evidence": "lib/paper-trading-store.ts:192 \u00b7 components/OptionsStrategyVisualizer.tsx:97 \u00b7 backend/execution_adapter.py:873"}, {"svc": "svc-paper", "api": "api-paper", "ui": "ui-dashboard", "state": "tangled", "call": "TANGLE: TradeEntryCard only trades STOCK/CRYPTO (no options!)", "evidence": "components/dashboard/TradeEntryCard.tsx:41 \u2192 lib/paper-trading-store.ts:172"}, {"svc": "svc-backtest", "api": "api-backtest", "ui": "ui-backtest", "state": "partial", "call": "sync POST /api/backtests/run (10s timeout risk + ledger bugs)", "evidence": "backend/routes/backtest.py:15 \u2192 components/backtests/BacktestRunForm.tsx:66"}, {"svc": "svc-gemini", "api": "api-ai", "ui": "ui-dashboard", "state": "tangled", "call": "TANGLE: zombie AIInsightsCard + RegimePanel both pull /api/ai/* on mount", "evidence": "components/dashboard/AIInsightsCard.tsx:65 + components/market-context/RegimePanel.tsx:122"}, {"svc": "svc-gemini", "api": "api-ai", "ui": "ui-signals", "state": "wired", "call": "analyze_signal \u2192 Signal detail & drawer", "evidence": "backend/routes/ai.py:132 \u2192 components/signals/SignalDetailDrawer.tsx:59"}, {"svc": "svc-ira", "api": "api-ira", "ui": "ui-ira", "state": "wired", "call": "FundScanner + IRAPortfolioBuilder \u2192 /ira-builder", "evidence": "backend/routes/ira.py:20,111 \u2192 app/ira-builder/page.tsx:98"}, {"svc": "svc-ira", "api": "api-ira", "ui": "ui-dashboard", "state": "tangled", "call": "TANGLE: IRA retirement summary mixed into active intraday dashboard", "evidence": "backend/routes/ira.py:82,156 \u2192 components/ira/IraBuilderSummary.tsx:32"}, {"svc": "svc-ws", "api": "api-system-orphan", "ui": null, "state": "severed", "call": "GET /api/ws/status & /api/health/db \u2014 ops probes, 0 UI callers", "evidence": "backend/routes/system.py:12,38 \u00b7 lib/api-coverage.json:2,17"}, {"svc": "svc-hunter-pipe", "api": "api-agents-todo", "ui": "ui-agents-todo", "state": "todo-wire", "call": "[TODO T03\u2192T01] Hunter observations & promote \u2192 Agent Review UI", "evidence": "AI_AGENT_BIGQUERY_WORKFLOW.md:5 \u00b7 AI_AGENT_DATA_HOWTO.md:269"}, {"svc": "svc-agent-gw", "api": "api-agents-todo", "ui": "ui-agents-todo", "state": "todo-wire", "call": "[TODO T05\u2192T03] Vertex Agent Engine + ADK pipeline \u2192 /api/agents/*", "evidence": "AI_AGENT_BIGQUERY_INTEGRATION.md:165-193"}]}</script>
+<script>
+(() => {
+  document.documentElement.dataset.embedded = String(new URLSearchParams(location.search).get('embed') === '1');
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const sysLabel = document.getElementById('sys-resolved');
+
+  const syncSystemHint = () => {
+    sysLabel.textContent = systemDark.matches ? 'System (dark)' : 'System (light)';
+  };
+  systemDark.addEventListener('change', syncSystemHint);
+  syncSystemHint();
+
+  const applyStoredRadio = () => {
+    let stored = null;
+    try { stored = localStorage.getItem('jbr-architecture-scheme'); } catch {}
+    const val = (stored === 'light' || stored === 'dark') ? stored : 'light dark';
+    meta.content = val;
+    const radio = document.querySelector(`input[name="scheme"][value="${val}"]`);
+    if (radio) radio.checked = true;
+  };
+  applyStoredRadio();
+  window.addEventListener('storage', (ev) => { if (ev.key === 'jbr-architecture-scheme') applyStoredRadio(); });
+
+  document.querySelectorAll('input[name="scheme"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const v = input.value;
+      meta.content = v;
+      try {
+        if (v === 'light dark') localStorage.removeItem('jbr-architecture-scheme');
+        else localStorage.setItem('jbr-architecture-scheme', v);
+      } catch {}
+    });
+  });
+
+  const stageGrid = document.getElementById('stage-grid');
+  const workspace = document.getElementById('workspace');
+  const panelWeb = document.getElementById('panel-web');
+  const panelDetangled = document.getElementById('panel-detangled');
+  const panelRoadmap = document.getElementById('panel-roadmap');
+  const inspector = document.getElementById('inspector');
+  let activeView = 'compare';
+
+  const setView = (view) => {
+    activeView = view;
+    document.querySelectorAll('[data-view-btn]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.viewBtn === view));
+    });
+    panelWeb.hidden = !(view === 'web' || view === 'compare');
+    panelDetangled.hidden = !(view === 'detangled' || view === 'compare');
+    panelRoadmap.hidden = (view !== 'roadmap');
+    const showInsp = (view === 'web');
+    inspector.hidden = !showInsp;
+    workspace.dataset.hasInspector = String(showInsp);
+    stageGrid.dataset.mode = view;
+    fitActive();
+  };
+  document.querySelectorAll('[data-view-btn]').forEach((b) => {
+    b.addEventListener('click', () => setView(b.dataset.viewBtn));
+  });
+
+  const readout = document.getElementById('zoom-readout');
+  let zoom = 0.62;
+  const setZoom = (z) => {
+    zoom = Math.min(2.0, Math.max(0.08, Math.round(z * 100) / 100));
+    document.querySelectorAll('.viewport').forEach((vp) => vp.style.setProperty('--zoom', zoom));
+    readout.textContent = Math.round(zoom * 100) + '%';
+  };
+  const fitActive = () => {
+    let panel = panelWeb, baseW = 2280;
+    if (activeView === 'detangled') { panel = panelDetangled; baseW = 1880; }
+    else if (activeView === 'roadmap') { panel = panelRoadmap; baseW = 1760; }
+    const vp = panel.querySelector('.viewport');
+    if (vp && vp.clientWidth > 80) {
+      const fit = (vp.clientWidth - 16) / baseW;
+      const targetWidth = panelDetangled.querySelector('.viewport').clientWidth;
+      setZoom(activeView === 'compare' && targetWidth > 80 ? Math.min(fit, (targetWidth - 16) / 1880) : fit);
+    }
+  };
+  document.getElementById('zoom-out').addEventListener('click', () => setZoom(zoom - 0.1));
+  document.getElementById('zoom-in').addEventListener('click', () => setZoom(zoom + 0.1));
+  document.getElementById('zoom-100').addEventListener('click', () => setZoom(1));
+  document.getElementById('zoom-fit').addEventListener('click', fitActive);
+  document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+  document.getElementById('download-svg').addEventListener('click', () => {
+    const map = {
+      web: ['web-svg', 'architecture-web.svg'],
+      compare: ['detangled-svg', 'architecture-web-detangled.svg'],
+      detangled: ['detangled-svg', 'architecture-web-detangled.svg'],
+      roadmap: ['roadmap-svg', 'architecture-roadmap.svg'],
+    };
+    const [targetId, fname] = map[activeView] || map.web;
+    const clone = document.getElementById(targetId).cloneNode(true);
+    clone.classList.remove('dimmed');
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+    const url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = fname; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  const model = JSON.parse(document.getElementById('web-model-data').textContent);
+  const webSvg = document.getElementById('web-svg');
+  const inspTitle = document.getElementById('insp-title');
+  const inspMeta = document.getElementById('insp-meta');
+  const inspList = document.getElementById('insp-list');
+  const clearBtn = document.getElementById('insp-clear');
+  let pinnedId = null;
+
+  const byId = {};
+  [...model.services, ...model.apis, ...model.uis].forEach((n) => { byId[n.id] = n; });
+
+  const clearHighlight = () => {
+    pinnedId = null;
+    webSvg.classList.remove('dimmed');
+    webSvg.querySelectorAll('.active').forEach((el) => el.classList.remove('active'));
+    inspTitle.textContent = 'Select any service, API string, or UI node';
+    inspMeta.textContent = 'Click (or press Enter/Space on) a node in the current spider-web to pin its full end-to-end trace and tangle diagnosis.';
+    inspList.replaceChildren();
+    clearBtn.hidden = true;
+  };
+
+  const highlightNode = (id, pin = false) => {
+    if (pinnedId && !pin) return;
+    if (pin) pinnedId = (pinnedId === id) ? null : id;
+    if (pin && !pinnedId) { clearHighlight(); return; }
+
+    const info = byId[id];
+    if (!info) return;
+    webSvg.classList.add('dimmed');
+    webSvg.querySelectorAll('.active').forEach((el) => el.classList.remove('active'));
+
+    const matched = model.traces.filter((t) => t.svc === id || t.api === id || t.ui === id);
+    const keepNodes = new Set([id]);
+    matched.forEach((t) => {
+      keepNodes.add(t.svc); keepNodes.add(t.api);
+      if (t.ui) keepNodes.add(t.ui);
+    });
+
+    webSvg.querySelectorAll('.node').forEach((el) => {
+      if (keepNodes.has(el.dataset.nodeId)) el.classList.add('active');
+    });
+    webSvg.querySelectorAll('.thread').forEach((el) => {
+      if (el.dataset.svc === id || el.dataset.api === id || el.dataset.ui === id) {
+        el.classList.add('active');
+      }
+    });
+
+    inspTitle.textContent = info.label + ' (' + info.state.toUpperCase() + ')';
+    inspMeta.textContent = (info.methods ? info.methods + ' — ' : '') + info.file;
+    inspList.replaceChildren();
+    if (matched.length === 0) {
+      const li = document.createElement('li');
+      li.textContent = 'No API/UI trace attached — isolated from UI (' + info.state + ').';
+      inspList.append(li);
+    } else {
+      matched.forEach((t) => {
+        const li = document.createElement('li');
+        const sName = byId[t.svc]?.label || t.svc;
+        const aName = byId[t.api]?.label || t.api;
+        const uName = t.ui ? (byId[t.ui]?.label || t.ui) : 'NO UI CALLER';
+        li.textContent = `${sName} → ${aName} → ${uName} · ${t.call} [${t.evidence}]`;
+        inspList.append(li);
+      });
+    }
+    clearBtn.hidden = !pinnedId;
+  };
+
+  webSvg.querySelectorAll('.node[tabindex="0"]').forEach((node) => {
+    const id = node.dataset.nodeId;
+    node.addEventListener('pointerenter', () => highlightNode(id, false));
+    node.addEventListener('pointerleave', () => { if (!pinnedId) clearHighlight(); });
+    node.addEventListener('focus', () => highlightNode(id, false));
+    node.addEventListener('blur', () => { if (!pinnedId) clearHighlight(); });
+    node.addEventListener('click', () => highlightNode(id, true));
+    node.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') highlightNode(id, true);
+      if (ev.key === ' ') ev.preventDefault();
+    });
+    node.addEventListener('keyup', (ev) => {
+      if (ev.key === ' ') highlightNode(id, true);
+    });
+  });
+  clearBtn.addEventListener('click', clearHighlight);
+
+  const qInput = document.getElementById('trace-q');
+  const stSelect = document.getElementById('trace-state');
+  const countOut = document.getElementById('trace-count');
+  const rows = [...document.querySelectorAll('#trace-tbody tr')];
+  let timer = null;
+
+  const filterRows = () => {
+    const q = qInput.value.trim().toLowerCase();
+    const st = stSelect.value;
+    let shown = 0;
+    rows.forEach((r) => {
+      const okState = (st === 'all') || (r.dataset.state === st);
+      const okText = !q || r.textContent.toLowerCase().includes(q);
+      r.hidden = !(okState && okText);
+      if (!r.hidden) shown++;
+    });
+    countOut.textContent = `${shown} of ${rows.length} rows`;
+  };
+  qInput.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(filterRows, 120); });
+  stSelect.addEventListener('change', filterRows);
+  filterRows();
+  const startTrace = new URLSearchParams(location.search).get('trace');
+  const requestedNode = startTrace && Object.hasOwn(byId, startTrace);
+  setView(requestedNode ? 'web' : 'compare');
+  if (requestedNode) {
+    highlightNode(startTrace, true);
+    requestAnimationFrame(() => inspector.scrollIntoView({ block: 'start' }));
+  }
+})();
+</script>
+</body>
+</html>
