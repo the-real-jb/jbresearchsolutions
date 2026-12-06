@@ -4,6 +4,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
@@ -37,6 +38,7 @@ const ServiceDetailModal = ({ service, open, onOpenChange }) => {
           </Button>
         </DialogHeader>
 
+        <DialogDescription className="sr-only">{service.description}</DialogDescription>
         <div className="overflow-y-auto flex-1 min-h-0 px-6 py-5 space-y-5">
           {!detailContent ? (
             <p className="text-slate-400 text-base leading-relaxed">

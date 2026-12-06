@@ -13,6 +13,20 @@ test.describe('contact form', () => {
     await expect(page.getByRole('button', { name: /send message/i })).toBeVisible();
   });
 
+  test('invalid fields block an email request', async ({ page }) => {
+    let sent = false;
+    await page.route('**/api/contact', async (route) => {
+      sent = true;
+      await route.abort();
+    });
+    await page.getByLabel('Name').fill('Test User');
+    await page.getByLabel('Email').fill('not-an-email');
+    await page.getByLabel('Message').fill('This must never be sent');
+    await page.getByRole('button', { name: /send message/i }).click();
+    await expect(page.getByLabel('Email')).toBeFocused();
+    expect(sent).toBe(false);
+  });
+
   test('submits successfully with full payload and clears form', async ({ page }) => {
     let requestBody;
 
@@ -76,9 +90,9 @@ test.describe('contact form', () => {
   test('shows error toast and preserves form data when submission fails', async ({ page }) => {
     await page.route('**/api/contact', async (route) => {
       await route.fulfill({
-        status: 500,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: false, message: 'Server error' }),
+        status: 503,
+        contentType: 'text/html',
+        body: '<h1>Service unavailable</h1>',
       });
     });
 

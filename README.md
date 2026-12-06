@@ -153,6 +153,10 @@ npm start
 
 ---
 
+## Contact operations
+
+See the [contact runbook](docs/CONTACT_RUNBOOK.md) for deployment triage and a read-only API check. The older SMTP implementation summary is historical; the active backend uses Resend.
+
 ## API Endpoints
 
 | Method | Path | Description |

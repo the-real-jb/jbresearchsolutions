@@ -1,115 +1,43 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
-const Header = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const links = [['Engagements', '#offers'], ['Work', '#work'], ['About', '#about'], ['Contact', '#contact']];
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMobileMenuOpen(false);
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef(null);
+  function onMenuKey(event) {
+    if (open && event.key === 'Escape') {
+      setOpen(false);
+      toggle.current?.focus();
     }
-  };
-
-  const navItems = [
-    { label: 'Services', id: 'services' },
-    { label: 'About', id: 'about' },
-    { label: 'Contact', id: 'contact' },
-  ];
-
+  }
+  function selectSection(event) {
+    const target = document.getElementById(event.currentTarget.hash.slice(1));
+    setOpen(false);
+    // Keep keyboard focus at the destination instead of in the collapsed menu.
+    if (target) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+  }
   return (
-    <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-slate-900/95 backdrop-blur-md shadow-lg' : 'bg-transparent'
-      }`}
-    >
-      <nav className="container mx-auto px-4 py-4" aria-label="Main navigation">
-        <div className="flex items-center justify-between">
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent cursor-pointer"
-            onClick={() => scrollToSection('hero')}
-          >
-            JB RESEARCH
-          </motion.div>
-
-          <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <motion.button
-                key={item.id}
-                type="button"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => scrollToSection(item.id)}
-                className="text-gray-300 hover:text-white transition-colors duration-200"
-              >
-                {item.label}
-              </motion.button>
-            ))}
-            <Button
-              onClick={() => scrollToSection('contact')}
-              className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
-            >
-              Get Started
-            </Button>
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
+      <nav className="container mx-auto px-4 py-3" aria-label="Main navigation" onKeyDown={onMenuKey}>
+        <div className="flex min-h-11 items-center justify-between">
+          <a href="#hero" className="font-bold tracking-wide text-cyan-300">JB RESEARCH</a>
+          <div className="hidden gap-6 md:flex">
+            {links.map(([label, href]) => <a key={href} href={href} className="py-2 text-slate-200 hover:text-cyan-300">{label}</a>)}
           </div>
-
-          <button
-            type="button"
-            className="md:hidden text-white"
-            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-nav"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          <button ref={toggle} type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)} className="inline-flex h-11 w-11 items-center justify-center rounded md:hidden">
+            {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
         </div>
-
-        {isMobileMenuOpen && (
-          <motion.div
-            id="mobile-nav"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="md:hidden mt-4 pb-4 space-y-4"
-          >
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollToSection(item.id)}
-                className="block w-full text-left text-gray-300 hover:text-white transition-colors duration-200 py-2"
-              >
-                {item.label}
-              </button>
-            ))}
-            <Button
-              onClick={() => scrollToSection('contact')}
-              className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
-            >
-              Get Started
-            </Button>
-          </motion.div>
-        )}
+        <div id="mobile-nav" hidden={!open} className="md:hidden">
+          {links.map(([label, href]) => <a key={href} href={href} onClick={selectSection} className="block py-3 text-slate-200 hover:text-cyan-300">{label}</a>)}
+        </div>
       </nav>
-    </motion.header>
+    </header>
   );
-};
-
-export default Header;
+}

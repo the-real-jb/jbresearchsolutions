@@ -1,66 +1,69 @@
 name: Playwright Smoke Tests
 
 on:
-  # Trigger 1: Listens natively to the commit status updated by the Coolify App
+  pull_request:
   status:
-  
-  # Trigger 2: Manual fallback for ad-hoc runs
   workflow_dispatch:
     inputs:
       base_url:
-        description: 'The site to test.'
+        description: 'The deployed site to test.'
         required: false
         default: 'https://jbresearchsolutions.com'
 
-# Avoid back-to-back deployment testing same against same
+permissions:
+  contents: read
+
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   smoke:
-    name: Smoke tests (${{ github.event.inputs.base_url || 'https://jbresearchsolutions.com' }})
-    # ── ONLY run if Coolify triggered the status AND it was a success,
-    # ── OR if the workflow was triggered manually via workflow_dispatch.
-    if: >
+    if: >-
+      github.event_name == 'pull_request' ||
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'status' && github.event.context == 'coolify' && github.event.state == 'success')
-    runs-on: ubuntu-latest
+    # Playwright 1.60 cannot install Chromium on the Ubuntu 26.04 latest runner.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
-      - name: Run smoke tests
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build pull request preview
+        if: github.event_name == 'pull_request'
+        run: npm run build
+      - name: Check built site
+        if: github.event_name == 'pull_request'
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
+          BASE_URL=http://127.0.0.1:4173 npm run test:e2e
+      - name: Check deployed site
+        if: github.event_name != 'pull_request'
         env:
           BASE_URL: ${{ github.event.inputs.base_url || 'https://jbresearchsolutions.com' }}
         run: npm run test:e2e
 
-      # ── Native GitHub Step Summary Reporting ───────────────────────────────
-      #- name: Publish Test Report
-      #  uses: ctrf-io/github-test-reporter@v1
-      #  if: always()
-      #  with:
-      #    report-path: './ctrf/*.json'
-      #    github-report: true
-        
-
-      # ── Full HTML Report (Fallback for deep debugging) ─────────────────────
-      # - name: Upload HTML report
-      #   uses: actions/upload-artifact@v4
-      #   if: always()
-      #   with:
-      #     name: playwright-report
-      #     path: playwright-report/
-      #     retention-days: 7
+  contact-health:
+    # Do not confuse a frontend health status or mocked UI test with API availability.
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+       (github.event.inputs.base_url == '' || github.event.inputs.base_url == 'https://jbresearchsolutions.com' ||
+        github.event.inputs.base_url == 'https://jbresearchsolutions.com/')) ||
+      (github.event_name == 'status' && github.event.context == 'coolify' && github.event.state == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify production contact API without sending mail
+        run: node scripts/check-contact-health.mjs
