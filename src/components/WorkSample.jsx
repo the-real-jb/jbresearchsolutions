@@ -10,8 +10,11 @@ export default function WorkSample() {
   return (
     <section id="work" className="journal-section work-section" aria-labelledby="work-title">
       <div className="journal-shell">
-        <p className="kicker">01 / Case files</p>
-        <h2 id="work-title">Evidence from the field</h2>
+        <div className="studio-section-head">
+          <div><p className="kicker">01 / Selected work</p>
+          <h2 id="work-title">Evidence from the field</h2></div>
+          <p>What broke, what I changed, and what the checks actually proved.</p>
+        </div>
         <article className="featured-case">
           <div>
             <p className="case-meta">Featured · TheRealGameTime · AI-assisted delivery</p>
@@ -43,26 +46,26 @@ export default function WorkSample() {
             <figcaption>Simplified view. The cleaner design is the goal, not a deployed result.</figcaption>
           </figure>
         </article>
-        <div className="case-index case-index-three">
+        <div className="case-index case-index-three" aria-label="More case studies">
           <article>
             <p className="case-meta">03 · Production incident</p>
             <h3>The site was up. Inquiries weren’t getting through.</h3>
             <p>The homepage returned 200 while the contact API returned 503. A real test email verified recovery.</p>
-            <pre aria-label="Observed inquiry path"><code>{'Homepage: 200\nContact API: 503\nAfter fix: email delivered'}</code></pre>
+            
             <a className="journal-link" href="/work/contact-recovery/">Read the contact recovery case study <ArrowUpRight size={17} aria-hidden="true" /></a>
           </article>
           <article>
             <p className="case-meta">04 · Data quality</p>
             <h3>When a working dashboard hides a data failure</h3>
             <p>A controlled fixture showed why Market Mood dropped a valid quote and could display a plausible fallback.</p>
-            <pre aria-label="Illustrative synthetic fixture"><code>{'{ "s": "ok", "c": [18.42] }'}</code></pre>
+            
             <a className="journal-link" href="/work/market-mood/">Read the Market Mood case study <ArrowUpRight size={17} aria-hidden="true" /></a>
           </article>
           <article>
             <p className="case-meta">05 · Diagnostic tooling</p>
             <h3>A diagnostic console that starts in read-only mode</h3>
             <p>The F-150 OBD lab puts command checks between the operator and the adapter, and records what happens in each session.</p>
-            <pre aria-label="Illustration of default console behavior"><code>{'mode: READ-ONLY\nclear diagnostic codes: blocked'}</code></pre>
+            
             <a className="journal-link" href="/work/obd-lab/">Read the OBD lab case study <ArrowUpRight size={17} aria-hidden="true" /></a>
           </article>
         </div>

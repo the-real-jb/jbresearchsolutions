@@ -104,7 +104,7 @@ const Contact = () => {
         <div>
           <p className="kicker">04 / Contact</p>
           <h2 id="contact-title">Let’s talk about your next release.</h2>
-          <p className="contact-deck">Tell me what you’re shipping, what needs checking, and when you need an answer. Email me directly or use the form.</p>
+          <p className="contact-deck">A short note is enough. Tell me what you’re shipping, which parts worry you, and when you need an answer. We can agree on scope before you send any sensitive material.</p>
           <dl className="contact-methods">
             {contactInfo.map(({ icon: Icon, label, value, href }) => (
               <div key={label}>

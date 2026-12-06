@@ -25,9 +25,9 @@ export default function Header() {
     <header className="journal-header">
       <nav className="journal-shell py-3" aria-label="Main navigation" onKeyDown={onMenuKey}>
         <div className="flex min-h-11 items-center justify-between">
-          <a href="#hero" className="journal-wordmark"><span aria-hidden="true">JB</span> Research Solutions</a>
+          <a href="#hero" className="journal-wordmark"><span aria-hidden="true">JB</span> JB Research Solutions</a>
           <div className="hidden gap-6 md:flex">
-            {links.map(([label, href]) => <a key={href} href={href} className="py-2 journal-navlink">{label}</a>)}
+            {links.map(([label, href]) => <a key={href} href={href} className={href === '#contact' ? 'py-2 journal-navlink nav-contact' : 'py-2 journal-navlink'}>{label}</a>)}
           </div>
           <button ref={toggle} type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)} className="inline-flex h-11 w-11 items-center justify-center rounded md:hidden">
