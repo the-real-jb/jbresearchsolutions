@@ -37,7 +37,7 @@ const Contact = () => {
 
       const result = await response.json();
 
-      if (result.success) {
+      if (response.ok && result.success) {
         // Clear form on success
         setFormData({
           name: '',
@@ -122,7 +122,7 @@ const Contact = () => {
             Get in <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">Touch</span>
           </h2>
           <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-            Ready to transform your development process? Let's discuss how we can help you achieve your goals.
+            Tell me what you’re shipping, what needs checking, and when you need an answer. You can email me directly or use the form below.
           </p>
         </motion.div>
 
@@ -170,18 +170,7 @@ const Contact = () => {
               </div>
             </div>
 
-            <div className="relative">
-              <img
-                alt="Modern office building representing JB RESEARCH headquarters"
-                className="rounded-2xl shadow-xl w-full"
-                src="https://images.unsplash.com/photo-1631498539536-54cd61318e4d"
-                width="600"
-                height="400"
-                loading="lazy"
-                fetchPriority="low"
-              />
-              <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-cyan-500/10 rounded-2xl" />
-            </div>
+
           </motion.div>
 
           <motion.div
@@ -190,7 +179,7 @@ const Contact = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <form onSubmit={handleSubmit} className="space-y-6">
 
               {/* Name */}
               <div className="space-y-1">
@@ -205,6 +194,7 @@ const Contact = () => {
                   onChange={handleChange}
                   required
                   autoComplete="name"
+                  maxLength={100}
                   aria-required="true"
                   aria-describedby="name-error"
                   className={inputClass}
@@ -229,6 +219,7 @@ const Contact = () => {
                   required
                   autoComplete="email"
                   inputMode="email"
+                  maxLength={254}
                   aria-required="true"
                   aria-describedby="email-hint email-error"
                   className={inputClass}
@@ -252,6 +243,7 @@ const Contact = () => {
                   value={formData.company}
                   onChange={handleChange}
                   autoComplete="organization"
+                  maxLength={200}
                   className={inputClass}
                   placeholder="Your company name"
                 />
@@ -265,6 +257,7 @@ const Contact = () => {
                 <textarea
                   id="contact-message"
                   name="message"
+                  maxLength={5000}
                   value={formData.message}
                   onChange={handleChange}
                   required
@@ -288,6 +281,10 @@ const Contact = () => {
                 {isSubmitting ? 'Sending...' : 'Send Message'}
                 {!isSubmitting && <Send className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />}
               </Button>
+              <p id="contact-privacy" className="text-sm leading-relaxed text-slate-300">
+                The form sends your contact details and message by email through Resend so I can respond to your inquiry.
+                Please don’t include passwords, credentials, or confidential files.
+              </p>
             </form>
           </motion.div>
         </div>

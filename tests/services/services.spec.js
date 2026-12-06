@@ -28,6 +28,7 @@ test.describe('services section', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('heading', { level: 2 })).toBeVisible();
+    await expect(dialog).toHaveAccessibleDescription(/Integrate artificial intelligence/);
     await expect(dialog.getByText(/How AI is incorporated/i)).toBeVisible();
 
     await page.keyboard.press('Escape');

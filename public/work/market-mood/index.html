@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Mood QA case study | JB Research Solutions</title>
+  <meta name="description" content="How a controlled fixture exposed valid market data being silently discarded by a dashboard parser.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/work/market-mood/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/work/market-mood/style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/work/market-mood/">
+  <meta property="og:title" content="When a working dashboard hides a data failure">
+  <meta property="og:description" content="A release QA case study from JB Research Solutions.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body>
+  <header><nav aria-label="Case study navigation"><a href="/#work">← JB Research Solutions</a></nav></header>
+  <main>
+    <article>
+      <p class="eyebrow">Independent project · October 2026</p>
+      <h1>When a working dashboard hides a data failure</h1>
+      <p class="lead">TheRealGameTime’s Market Mood feature could look normal even when it had discarded valid provider data. The investigation used controlled fixtures to separate a parser defect from a provider outage.</p>
+      <h2>What the fixture showed</h2>
+      <p>The provider response could mix arrays of price data with scalar metadata. A scalar status value prevented the parser from unwrapping the price array. The next step expected a number, discarded the quote, and could fall back to a plausible default.</p>
+      <p>Illustrative fixture with synthetic values:</p>
+      <pre><code>{ "s": "ok", "c": [18.42] }</code></pre>
+      <h2>The regression check I’d add</h2>
+      <ol>
+        <li>Feed the parser a valid response with both metadata and a price array. Assert the normalized price is 18.42, not the fallback.</li>
+        <li>Feed the dashboard an unavailable provider response. Assert it shows a clear unavailable or stale state instead of passing off a default as live data.</li>
+        <li>Run both cases in CI. The valid response should render correctly, and the unavailable response should remain visibly distinct.</li>
+      </ol>
+      <p class="note"><strong>Verification scope:</strong> The parser behavior was reproduced with controlled fixtures in the October investigation. This write-up does not claim that the proposed checks shipped or that the production release was fixed.</p>
+      <p><a href="mailto:jb@jbresearchsolutions.com?subject=Release%20QA%20Sprint%20inquiry">Request a QA Sprint</a></p>
+    </article>
+  </main>
+</body>
+</html>

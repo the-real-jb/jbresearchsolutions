@@ -1,46 +1,36 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('navigation', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-  });
+test('skip link moves keyboard focus to the main landmark', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
 
-  test('shows brand and primary navigation actions', async ({ page }) => {
-    const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    await expect(nav).toBeVisible();
-    await expect(nav.getByText('JB RESEARCH')).toBeVisible();
+test('desktop navigation links work and update the URL', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  for (const [name, hash] of [['Engagements', 'offers'], ['Work', 'work'], ['About', 'about'], ['Contact', 'contact']]) {
+    await nav.getByRole('link', { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp('#' + hash + '$'));
+    await expect(page.locator('#' + hash)).toBeInViewport();
+  }
+});
 
-    for (const label of ['Services', 'About', 'Contact']) {
-      await expect(nav.getByRole('button', { name: label }).first()).toBeVisible();
-    }
-  });
-
-  test('desktop nav actions scroll to each target section', async ({ page }) => {
-    const targets = [
-      { label: 'Services', id: '#services' },
-      { label: 'About', id: '#about' },
-      { label: 'Contact', id: '#contact' },
-    ];
-
-    for (const target of targets) {
-      await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: target.label }).first().click();
-      await expect(page.locator(target.id)).toBeInViewport({ timeout: 5000 });
-    }
-  });
-
-  test('mobile menu opens and closes after selecting section', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('/');
-
-    const mobileToggle = page.locator('button[class*="md:hidden"]');
-    await expect(mobileToggle).toBeVisible();
-    await mobileToggle.click();
-
-    const mobileServicesButton = page.locator('nav button:visible', { hasText: 'Services' });
-    await expect(mobileServicesButton).toBeVisible();
-
-    await mobileServicesButton.click();
-    await expect(page.locator('#services')).toBeInViewport({ timeout: 5000 });
-    await expect(page.locator('nav button:visible', { hasText: 'Services' })).toHaveCount(0);
-  });
+test('mobile menu closes, hands off keyboard focus, and has no horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const toggle = nav.getByRole('button', { name: 'Open navigation menu' });
+  await toggle.press('Enter');
+  await expect(nav.getByRole('link', { name: 'Engagements' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await toggle.press('Enter');
+  await nav.getByRole('link', { name: 'Engagements' }).press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#offers')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

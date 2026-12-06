@@ -1,33 +1,29 @@
-import React from 'react';
-import { Helmet } from 'react-helmet';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import Offers from '@/components/Offers';
+import WorkSample from '@/components/WorkSample';
 import Services from '@/components/Services';
 import About from '@/components/About';
-import CallToActions from '@/components/CallToActions';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import { Toaster } from '@/components/ui/toaster';
+import { MotionConfig } from 'framer-motion';
 
-function App() {
+export default function App() {
   return (
-    <>
-      <Helmet>
-        <title>JB RESEARCH - AI & Automation Consulting Services</title>
-        <meta name="description" content="Expert consulting services in AI integration, SDLC automation, AI agents, site reliability automation, full stack testing with k6 and Playwright, and AWS testing solutions." />
-      </Helmet>
-      <div className="min-h-screen">
-        <Header />
+    <MotionConfig reducedMotion="user">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-slate-900">Skip to content</a>
+      <Header />
+      <main id="main-content" tabIndex={-1}>
         <Hero />
+        <Offers />
+        <WorkSample />
         <Services />
         <About />
-        <CallToActions />
         <Contact />
-        <Footer />
-        <Toaster />
-      </div>
-    </>
+      </main>
+      <Footer />
+      <Toaster />
+    </MotionConfig>
   );
 }
-
-export default App;

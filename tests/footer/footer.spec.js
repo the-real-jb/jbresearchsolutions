@@ -1,25 +1,12 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('footer', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.locator('footer').scrollIntoViewIfNeeded();
-  });
-
-  test('shows brand and current-year copyright', async ({ page }) => {
-    const footer = page.locator('footer');
-
-    await expect(footer.getByText('JB RESEARCH', { exact: true })).toBeVisible();
-
-    const year = new Date().getFullYear().toString();
-    await expect(footer.getByText(new RegExp(year))).toBeVisible();
-  });
-
-  test('shows social links', async ({ page }) => {
-    const footer = page.locator('footer');
-
-    await expect(footer.getByRole('link', { name: /github/i })).toBeVisible();
-    await expect(footer.getByRole('link', { name: /linkedin/i })).toBeVisible();
-    await expect(footer.getByRole('link', { name: /twitter/i })).toBeVisible();
-  });
+test('footer links have destinations, including the contact privacy notice', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.locator('footer');
+  await expect(footer.getByText('JB Research Solutions', { exact: true })).toBeVisible();
+  await expect(footer.getByText(new RegExp(new Date().getFullYear().toString()))).toBeVisible();
+  await expect(footer.locator('a[href="#"], a[href=""]')).toHaveCount(0);
+  await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/the-real-jb');
+  await footer.getByRole('link', { name: 'Contact privacy' }).click();
+  await expect(page.locator('#contact-privacy')).toBeInViewport();
 });
