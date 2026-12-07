@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('all three engagements and the standalone case study are accessible', async ({ page }) => {
   await page.goto('/');
-  const offers = page.locator('#offers');
+  const offers = page.getByTestId('qa-engagements');
   await expect(offers.getByRole('article')).toHaveCount(3);
   for (const offer of ['Release QA Sprint', 'Playwright + CI Starter', 'AI Coding-Agent Evaluation']) {
     await expect(offers.getByRole('heading', { name: offer, exact: true })).toBeVisible();
@@ -36,7 +36,8 @@ for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 840 });
     await page.goto('/');
     await page.getByRole('link', { name: 'See Sample Work' }).click();
-    await expect(page.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
+    const selectedWork = page.getByTestId('selected-work');
+    await expect(selectedWork.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
     for (const [name, path, title] of [
       ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
       ['architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
@@ -44,7 +45,7 @@ for (const width of [320, 390, 1440]) {
       ['OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
     ]) {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await page.getByRole('link', { name: `Read the ${name} case study` }).click();
+      await selectedWork.getByRole('link', { name: `Read the ${name} case study` }).click();
       await expect(page).toHaveURL(new RegExp(`/work/${path}/$`));
       await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

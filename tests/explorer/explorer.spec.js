@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-const demo = 'iframe[title="Interactive TheRealGameTime architecture explorer"]';
+const explorerFrame = (page) => page.getByTestId('architecture-explorer-frame').contentFrame();
 const standalone = '/work/architecture-reference/explorer/';
 
 test('interactively compares the symptom and repair and supports keyboard inspection', async ({ page }) => {
@@ -9,7 +9,7 @@ test('interactively compares the symptom and repair and supports keyboard inspec
   await page.getByRole('link', { name: 'Follow the repair' }).click();
   await expect(page.getByRole('heading', { name: 'Start with the user need' })).toBeInViewport();
   await page.getByRole('link', { name: /Explore the before and after/ }).click();
-  const frame = page.frameLocator(demo);
+  const frame = explorerFrame(page);
   await expect(frame.getByRole('button', { name: 'Compare before and repair' })).toHaveAttribute('aria-pressed', 'true');
   await expect(frame.locator('figure')).toHaveCount(2);
   await frame.getByRole('button', { name: 'Tangled path' }).click();
@@ -37,7 +37,7 @@ test('mobile walkthrough shows evidence, zooms and filters generalized nodes', a
 
 test('embedded explorer exports a public diagram', async ({ page }) => {
   await page.goto('/#live-demo');
-  const frame = page.frameLocator(demo);
+  const frame = explorerFrame(page);
   await frame.getByRole('button', { name: 'Repair', exact: true }).click();
   const download = page.waitForEvent('download');
   await frame.getByRole('button', { name: 'Download diagrams' }).click();

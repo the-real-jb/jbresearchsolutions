@@ -14,7 +14,7 @@ export default function ExplorerDemo() {
           </div>
           <a className="journal-link" href={explorer}>Open full-screen explorer <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
-        <iframe className="explorer-frame" title="Interactive TheRealGameTime architecture explorer" src={explorer + '?embed=1'}
+        <iframe className="explorer-frame" data-testid="architecture-explorer-frame" title="Interactive TheRealGameTime architecture explorer" src={explorer + '?embed=1'}
           sandbox="allow-scripts allow-downloads allow-modals" />
         <div className="demo-foot">
           <p>Public reconstruction of one workflow. Labels are generalized; the diagrams are not the app’s topology.</p>

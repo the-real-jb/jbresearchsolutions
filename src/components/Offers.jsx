@@ -23,7 +23,7 @@ const offers = [
 
 export default function Offers() {
   return (
-    <section id="offers" className="journal-section offers-section" aria-labelledby="offers-title">
+    <section id="offers" data-testid="qa-engagements" className="journal-section offers-section" aria-labelledby="offers-title">
       <div className="journal-shell">
         <p className="kicker">02 / Engagements</p>
         <h2 id="offers-title">Start with a focused engagement</h2>
