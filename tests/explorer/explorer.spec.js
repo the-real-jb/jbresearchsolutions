@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-const explorerFrame = (page) => page.getByTestId('architecture-explorer-frame').contentFrame();
+const explorerFrame = (page) => page.getByTestId('architecture-explorer-section')
+  .getByTestId('architecture-explorer-frame').contentFrame();
 const standalone = '/work/architecture-reference/explorer/';
 
 test('interactively compares the symptom and repair and supports keyboard inspection', async ({ page }) => {

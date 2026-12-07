@@ -2,6 +2,17 @@
 
 ## Locator contract
 
+Name test IDs `<feature>-<element>`, using lowercase kebab-case for both parts. The feature is the stable public name of the owning UI area, not its React filename. The element describes the boundary or control. Use `section`, `form`, or `frame` for those boundaries, and a purpose-specific name such as `submit` for a control. For repeated items that need individual IDs, append a stable public slug: `<feature>-<element>-<slug>`.
+
+| Target | `data-testid` |
+| --- | --- |
+| Selected Work section | `selected-work-section` |
+| QA engagements section | `qa-engagements-section` |
+| Architecture explorer section | `architecture-explorer-section` |
+| Architecture explorer iframe | `architecture-explorer-frame` |
+| Contact submit control, if needed | `contact-submit` |
+| Selected Work card, if needed | `selected-work-card-market-mood` |
+
 - When creating a feature-level UI component for an automated flow, put a stable, descriptive kebab-case `data-testid` on its rendered boundary. Use Playwright's default `getByTestId()` to scope the flow, including iframe entry with `contentFrame()` where needed.
 - Prefer roles, accessible names and labels for actions and user-facing assertions inside the boundary. Add targeted IDs for ambiguous repeated elements or controls that lack a reliable semantic locator; don't decorate every DOM node or replace accessibility semantics. Keep selectors independent of styling and DOM order.
 - IDs are public HTML. Use feature names or public slugs, never private identifiers, copied user data, translated text or array indices. Keep IDs unique in scope and update affected tests in the same PR if a contract changes.

@@ -8,7 +8,7 @@ const workflow = [
 
 export default function WorkSample() {
   return (
-    <section id="work" data-testid="selected-work" className="journal-section work-section" aria-labelledby="work-title">
+    <section id="work" data-testid="selected-work-section" className="journal-section work-section" aria-labelledby="work-title">
       <div className="journal-shell">
         <div className="studio-section-head">
           <div><p className="kicker">01 / Selected work</p>
