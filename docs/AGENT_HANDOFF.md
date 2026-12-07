@@ -32,7 +32,7 @@ bash scripts/check-frontend-container.sh 4180
 docker stop jbr-handoff
 ```
 
-The artifact check is a regression tripwire, not a general secret scanner. Before review, inspect public HTML, JS data, SVG downloads and screenshots. Examples must not reveal actual private code paths, route names, topology, logs or identifiers. Distinguish an observed repair, a staged change and a proposed target. Do not claim production verification from a PR run.
+The artifact check is a regression tripwire, not a general secret scanner. Before review, inspect public HTML, JS data, SVG downloads and screenshots. Link to approved public artifacts, not source repositories, in the case studies. Examples must not reveal actual private code paths, route names, topology, logs or identifiers. Distinguish an observed repair, a staged change and a proposed target. Do not claim production verification from a PR run.
 
 ## Framework contract
 
