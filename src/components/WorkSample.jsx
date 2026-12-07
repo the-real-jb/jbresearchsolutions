@@ -17,7 +17,7 @@ export default function WorkSample() {
         </div>
         <article className="featured-case">
           <div>
-            <p className="case-meta">Featured · TheRealGameTime · AI-assisted delivery</p>
+            <p className="case-meta">Featured · therealgametime · AI-assisted delivery</p>
             <h3>I rebuilt my software workflow around specialized AI agents</h3>
             <p>I use Hermes Agent and task-specific profiles to plan, build, review and document changes. When checks fail, agents investigate, propose a repair and rerun the tests before a change moves forward.</p>
             <a className="journal-link" href="/work/agentic-sdlc/">Read the agent-assisted SDLC case study <ArrowUpRight size={17} aria-hidden="true" /></a>
