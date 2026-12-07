@@ -11,8 +11,10 @@
 - Tested SHA:
 - Acceptance evidence, commands and results:
 - Checks skipped and why:
-- Public/privacy review, including sanitized visual evidence if applicable:
+- [ ] Outgoing commits, PR text, attachments and generated artifacts are suitable for public release; private evidence stayed out of GitHub.
 
 ## Independent review and release
+
+- AI review findings and disposition, if requested:
 
 <!-- Record unresolved findings or release risks. Name any owner-only action; do not imply deployment or email delivery from PR checks. -->

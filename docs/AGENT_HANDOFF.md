@@ -6,7 +6,7 @@ Use [the development workflow](../CONTRIBUTING.md) to plan and review changes. T
 
 The clean candidate is draft [PR #23](https://github.com/the-real-jb/jbresearchsolutions/pull/23), not superseded draft PR #22. Check GitHub for the current head and status before resuming; do not treat an open draft as released. Keep setup work separate and review its docs-only diff against the clean candidate. After the owner approves and merges #23, bring the docs change onto current `origin/master` for its own review. Start feature work from current `origin/master` once the baseline and workflow have landed.
 
-At the December 7, 2026 handoff snapshot (`9f26a97e5c76f2e92bee4b272f15bc94d91924e0`), [CI](https://github.com/the-real-jb/jbresearchsolutions/actions/runs/47865579111) passed the built-preview smoke and public-artifact check. The container image built, but the Nginx smoke failed on a connection reset before route assertions. The log does not establish the cause. Investigate startup separately, capture container diagnostics on failure, and require green route checks on the revised head. Independent review and owner approval also remain required. Refresh this section when the baseline lands; GitHub is authoritative for live status.
+On December 7, 2026, [CI on `a92e8a5`](https://github.com/the-real-jb/jbresearchsolutions/actions/runs/47874081110) passed the built-preview checks and Nginx route assertions after the bounded startup retry and the public-link cleanup. Refresh this section when the baseline lands; GitHub is authoritative for live status.
 
 ## Map of the repo
 
