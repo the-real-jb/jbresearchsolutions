@@ -5,7 +5,17 @@ port=${1:-4180}
 base="http://127.0.0.1:$port"
 response=$(mktemp)
 trap 'rm -f "$response"' EXIT
-curl -fsS --retry 12 --retry-connrefused --retry-delay 1 --max-time 5 "$base/" >/dev/null
+# A published Docker port can reset connections before Nginx is listening.
+for attempt in {1..12}; do
+  if curl -fsS --max-time 2 "$base/" >/dev/null; then
+    break
+  fi
+  if [[ "$attempt" == 12 ]]; then
+    printf 'Frontend did not become ready at %s\n' "$base" >&2
+    exit 1
+  fi
+  sleep 1
+done
 check() {
   local route=$1 expected=$2 needle=${3:-} status
   status=$(curl -sS --max-time 5 -o "$response" -w '%{http_code}' "$base$route")
