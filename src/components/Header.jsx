@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
-const links = [['Engagements', '#offers'], ['Work', '#work'], ['About', '#about'], ['Contact', '#contact']];
+const links = [['Progression', '#progression'], ['Live demo', '#live-demo'], ['Work', '#work'], ['Engagements', '#offers'], ['About', '#about'], ['Contact', '#contact']];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -22,12 +22,12 @@ export default function Header() {
     }
   }
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
-      <nav className="container mx-auto px-4 py-3" aria-label="Main navigation" onKeyDown={onMenuKey}>
+    <header className="journal-header">
+      <nav className="journal-shell py-3" aria-label="Main navigation" onKeyDown={onMenuKey}>
         <div className="flex min-h-11 items-center justify-between">
-          <a href="#hero" className="font-bold tracking-wide text-cyan-300">JB RESEARCH</a>
+          <a href="#hero" className="journal-wordmark"><span aria-hidden="true">JB</span> JB Research Solutions</a>
           <div className="hidden gap-6 md:flex">
-            {links.map(([label, href]) => <a key={href} href={href} className="py-2 text-slate-200 hover:text-cyan-300">{label}</a>)}
+            {links.map(([label, href]) => <a key={href} href={href} className={href === '#contact' ? 'py-2 journal-navlink nav-contact' : 'py-2 journal-navlink'}>{label}</a>)}
           </div>
           <button ref={toggle} type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)} className="inline-flex h-11 w-11 items-center justify-center rounded md:hidden">
@@ -35,7 +35,7 @@ export default function Header() {
           </button>
         </div>
         <div id="mobile-nav" hidden={!open} className="md:hidden">
-          {links.map(([label, href]) => <a key={href} href={href} onClick={selectSection} className="block py-3 text-slate-200 hover:text-cyan-300">{label}</a>)}
+          {links.map(([label, href]) => <a key={href} href={href} onClick={selectSection} className="block py-3 journal-navlink">{label}</a>)}
         </div>
       </nav>
     </header>

@@ -1,37 +1,29 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 
 export default function Hero() {
   return (
-    <section id="hero" className="border-b border-slate-800 bg-gradient-to-br from-blue-950/70 via-slate-900 to-cyan-950/30 pb-14 pt-28 md:pb-20 md:pt-36">
-      <div className="container mx-auto grid items-center gap-9 px-4 lg:grid-cols-[1.3fr_1fr]">
+    <section id="hero" className="journal-hero">
+      <div className="journal-shell portfolio-intro progression-intro">
         <div>
-          <p className="mb-4 font-semibold text-cyan-300">Independent quality engineering · Greenville, SC</p>
-          <h1 className="mb-5 max-w-3xl text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl xl:text-6xl">
-            Release QA and AI agent evaluation for software teams
-          </h1>
-          <p className="mb-7 max-w-2xl text-lg leading-relaxed text-slate-300">
-            Get a second set of eyes on your next release, add regression tests to CI, or find out why your coding agent missed the mark.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <a href="mailto:jb@jbresearchsolutions.com?subject=Release%20QA%20Sprint%20inquiry"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-cyan-300 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-200">
-              Request a QA Sprint <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a href="#work" className="inline-flex min-h-11 items-center rounded-lg border border-slate-500 px-5 py-3 font-semibold hover:border-cyan-300">
-              See Sample Work
-            </a>
+          <p className="kicker">JB Research Solutions / Independent release QA</p>
+          <h1>From tangled workflows to verified features.</h1>
+          <p className="hero-deck">I’m James Bolding. Here’s how I traced a broken workflow in TheRealGameTime from what a user needed to the fix, and used agent-assisted QA to check that it worked.</p>
+          <div className="journal-actions">
+            <a className="journal-button" href="#progression">Follow the repair <ArrowDown size={17} aria-hidden="true" /></a>
+            <a className="journal-secondary" href="mailto:jb@jbresearchsolutions.com?subject=Release%20QA%20Sprint%20inquiry">Request a QA Sprint <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>
         </div>
-        <div className="rounded-2xl border border-slate-700 bg-slate-950/65 p-6 md:p-8">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-cyan-300">A QA sprint in practice</p>
-          <ol className="space-y-4 text-slate-200">
-            {['Pick the three flows you can’t afford to break.', 'Test them on staging and capture reproducible evidence.', 'Get a prioritized bug list and a ship-or-hold recommendation.'].map((line, i) => (
-              <li key={line} className="flex items-baseline gap-3">
-                <span className="font-mono text-sm text-cyan-300" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <span>{line}</span>
-              </li>
-            ))}
-          </ol>
+        <div className="progression-hero-proof">
+          <p className="kicker">The user need: know what happened</p>
+          <dl>
+            <div><dt>Before</dt><dd>A failed scan could look like “no matches.”</dd></div>
+            <div><dt>Change</dt><dd>A persistent scan job gave the dashboard a status to follow.</dd></div>
+            <div><dt>Evidence</dt><dd>Five scanner browser scenarios passed on the local production build.</dd></div>
+          </dl>
+          <div className="proof-links">
+            <a className="journal-link" href="#live-demo">Try the architecture explorer <ArrowDown size={15} aria-hidden="true" /></a>
+            <a className="journal-link" href="#work">See Sample Work <ArrowDown size={15} aria-hidden="true" /></a>
+          </div>
         </div>
       </div>
     </section>

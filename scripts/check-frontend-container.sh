@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+port=${1:-4180}
+[[ "$port" =~ ^[0-9]+$ ]] || { echo "Expected a local port number" >&2; exit 2; }
+base="http://127.0.0.1:$port"
+response=$(mktemp)
+trap 'rm -f "$response"' EXIT
+curl -fsS --retry 12 --retry-connrefused --retry-delay 1 --max-time 5 "$base/" >/dev/null
+check() {
+  local route=$1 expected=$2 needle=${3:-} status
+  status=$(curl -sS --max-time 5 -o "$response" -w '%{http_code}' "$base$route")
+  if [[ "$status" != "$expected" ]]; then
+    printf '%s: expected %s, received %s\n' "$route" "$expected" "$status" >&2
+    return 1
+  fi
+  if [[ -n "$needle" ]] && ! grep -Fq -- "$needle" "$response"; then
+    printf '%s: expected response marker not found\n' "$route" >&2
+    return 1
+  fi
+  printf '%s %s\n' "$status" "$route"
+}
+check / 200 'id="root"'
+check /work/architecture-reference/ 200 'From a tangled web to a clean architecture'
+check /work/architecture-reference/explorer/ 200 'Public walkthrough'
+check /robots.txt 200 'Sitemap:'
+check /sitemap.xml 200 '/work/architecture-reference/explorer/'
+check /jbr-intentionally-missing-route 404

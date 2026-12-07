@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "vite --host :: --port 3000",
         "build": "vite build",
+        "check:public": "node scripts/check-public-artifacts.mjs",
         "preview": "vite preview --host :: --port 3000",
         "test:e2e": "playwright test",
         "test:e2e:headed": "playwright test --headed",

@@ -1,0 +1,112 @@
+/* Proof bench: ink, cool porcelain, iris, violet annotations. */
+:root {
+  --paper: #f5f6fb;
+  --white: #fff;
+  --ink: #171a2c;
+  --text: #424863;
+  --line: #d2d6e6;
+  --blue: #333e9d;
+  --blue-deep: #243080;
+  --tint: #eeedff;
+  --night: #171b36;
+  --iris: #c8c8ff;
+  --mineral: #637092;
+  --serif: Inter, system-ui, sans-serif;
+}
+html { scrollbar-color: #8489a2 var(--paper); }
+body, .case-page { background-color: var(--paper); color: var(--ink); }
+.journal-shell { width: min(1232px, calc(100% - clamp(2rem, 7vw, 6rem))); }
+.journal-header { background: var(--white); border-bottom-color: var(--line); }
+.journal-wordmark { gap: .6rem; letter-spacing: -.025em; }
+.journal-wordmark span { background: var(--night); color: var(--iris); border-radius: .34rem; }
+.journal-navlink { color: var(--ink); }
+.nav-contact { text-decoration: underline; text-decoration-color: #7b6acc; text-underline-offset: .3em; }
+.kicker, .case-meta { letter-spacing: .07em; }
+.edition-mark { transform: rotate(45deg); border-radius: .08rem; }
+.journal-hero { padding: clamp(2rem, 5vw, 4.8rem) 0; background: var(--white); }
+.portfolio-intro { display: grid; align-items: end; gap: 1.4rem clamp(1.5rem, 5vw, 5rem); }
+.journal-hero h1 {
+  font-size: clamp(2.65rem, 6.4vw, 5.3rem);
+  letter-spacing: -.077em;
+  line-height: .98;
+  max-width: 14ch;
+  margin: .7rem 0 .95rem;
+  text-wrap: balance;
+}
+.hero-deck { max-width: 44ch; }
+.journal-hero .journal-actions { margin-top: 1rem; }
+.journal-button { border-radius: .45rem; background: var(--blue); }
+.journal-button:hover { background: var(--blue-deep); }
+.portfolio-scope { border-top: 2px solid #8a80da; padding-top: .65rem; }
+.portfolio-scope li { padding: .6rem 0; border-bottom: 1px solid var(--line); line-height: 1.45; }
+.portfolio-scope li span { font: 700 .77rem/1.5 var(--mono); color: var(--blue); margin-right: .45rem; }
+.demo-section {
+  background: var(--night);
+  color: var(--white);
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+  background-image: radial-gradient(#474d77 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.demo-section h2 { margin-bottom: .35rem; }
+.demo-heading { display: grid; gap: .6rem 1.5rem; align-items: end; margin-bottom: 1rem; }
+.demo-heading .kicker { display: flex; gap: .45rem; align-items: center; }
+.demo-section .kicker, .demo-section .journal-link, .demo-section .journal-link:hover { color: var(--iris); }
+.demo-section p:not(.kicker) { color: #e9eafc; max-width: 62ch; }
+.demo-section a:focus-visible { outline-color: var(--iris); }
+.explorer-frame {
+  display: block; width: 100%;
+  height: clamp(32rem, 69svh, 49rem);
+  border: 1px solid #6d739c; border-radius: .55rem;
+  background: var(--paper);
+}
+.demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 1rem; margin-top: .55rem; font-size: .9rem; }
+.journal-section h2 { letter-spacing: -.06em; text-wrap: balance; }
+.journal-section h3 { letter-spacing: -.045em; }
+.studio-section-head { display: grid; align-items: end; gap: .3rem 1.5rem; margin-bottom: 1.15rem; }
+.studio-section-head h2 { margin-bottom: .15em; }
+.studio-section-head > p { max-width: 31ch; }
+.work-section { background: var(--white); }
+.featured-case { background: #eeedff; border-top: 2px solid #8a80da; }
+.featured-case .case-evidence { background: var(--night); }
+.case-evidence .kicker { color: var(--iris); }
+.response-ok { background: #d9ddff; color: #24285b; }
+.response-failed { background: #ffdfca; color: #622b21; }
+.architecture-highlight { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.architecture-highlight .architecture-figure { background: var(--paper); padding: .6rem; border: 1px solid var(--line); }
+.case-index-three { display: block; margin-top: 1.2rem; }
+.case-index-three article { display: grid; align-items: start; gap: .23rem 1.2rem; border-top: 1px solid var(--line); padding: .85rem 0; }
+.case-index-three h3 { margin: 0; font-size: 1.35rem; }
+.case-index-three article p:not(.case-meta) { margin-bottom: 0; }
+.case-index-three .journal-link { margin-top: 0; justify-self: start; line-height: 1.4; }
+.studio-client-note { display: grid; align-items: center; gap: .65rem 2rem; }
+.contact-section { background: var(--tint); }
+.journal-footer { background: #e6e8f4; }
+.case-page h1 { letter-spacing: -.064em; line-height: 1.03; }
+@media (min-width: 750px) {
+  .portfolio-intro { grid-template-columns: minmax(0,1.55fr) minmax(0,.65fr); }
+  .demo-heading, .studio-section-head { grid-template-columns: minmax(0,1fr) auto; }
+  .studio-client-note { grid-template-columns: minmax(0,.9fr) minmax(0,1fr); }
+}
+@media (min-width: 900px) {
+  .case-index-three article { grid-template-columns: minmax(8.5rem,.7fr) minmax(0,1.55fr) minmax(0,1.45fr); }
+  .case-index-three .journal-link { grid-column: 3; }
+}
+
+/* Progression anchors are evidence milestones rather than decorative labels. */
+.progression-intro { align-items: center; }
+.progression-intro h1 { max-width: 17ch; font-size: clamp(2.5rem, 5.5vw, 5rem); }
+.progression-hero-proof { padding: 1rem 1.1rem; border-left: 3px solid #8a80da; background: var(--tint); }
+.progression-hero-proof dl { margin: .55rem 0; }
+.progression-hero-proof dl div { display: grid; grid-template-columns: 4.1rem minmax(0, 1fr); gap: .4rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.progression-hero-proof dt { font-weight: 750; }
+.progression-hero-proof dd { margin: 0; color: var(--text); }
+.proof-links { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+.progression-section { background: var(--paper); }
+.progression-section h2 { max-width: 26ch; }
+.progression-list { padding: 0; list-style: none; max-width: 835px; margin-top: 1.65rem; }
+.progression-list li { display: grid; grid-template-columns: 2.3rem minmax(0, 1fr); gap: .9rem; position: relative; padding-bottom: 1.1rem; }
+.progression-list li:not(:last-child)::after { content: ''; position: absolute; width: 1px; background: #8a80da; inset-block: 2rem 0; left: 1rem; }
+.progression-number { display: grid; place-items: center; border: 1px solid var(--blue); color: var(--blue); font: 700 .8rem/1 var(--mono); width: 2rem; height: 2rem; border-radius: 50%; background: var(--paper); }
+.progression-list li h3 { margin: .04rem 0 .35rem; font-size: clamp(1.2rem, 2.4vw, 1.7rem); }
+.progression-list li p { max-width: 65ch; }
+@media (min-width: 900px) { .progression-intro { grid-template-columns: minmax(0,1.3fr) minmax(0,.8fr); } }

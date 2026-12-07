@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fb">
+  <title>From a tangled web to a clean architecture | JB Research Solutions</title>
+  <meta name="description" content="A public case study tracing one TheRealGameTime workflow from a broken user experience to a staged repair and recorded QA evidence.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/work/architecture-reference/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <link rel="stylesheet" href="/studio.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/work/architecture-reference/">
+  <meta property="og:title" content="From a tangled web to a clean architecture">
+  <meta property="og:description" content="Trace the system you have. Compare it with the system you want. Turn the gaps into a roadmap.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page">
+  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">← All case studies</a></nav></header>
+  <main><article>
+    <p class="kicker">TheRealGameTime · Architecture reference</p>
+    <h1>From a tangled web to a clean architecture</h1>
+    <p class="lead">A person starting a scan wants a plain answer: is it still running, did it find anything, or did it fail? On TheRealGameTime, those answers could get blurred. I used that gap between the user’s need and the screen’s behavior to decide which part of the web to untangle first.</p>
+
+    <p><a class="journal-button" href="/work/architecture-reference/explorer/">Try the interactive walkthrough ↗</a></p>
+    <figure class="architecture-figure">
+      <div class="architecture-diagrams">
+        <div><p class="kicker">01 / Tangled path</p><img src="tangled.svg" alt="" width="320" height="145"><p>A slow or failed scan could be mistaken for an empty result.</p></div>
+        <div><p class="kicker">02 / Repaired behavior</p><img src="clean.svg" alt="" width="320" height="145"><p>One visible status to follow from start to final outcome.</p></div>
+      </div>
+      <figcaption>Conceptual illustration of one workflow. The main application’s topology is not shown.</figcaption>
+    </figure>
+
+    <h2>Start with the symptom</h2>
+    <p>I traced what happens after the click through the request, the scan, and the result shown on the dashboard. That exposed where a slow scan could outlast the browser’s wait and where a provider failure could be presented as “no matches.” The UI was answering a different question than the one the user was asking.</p>
+
+    <h2>Turn the trace into a feature</h2>
+    <p>The repair gave long-running scans a durable job. The dashboard follows its status through completion instead of waiting on one long request. The acceptance rule was concrete: an empty result is only empty when the scan completes successfully and finds nothing. A failure should say it failed.</p>
+
+    <h2 id="qa-validation">Use agentic QA to prove the handoffs</h2>
+    <p>I use separate agent profiles to reproduce the symptom, work on a scoped change, review it, and rerun the checks. The evidence is the behavior, not the agent’s assertion. The recorded validation exercised the browser, server, scan calculations and saved job state together with controlled external inputs.</p>
+    <p class="note"><strong>Recorded result:</strong> Five dedicated scanner browser scenarios passed against a local production build. The broader offline backend suite reported 523 passing tests and five skips. The repair merged to staging; these results do not establish production deployment or live-provider behavior.</p>
+
+    <h2>Use what worked to draw the next map</h2>
+    <p>I built the bigger architecture reference to compare the tangled paths with a cleaner target and order the next changes. The goal is a clear map from each user need to one owned feature path, with a check that proves the handoff. In this example, unifying overlapping scan paths is a design target, separate from the status repair already integrated.</p>
+    <p class="note"><strong>Public scope:</strong> The walkthrough reconstructs one observed workflow with generalized diagrams. It does not publish source paths, API routes, infrastructure, or the full architecture map.</p>
+    <div class="journal-actions">
+      <a class="journal-button" href="/#contact">Discuss your project</a>
+      <a class="journal-link" href="/#work">Back to the case files</a>
+    </div>
+  </article></main>
+</body>
+</html>

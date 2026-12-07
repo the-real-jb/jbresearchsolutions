@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fb">
+  <title>Designing an agent-assisted SDLC | JB Research Solutions</title>
+  <meta name="description" content="How James Bolding uses Hermes Agent and specialized AI profiles to plan, build, review, test, and document TheRealGameTime without handing agents the keys to production.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/work/agentic-sdlc/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <link rel="stylesheet" href="/studio.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/work/agentic-sdlc/">
+  <meta property="og:title" content="I rebuilt my software workflow around specialized AI agents">
+  <meta property="og:description" content="Separate AI profiles help plan, build, review, test and document changes. Shared release rules keep the work accountable.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page">
+  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">← All case studies</a></nav></header>
+  <main><article>
+    <p class="kicker">TheRealGameTime · Agent-assisted software delivery</p>
+    <h1>I rebuilt my software workflow around specialized AI agents</h1>
+    <p class="lead">I use <a href="https://hermes-agent.nousresearch.com/docs/guides/delegation-patterns">Hermes Agent</a> and multiple agent profiles to handle work across the software development lifecycle. Planning and coding aren’t the only jobs: separate profiles review changes, investigate failed checks, and keep documentation current.</p>
+
+    <h2>Give each agent a job, not the whole project</h2>
+    <p>I route each task to the profile and model that fit it. A reasoning model can investigate a difficult code change; routine documentation doesn’t need the same model. Independent tasks can run side by side, while work that depends on a code change waits for it.</p>
+    <ol class="lifecycle-steps">
+      <li><strong>Plan.</strong> Investigate an issue, define what a fix should accomplish, and split work that can happen independently.</li>
+      <li><strong>Build.</strong> Give an implementation profile a scoped task and a separate branch so its changes can be reviewed on their own.</li>
+      <li><strong>Review and test.</strong> Run a separate review pass and use repository tests to check the change. An agent’s approval is not a substitute for passing checks.</li>
+      <li><strong>Recover.</strong> When a check fails, have an agent inspect the evidence, propose a bounded repair, and rerun the affected tests. If it’s still unclear, escalate rather than treating a green result as the only goal.</li>
+      <li><strong>Document and release.</strong> Have a documentation profile update the notes and handoff. Promote reviewed work through staging before production.</li>
+    </ol>
+
+    <h2>What “self-healing” looks like in practice</h2>
+    <p>A documented test repair shows the kind of recovery this workflow is designed to support. During one staging promotion review, a failed regression run traced back to a missing WebSocket fixture and a test that counted two independent event sources together. The proposed repair restored the fixture and checked each event source separately. The offline backend suite then reported 543 passing tests and 5 skips; the repair didn’t change application runtime code.</p>
+
+    <h2>Build in safeguards before CI</h2>
+    <p>A repository audit found that some work existed only on local branches or temporary worktrees. CI couldn’t protect work that never reached GitHub. I added shared branch-promotion rules that local hooks, agents, and CI could use, so basic safeguards didn’t depend on every profile remembering the same instructions.</p>
+    <p class="note"><strong>Scope:</strong> Self-healing here means diagnosing and checking repairs in a branch. It does not mean bypassing a failing check, approving its own changes for production, or deploying unattended.</p>
+
+    <div class="journal-actions">
+      <a class="journal-button" href="/#contact">Discuss your release</a>
+      <a class="journal-link" href="/#work">Back to the case files</a>
+    </div>
+  </article></main>
+</body>
+</html>
