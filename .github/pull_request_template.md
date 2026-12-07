@@ -12,6 +12,7 @@
 - Acceptance evidence, commands and results:
 - Checks skipped and why:
 - [ ] Outgoing commits, PR text, attachments and generated artifacts are suitable for public release; private evidence stayed out of GitHub.
+- For UI changes: identify new or changed Playwright `data-testid` boundaries and the behavioral specs that exercise them, or note why none are needed.
 
 ## Independent review and release
 

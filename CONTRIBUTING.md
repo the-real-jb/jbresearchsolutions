@@ -25,7 +25,7 @@ Use the hosted review integrations only for this public repository and grant no 
 | Change | Evidence |
 | --- | --- |
 | Docs or templates only | `git diff --check`, local relative links, command accuracy, and public-safety review. Existing PR CI may still run; this guidance does not change or waive it. |
-| Site content, UI or public assets | Node 22 production build, `npm run check:public`, and Chromium against the built preview. Run focused checks for changed behavior. For visual changes, check a desktop and narrow viewport; for interactions, check keyboard focus and operation. |
+| Site content, UI or public assets | Node 22 production build, `npm run check:public`, and Chromium against the built preview. Add stable `data-testid` boundaries for new components in automated flows and use them in behavioral specs per the [Playwright locator contract](.github/.agents/skills/playwright-cli/references/element-attributes.md#locator-contract). For visual changes, check a desktop and narrow viewport; for interactions, check keyboard focus and operation. |
 | Routing, Docker or release image | In addition to the site checks, require the container smoke on the reviewed PR head. A passing Vite preview does not prove Nginx routing or real 404s. |
 | Contact API or behavior | Add offline backend tests (`npm --prefix backend test` after installing backend dependencies) and targeted coverage with a fake provider or intercepted requests. Read-only API health and inbox delivery are separate checks. |
 
