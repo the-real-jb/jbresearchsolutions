@@ -6,6 +6,8 @@ const accepted = /\.(?:html|svg|css|js|png|webp|jpe?g)$/i;
 const rules = [
   ['raw explorer model', /web-model-data|data-node-id\s*=/i],
   ['implementation path or API route', /(?:\/api\/|(?:backend|frontend)\/routes\/|(?:file:\/\/|\/Users\/|\/home\/))/i],
+  // Link to an approved public artifact instead of a source repository by default.
+  ['direct GitHub repository URL', /https?:\/\/(?:www\.)?github\.com\/[\w.-]+\/[\w.-]+/i],
   ['possible private credential', /-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]{20,}|(?:postgres(?:ql)?|redis|mongodb):\/\/[^\s<>]+:[^\s<>]+@/i],
 ];
 let count = 0;
