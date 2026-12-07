@@ -4,7 +4,7 @@ const explorer = '/work/architecture-reference/explorer/';
 
 export default function ExplorerDemo() {
   return (
-    <section id="live-demo" className="journal-section demo-section" aria-labelledby="demo-title">
+    <section data-testid="architecture-live-demo" id="live-demo" className="journal-section demo-section" aria-labelledby="demo-title">
       <div className="journal-shell">
         <div className="demo-heading">
           <div>
