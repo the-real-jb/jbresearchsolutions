@@ -22,20 +22,21 @@ Use Node.js 22 to match the frontend image. No production keys needed.
 ```sh
 npm ci
 npx playwright install chromium
-npm run build
-npm run check:public
+npm run test:ci
 ```
 
-For exact built-site browser checks, start `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` in another shell, then run `BASE_URL=http://127.0.0.1:4173 npm run test:e2e`. On Linux CI use `npx playwright install --with-deps chromium`.
+`test:ci` builds and scans the public artifacts, then Playwright starts and stops a fresh local preview. For a focused run, use `npm run test:ci -- tests/work/work.spec.js`. Plain `npm run test:e2e` still uses the dev server by default, or an explicitly provided `BASE_URL` for deployed smoke. On Linux CI use `npx playwright install --with-deps chromium`.
 
 To exercise Nginx routing with the same Dockerfile Coolify uses:
 
 ```sh
 docker build -t jbr-frontend:handoff .
 docker run --rm -d --name jbr-handoff -p 127.0.0.1:4180:80 jbr-frontend:handoff
-bash scripts/check-frontend-container.sh 4180
+npm run test:container:routes -- 4180
 docker stop jbr-handoff
 ```
+
+`npm run test:container:script` exercises startup and route-check logic without Docker. `npm run check:contact` is the separate read-only deployed API check; it does not send mail.
 
 The artifact check is a regression tripwire, not a general secret scanner. Before review, inspect public HTML, JS data, SVG downloads and screenshots. Link to approved public artifacts, not source repositories, in the case studies. Examples must not reveal actual private code paths, route names, topology, logs or identifiers. Distinguish an observed repair, a staged change and a proposed target. Do not claim production verification from a PR run.
 
