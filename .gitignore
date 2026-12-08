@@ -19,5 +19,13 @@ backend/.env.keys
 backend/.env.local
 backend/.env.*.local
 
-# agent
+# Keep agent scratch files private; allow only checked-in skill sources.
 .agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/portfolio-ui-architecture/
+!.agents/skills/portfolio-evidence/
+.agents/skills/portfolio-ui-architecture/*
+.agents/skills/portfolio-evidence/*
+!.agents/skills/portfolio-ui-architecture/SKILL.md
+!.agents/skills/portfolio-evidence/SKILL.md

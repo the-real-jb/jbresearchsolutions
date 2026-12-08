@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('all three engagements and the standalone case study are accessible', async ({ page }) => {
   await page.goto('/');
-  const offers = page.getByTestId('qa-engagements');
+  const offers = page.getByTestId('qa-engagements-section');
   await expect(offers.getByRole('article')).toHaveCount(3);
   for (const offer of ['Release QA Sprint', 'Playwright + CI Starter', 'AI Coding-Agent Evaluation']) {
     await expect(offers.getByRole('heading', { name: offer, exact: true })).toBeVisible();
@@ -36,7 +36,7 @@ for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 840 });
     await page.goto('/');
     await page.getByRole('link', { name: 'See Sample Work' }).click();
-    const selectedWork = page.getByTestId('selected-work');
+    const selectedWork = page.getByTestId('selected-work-section');
     await expect(selectedWork.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
     for (const [name, path, title] of [
       ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],

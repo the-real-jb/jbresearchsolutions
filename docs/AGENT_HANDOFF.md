@@ -1,6 +1,12 @@
 # Agent handoff
 
-Use the clean handoff branch referenced by the current draft PR. Once the owner approves and merges that baseline, start new branches from master. Keep production, secrets and real inboxes out of agent work. Superseded draft PR #22 is not a starting point or a merge candidate; history cleanup is a separate owner decision.
+Use [the development workflow](../CONTRIBUTING.md) to plan and review changes. This runbook owns technical verification and release gates.
+
+## Baseline transition
+
+The clean candidate is draft [PR #23](https://github.com/the-real-jb/jbresearchsolutions/pull/23), not superseded draft PR #22. Check GitHub for the current head and status before resuming; do not treat an open draft as released. Keep setup work separate and review its docs-only diff against the clean candidate. After the owner approves and merges #23, bring the docs change onto current `origin/master` for its own review. Start feature work from current `origin/master` once the baseline and workflow have landed.
+
+On December 7, 2026, [CI on `a92e8a5`](https://github.com/the-real-jb/jbresearchsolutions/actions/runs/47874081110) passed the built-preview checks and Nginx route assertions after the bounded startup retry and the public-link cleanup. Refresh this section when the baseline lands; GitHub is authoritative for live status.
 
 ## Map of the repo
 
@@ -9,33 +15,33 @@ Use the clean handoff branch referenced by the current draft PR. Once the owner 
 - `backend/`: separate contact service. For runtime variables and health checks, follow [CONTACT_RUNBOOK.md](CONTACT_RUNBOOK.md). Local browser tests intercept mail submissions; a green run does not prove real inbox delivery.
 - `tests/`: browser smoke/regression tests, including comparison, keyboard inspection, filtered views and SVG export from the public walkthrough.
 
-## Minimum verification
+## Verification commands
 
 Use Node.js 22 to match the frontend image. No production keys needed.
 
 ```sh
 npm ci
 npx playwright install chromium
-npm run build
-npm run check:public
-npm run test:e2e
+npm run test:ci
 ```
 
-For exact built-site browser checks, start `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` in another shell, then run `BASE_URL=http://127.0.0.1:4173 npm run test:e2e`. On Linux CI use `npx playwright install --with-deps chromium`.
+`test:ci` builds and scans the public artifacts, then Playwright starts and stops a fresh local preview. For a focused run, use `npm run test:ci -- tests/work/work.spec.js`. Plain `npm run test:e2e` still uses the dev server by default, or an explicitly provided `BASE_URL` for deployed smoke. On Linux CI use `npx playwright install --with-deps chromium`.
 
 To exercise Nginx routing with the same Dockerfile Coolify uses:
 
 ```sh
 docker build -t jbr-frontend:handoff .
 docker run --rm -d --name jbr-handoff -p 127.0.0.1:4180:80 jbr-frontend:handoff
-bash scripts/check-frontend-container.sh 4180
+npm run test:container:routes -- 4180
 docker stop jbr-handoff
 ```
 
+`npm run test:container:script` exercises startup and route-check logic without Docker. `npm run check:contact` is the separate read-only deployed API check; it does not send mail.
+
 The artifact check is a regression tripwire, not a general secret scanner. Before review, inspect public HTML, JS data, SVG downloads and screenshots. Link to approved public artifacts, not source repositories, in the case studies. Examples must not reveal actual private code paths, route names, topology, logs or identifiers. Distinguish an observed repair, a staged change and a proposed target. Do not claim production verification from a PR run.
 
-## Framework contract
+## Release boundary
 
-Use one work item per change. Start the coordinator with a goal, acceptance checks, allowed directories and explicit exclusions. Delegate diagnosis, implementation and review to separate roles where possible; keep one writer per file. Reviewers compare the report with actual outputs and are read-only by default. A failed check may trigger a bounded fix and rerun on the working branch; repeated failures or unclear scope go back to the owner. Do not give the framework deployment tokens, provider credentials or unrestricted production access.
+Keep production credentials, configurations and real inboxes out of routine agent work. On the exact PR head, require successful applicable PR checks and independent review before owner approval. A preview test cannot replace the container routing check for the baseline or a release-image change.
 
-Every handoff report should have: **base/head commit, changed files, acceptance checks, commands/results, privacy review, unresolved risks, next action**. Require independent review and owner approval before merging. Verify deployment and contact delivery separately, only when authorized.
+If the owner authorizes release verification, confirm the deployed revision before checking the homepage, changed public routes, and read-only contact API health as applicable. A Coolify success event or mocked browser test does not prove the intended revision is live or that email was delivered. Record gaps separately and agree on the rollback revision before release. Live test mail requires explicit authorization.

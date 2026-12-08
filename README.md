@@ -10,7 +10,7 @@ The public-facing website for **JB Research Solutions**, an AI and automation co
 
 For UI redesigns, load the repo-local [frontend-design skill](.agents/skills/frontend-design/SKILL.md). It is vendored unchanged from [Anthropic's frontend-design skill at commit `c82f95b`](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design), with its Apache 2.0 license. Start with a rendered desktop and mobile design study, keep the architecture explorer interactive, and verify navigation and contact behavior before proposing a deploy.
 
-For repository onboarding and release boundaries, see [Agent handoff](docs/AGENT_HANDOFF.md).
+For planning, specs, and review, start with the [development workflow](CONTRIBUTING.md). For the current baseline, verification commands, and release boundaries, see [Agent handoff](docs/AGENT_HANDOFF.md).
 
 ## Purpose
 
@@ -112,14 +112,14 @@ jbresearchsolutions/
 ## Local Development
 
 ### Prerequisites
-- Node.js ≥ 18
-- A [Resend](https://resend.com) API key for contact form delivery
+- Node.js 22, matching frontend CI and the release image
+- No email credentials needed for frontend development or mocked browser tests
 
 ### Frontend
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Start dev server (http://localhost:3000)
 npm run dev
@@ -132,14 +132,13 @@ npm run dev
 cd backend
 
 # Install backend dependencies
-npm install
+npm ci
 
-# Copy environment template and fill in values
-cp .env.example .env
-
-# Start the API server (http://localhost:3001)
-npm start
+# Run offline tests without sending mail
+npm test
 ```
+
+Starting the local API requires the runtime variables below. Once configured, use `node server.js` from `backend/`. Do not use production credentials for routine development.
 
 ### Environment Variables (backend)
 
@@ -148,7 +147,7 @@ npm start
 | `RESEND_API_KEY` | ✅ | API key from [resend.com](https://resend.com) |
 | `FROM_EMAIL` | ✅ | Verified sender address (e.g. `noreply@jbresearchsolutions.com`) |
 | `TO_EMAIL` | ✅ | Destination for contact form submissions |
-| `ALLOWED_ORIGINS` | ✅ | Comma-separated list of allowed CORS origins |
+| `ALLOWED_ORIGINS` | ❌ | Comma-separated list of extra allowed CORS origins |
 | `PORT` | ❌ | API server port (default: `3001`) |
 
 ### Frontend Environment (`.env`)
@@ -189,6 +188,8 @@ The `Dockerfile` at the project root builds the frontend and serves it with Ngin
 ---
 
 ## E2E Tests
+
+These commands default to the Vite dev server. For review evidence against the built site, follow the [verification commands](docs/AGENT_HANDOFF.md#verification-commands).
 
 ```bash
 # Run Playwright tests (headless)

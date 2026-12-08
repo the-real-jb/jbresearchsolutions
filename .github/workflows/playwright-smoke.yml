@@ -1,3 +1,5 @@
+# Purpose: Check built PR previews and the Nginx release image before merge.
+# Deployment-status and manual runs check the deployed site without sending mail.
 name: Playwright Smoke Tests
 
 on:
@@ -34,17 +36,10 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Build pull request preview
-        if: github.event_name == 'pull_request'
-        run: npm run build && npm run check:public
+
       - name: Check built site
         if: github.event_name == 'pull_request'
-        run: |
-          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
-          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
-          BASE_URL=http://127.0.0.1:4173 npm run test:e2e
+        run: npm run test:ci
       - name: Check deployed site
         if: github.event_name != 'pull_request'
         env:
@@ -66,7 +61,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify production contact API without sending mail
-        run: node scripts/check-contact-health.mjs
+        run: npm run check:contact
 
   frontend-container:
     if: github.event_name == 'pull_request'
@@ -78,7 +73,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify the smoke script handles startup resets
-        run: node --test scripts/test-frontend-container-smoke.mjs
+        run: npm run test:container:script
       - name: Build production frontend image
         run: docker build -t jbr-frontend:ci .
       - name: Test Nginx routing and real 404s
@@ -86,4 +81,4 @@ jobs:
           trap 'docker rm -f jbr-frontend-ci >/dev/null 2>&1 || true' EXIT
           trap 'docker inspect --format "{{json .State}}" jbr-frontend-ci || true; docker logs jbr-frontend-ci || true' ERR
           docker run -d --name jbr-frontend-ci -p 127.0.0.1:4180:80 jbr-frontend:ci
-          bash scripts/check-frontend-container.sh 4180
+          npm run test:container:routes -- 4180
