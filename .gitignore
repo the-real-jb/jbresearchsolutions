@@ -19,6 +19,9 @@ backend/.env.keys
 backend/.env.local
 backend/.env.*.local
 
+# Deployment logs and platform exports — contain visitor IPs and internal topology
+from-coolify/
+
 # Keep agent scratch files private; allow only checked-in skill sources.
 .agents/*
 !.agents/skills/
