@@ -6,6 +6,12 @@ The public-facing website for **JB Research Solutions**, an AI and automation co
 
 ---
 
+## Frontend design workflow
+
+For UI redesigns, load the repo-local [frontend-design skill](.agents/skills/frontend-design/SKILL.md). It is vendored unchanged from [Anthropic's frontend-design skill at commit `c82f95b`](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design), with its Apache 2.0 license. Start with a rendered desktop and mobile design study, keep the architecture explorer interactive, and verify navigation and contact behavior before proposing a deploy.
+
+For repository onboarding and release boundaries, see [Agent handoff](docs/AGENT_HANDOFF.md).
+
 ## Purpose
 
 This project serves two primary functions:

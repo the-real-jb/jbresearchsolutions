@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Architecture explorer | JB Research Solutions</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f7f7fb;--surface:#fff;--ink:#1d2037;--muted:#47516b;--border:#cdd1e7;--accent:#303d98;--pill:#eef0fc}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151a2f;--surface:#202741;--ink:#f0f2ff;--muted:#cbd1e9;--border:#606a8c;--accent:#c0cbff;--pill:#293258}
+body{background:var(--bg);color:var(--ink);margin:0;padding:clamp(.75rem,3vw,2rem);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:1000px;margin:auto}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.2}
+h2{font-size:1.15rem}
+p,figcaption{color:var(--muted)}
+a{color:var(--accent)}
+.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.045em;margin:.55rem 0 .3rem}
+.lead{max-width:68ch;margin:.45rem 0 1rem}
+[hidden]{display:none!important}
+.controls,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.controls{padding:.65rem;border:1px solid var(--border);background:var(--surface);border-radius:.55rem}
+.tools{margin:.65rem 0;font-size:.9rem}
+button,select,input,summary{padding:.4rem .6rem;min-height:2.55rem;border:1px solid var(--border);border-radius:.25rem;background:var(--pill);color:var(--ink);font:inherit}
+button,summary{cursor:pointer}
+button[aria-pressed=true]{border:2px solid var(--accent);padding:calc(.4rem - 1px) calc(.6rem - 1px);font-weight:750}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.grid{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+figure,.detail,.ledger{background:var(--surface);border:1px solid var(--border);border-radius:.35rem;padding:.7rem;min-width:0}
+figcaption{font-weight:750;margin-bottom:.45rem}
+.viewport{overflow:auto;background:#161b36;border-radius:.25rem;margin-bottom:.5rem}
+svg{display:block;width:var(--zoom,100%);height:auto}
+.node rect{fill:#273257;stroke:#91a3ee;stroke-width:1.4}
+.node text{fill:white;font:700 15px system-ui,sans-serif;pointer-events:none}
+.node:hover rect,.node:focus rect,.node[aria-pressed=true] rect{stroke:#ffda95;stroke-width:2.8}
+.node{cursor:pointer}
+.detail,.ledger{margin-top:.75rem}
+.detail p{margin:.25rem 0;max-width:70ch}
+.detail button{margin-top:.4rem}
+#ledger-filter{width:min(100%,18rem);margin:.45rem 0}
+#trace-list{padding-left:1.3rem}
+#trace-list button{margin:.2rem 0;text-align:left}
+@media print{.controls,.tools,.portfolio-back{display:none}.viewport{overflow:visible}}
+</style>
+</head>
+<body>
+<main>
+<a class="portfolio-back" href="/work/architecture-reference/">← Architecture case study</a>
+<p class="eyebrow">TheRealGameTime / Public walkthrough</p>
+<h1>Architecture explorer</h1>
+<p class="lead">A public reconstruction of one scanner workflow, not the app’s internal architecture. Switch views or inspect a node to follow the change from user need to QA evidence.</p>
+<div class="controls" role="group" aria-label="Progression view">
+<button type="button" data-view="compare">Compare before and repair</button>
+<button type="button" data-view="before">Tangled path</button>
+<button type="button" data-view="repair">Repair</button>
+<button type="button" data-view="qa">QA evidence</button>
+<button type="button" data-view="target">Next design target</button>
+</div>
+<div class="tools" role="group" aria-label="Diagram tools">
+<button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+<output id="zoom-readout" aria-live="polite">100%</output>
+<button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+<button type="button" id="zoom-fit">Fit</button>
+<label>Theme <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<button type="button" id="download-svg">Download diagrams</button>
+<button type="button" id="print-btn">Print</button>
+</div>
+<div class="grid" id="diagrams"></div>
+<section class="detail" aria-labelledby="detail-title">
+<h2 id="detail-title">Node inspector</h2>
+<p id="detail-text" aria-live="polite">Select a node to read the evidence behind it.</p>
+<button type="button" id="clear" hidden>Clear selection</button>
+</section>
+<section class="ledger" aria-labelledby="ledger-title">
+<h2 id="ledger-title">Public trace ledger</h2>
+<label for="ledger-filter">Filter the current view</label>
+<input id="ledger-filter" type="search" placeholder="Try: failure, status, or browser">
+<p id="trace-count" role="status"></p>
+<ul id="trace-list"></ul>
+</section>
+</main>
+<script>
+(() => {
+const model = {
+ before: {title:'Before: one result could mean two things',summary:'Slow work could outlast the browser’s wait. A failure could also be presented as an empty scan.',nodes:[['Start scan','A user starts a scan and needs to know what happened.'],['Wait for result','The screen waits while the scan runs. Slow work can outlast that wait.'],['Failure / empty','A provider failure and a successful scan with no matches could look alike.']]},
+ repair: {title:'Repair: track the job to completion',summary:'The dashboard follows a persistent job. Running, completed, and failed are distinct outcomes.',nodes:[['Start scan','The user still starts a scan from the dashboard.'],['Track job status','The change gives the dashboard a job whose status it can follow through completion.'],['Show true outcome','Show matches, no matches after completion, or an explicit failure.']]},
+ qa: {title:'QA: test the handoffs, not just a success response',summary:'The recorded validation used controlled provider inputs and ran against a local production build.',nodes:[['Control inputs','Use repeatable inputs so the cause of a failure can be isolated.'],['Check the handoffs','Exercise the browser, server, scan calculations, and saved job status together.'],['Read the results','Five dedicated scanner browser checks passed. The broader offline backend run reported 523 passing tests and five skips.']]},
+ target: {title:'Target: one clear path per user need',summary:'The cleaner architecture is a proposal. It is not a claim about everything running in production.',nodes:[['Define the need','Start with the user’s question rather than the existing module layout.'],['Unify the contract','Design one way to follow progress for this workflow; retire overlaps only after replacement checks pass.'],['Verify before release','Promote in stages and only claim what the evidence covers.']]}
+};
+const ns='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);const buttons=[...document.querySelectorAll('[data-view]')];
+const make=(tag,attrs={})=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el;};
+let active='compare',zoom=100;
+const current=()=>active==='compare'?['before','repair']:[active];
+const setZoom=n=>{zoom=Math.min(200,Math.max(60,n));$('zoom-readout').textContent=zoom+'%';$('diagrams').style.setProperty('--zoom',zoom+'%');};
+const clear=()=>{document.querySelectorAll('.node').forEach(n=>n.setAttribute('aria-pressed','false'));$('detail-text').textContent='Select a node to read the evidence behind it.';$('clear').hidden=true;};
+const inspect=(key,i)=>{clear();const [label,copy]=model[key].nodes[i];$('detail-text').textContent=label+' — '+copy;$('clear').hidden=false;document.querySelector('.node[data-id="'+key+'-'+i+'"]')?.setAttribute('aria-pressed','true');};
+function diagram(key){
+ const m=model[key],figure=document.createElement('figure'),label=document.createElement('figcaption');label.textContent=m.title;figure.append(label);
+ const frame=document.createElement('div');frame.className='viewport';figure.append(frame);
+ const svg=make('svg',{viewBox:'0 0 360 229',role:'group','aria-label':m.title});
+ svg.append(make('rect',{width:360,height:229,fill:'#161b36'}));
+ const path=key==='before'?'M72 58C276 72 86 104 279 114S86 183 275 194 M280 58C84 86 278 118 80 194':'M180 50V195';
+ svg.append(make('path',{d:path,fill:'none',stroke:key==='before'?'#f0adab':'#a4bafb','stroke-width':3}));
+ m.nodes.forEach(([name],i)=>{
+   const y=22+i*70;const g=make('g',{class:'node',tabindex:0,role:'button','aria-label':name,'aria-pressed':'false','data-id':key+'-'+i});
+   g.append(make('rect',{x:53,y,width:254,height:44,rx:6}));
+   const t=make('text',{x:180,y:y+28,'text-anchor':'middle'});t.textContent=name;g.append(t);
+   g.addEventListener('click',()=>inspect(key,i));
+   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(key,i);}});
+   svg.append(g);
+ });
+ frame.append(svg);const note=document.createElement('p');note.textContent=m.summary;figure.append(note);return figure;
+}
+function filter(){
+ const q=$('ledger-filter').value.trim().toLowerCase();let total=0,shown=0;$('trace-list').replaceChildren();
+ current().forEach(k=>model[k].nodes.forEach(([label,copy],i)=>{
+    total++;if(!(label+' '+copy).toLowerCase().includes(q))return;shown++;
+    const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=label;b.title=copy;
+    b.addEventListener('click',()=>{inspect(k,i);$('detail-title').scrollIntoView({block:'nearest'});});li.append(b);$('trace-list').append(li);
+ }));
+ $('trace-count').textContent=shown+' of '+total+' nodes shown';
+}
+function show(value){active=value;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===active)));$('diagrams').replaceChildren(...current().map(diagram));clear();setZoom(100);filter();}
+buttons.forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+$('clear').addEventListener('click',clear);$('ledger-filter').addEventListener('input',filter);
+$('zoom-out').addEventListener('click',()=>setZoom(zoom-20));$('zoom-in').addEventListener('click',()=>setZoom(zoom+20));$('zoom-fit').addEventListener('click',()=>setZoom(100));
+$('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
+$('print-btn').addEventListener('click',()=>window.print());
+$('download-svg').addEventListener('click',()=>{
+ const nodes=[...$('diagrams').querySelectorAll('svg')],out=make('svg',{width:360*nodes.length,height:229,viewBox:'0 0 '+(360*nodes.length)+' 229'}); const exported=make('style');exported.textContent='.node rect{fill:#273257;stroke:#91a3ee;stroke-width:1.4}.node text{fill:white;font:700 15px system-ui,sans-serif}';out.append(exported);nodes.forEach((n,i)=>{const g=make('g',{transform:'translate('+(i*360)+' 0)'});g.append(...[...n.children].map(c=>c.cloneNode(true)));out.append(g);});
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download='public-workflow-'+active+'.svg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+const params=new URLSearchParams(location.search),view=params.get('view');
+if(params.get('embed')==='1')document.querySelector('.portfolio-back').hidden=true;
+show(view&&Object.hasOwn(model,view)?view:'compare');
+})();
+</script>
+</body>
+</html>

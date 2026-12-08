@@ -23,22 +23,25 @@ const offers = [
 
 export default function Offers() {
   return (
-    <section id="offers" className="bg-slate-900 py-16 md:py-24" aria-labelledby="offers-title">
-      <div className="container mx-auto px-4">
-        <p className="mb-3 font-semibold text-cyan-300">Ways to work together</p>
-        <h2 id="offers-title" className="mb-8 text-3xl font-bold md:text-4xl">Start with a focused engagement</h2>
-        <div className="grid gap-5 lg:grid-cols-3">
-          {offers.map(({ id, name, icon: Icon, problem, deliverable, scope }) => (
-            <article key={id} id={id} className="flex flex-col rounded-2xl border border-slate-700 bg-slate-800/60 p-6">
-              <Icon className="mb-4 h-6 w-6 text-cyan-300" aria-hidden="true" />
-              <h3 className="mb-3 text-xl font-semibold">{name}</h3>
-              <p className="mb-3 text-slate-300">{problem}</p>
-              <p className="mb-3 text-slate-100"><strong>You get:</strong> {deliverable}</p>
-              <p className="mb-6 text-sm text-slate-300">{scope}</p>
-              <a href={`mailto:jb@jbresearchsolutions.com?subject=${encodeURIComponent(name + ' inquiry')}`}
-                className="mt-auto inline-flex items-center gap-2 self-start py-2 font-medium text-cyan-300 underline underline-offset-4">
-                Ask about {name}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+    <section id="offers" data-testid="qa-engagements" className="journal-section offers-section" aria-labelledby="offers-title">
+      <div className="journal-shell">
+        <p className="kicker">02 / Engagements</p>
+        <h2 id="offers-title">Start with a focused engagement</h2>
+        <div className="offer-list">
+          {offers.map(({ id, name, icon: Icon, problem, deliverable, scope }, index) => (
+            <article key={id} id={id} className="offer-row">
+              <div>
+                <p className="offer-index"><Icon size={19} aria-hidden="true" /> 0{index + 1}</p>
+                <h3>{name}</h3>
+                <p>{problem}</p>
+              </div>
+              <div>
+                <p><strong>You get:</strong> {deliverable}</p>
+                <p className="offer-scope">{scope}</p>
+                <a className="journal-link" href={`mailto:jb@jbresearchsolutions.com?subject=${encodeURIComponent(name + ' inquiry')}`}>
+                  Ask about {name} <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </div>
             </article>
           ))}
         </div>

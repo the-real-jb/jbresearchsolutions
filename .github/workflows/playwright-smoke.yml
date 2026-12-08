@@ -30,13 +30,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Build pull request preview
         if: github.event_name == 'pull_request'
-        run: npm run build
+        run: npm run build && npm run check:public
       - name: Check built site
         if: github.event_name == 'pull_request'
         run: |
@@ -64,6 +64,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Verify production contact API without sending mail
         run: node scripts/check-contact-health.mjs
+
+  frontend-container:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the smoke script handles startup resets
+        run: node --test scripts/test-frontend-container-smoke.mjs
+      - name: Build production frontend image
+        run: docker build -t jbr-frontend:ci .
+      - name: Test Nginx routing and real 404s
+        run: |
+          trap 'docker rm -f jbr-frontend-ci >/dev/null 2>&1 || true' EXIT
+          trap 'docker inspect --format "{{json .State}}" jbr-frontend-ci || true; docker logs jbr-frontend-ci || true' ERR
+          docker run -d --name jbr-frontend-ci -p 127.0.0.1:4180:80 jbr-frontend:ci
+          bash scripts/check-frontend-container.sh 4180

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('all three engagements and the standalone case study are accessible', async ({ page }) => {
   await page.goto('/');
-  const offers = page.locator('#offers');
+  const offers = page.getByTestId('qa-engagements');
   await expect(offers.getByRole('article')).toHaveCount(3);
   for (const offer of ['Release QA Sprint', 'Playwright + CI Starter', 'AI Coding-Agent Evaluation']) {
     await expect(offers.getByRole('heading', { name: offer, exact: true })).toBeVisible();
@@ -22,8 +22,37 @@ test('discovery files and social image are served as files, not homepage HTML', 
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.ok()).toBeTruthy();
   expect(sitemap.headers()['content-type']).toContain('xml');
-  expect(await sitemap.text()).toContain('<loc>https://jbresearchsolutions.com/work/market-mood/</loc>');
+  const sitemapXml = await sitemap.text();
+  for (const slug of ['agentic-sdlc', 'architecture-reference', 'market-mood', 'contact-recovery', 'obd-lab']) {
+    expect(sitemapXml).toContain(`<loc>https://jbresearchsolutions.com/work/${slug}/</loc>`);
+  }
   const image = await request.get('/social-card.png');
   expect(image.ok()).toBeTruthy();
   expect(image.headers()['content-type']).toContain('image/png');
 });
+
+for (const width of [320, 390, 1440]) {
+  test(`case files stay readable and link to contact at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 840 });
+    await page.goto('/');
+    await page.getByRole('link', { name: 'See Sample Work' }).click();
+    const selectedWork = page.getByTestId('selected-work');
+    await expect(selectedWork.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
+    for (const [name, path, title] of [
+      ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
+      ['architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
+      ['contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
+      ['OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
+    ]) {
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await selectedWork.getByRole('link', { name: `Read the ${name} case study` }).click();
+      await expect(page).toHaveURL(new RegExp(`/work/${path}/$`));
+      await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.getByRole('link', { name: path === 'architecture-reference' ? 'Discuss your project' : 'Discuss your release' }).click();
+      await expect(page).toHaveURL(/#contact$/);
+      await expect(page.getByRole('heading', { name: 'Let’s talk about your next release.' })).toBeInViewport();
+      await page.goto('/#work');
+    }
+  });
+}

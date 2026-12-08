@@ -17,7 +17,7 @@ const ServiceDetailModal = ({ service, open, onOpenChange }) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl p-0">
+      <DialogContent className="max-w-2xl w-[calc(100%-2rem)] p-0 journal-dialog">
         <DialogHeader className="relative flex flex-row items-center gap-4 space-y-0 px-6 py-5 bg-gradient-to-r from-slate-700/60 to-transparent border-b border-slate-600/50">
           <div
             className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${service.color} flex items-center justify-center shrink-0 shadow-lg ring-2 ring-white/10`}
@@ -112,7 +112,7 @@ const ServiceDetailModal = ({ service, open, onOpenChange }) => {
                         rel="noopener noreferrer"
                         className="block rounded-lg border border-slate-600/40 bg-slate-800/50 p-3.5 hover:border-blue-500/50 hover:bg-slate-700/50 transition-colors"
                       >
-                        <span className="font-semibold text-blue-400 hover:text-blue-300 text-[15px]">
+                        <span className="font-semibold text-blue-200 hover:text-white text-[15px]">
                           {res.name}
                         </span>
                         {res.description && (
