@@ -1,20 +1,24 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-const explorerFrame = (page) => page.getByTestId('architecture-explorer-section')
-  .getByTestId('architecture-explorer-frame').contentFrame();
+const explorerSection = (page) => page.getByTestId('architecture-explorer-section');
+const explorerFrame = (page) => explorerSection(page).getByTestId('architecture-explorer-frame').contentFrame();
 const standalone = '/work/architecture-reference/explorer/';
 
 test('interactively compares the symptom and repair and supports keyboard inspection', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Follow the repair' }).click();
-  await expect(page.getByRole('heading', { name: 'Start with the user need' })).toBeInViewport();
-  await page.getByRole('link', { name: /Explore the before and after/ }).click();
+  const progression = page.getByTestId('repair-progression-section');
+  await expect(progression.getByRole('heading', { name: 'Start with the user need' })).toBeInViewport();
+  await progression.getByRole('link', { name: /Explore the before and after/ }).click();
   const frame = explorerFrame(page);
   await expect(frame.getByRole('button', { name: 'Compare before and repair' })).toHaveAttribute('aria-pressed', 'true');
   await expect(frame.locator('figure')).toHaveCount(2);
   await frame.getByRole('button', { name: 'Tangled path' }).click();
-  await frame.locator('.node[data-id="before-2"]').press('Enter');
+  await frame
+    .getByRole('group', { name: 'Before: one result could mean two things' })
+    .getByRole('button', { name: 'Failure / empty' })
+    .press('Enter');
   await expect(frame.locator('#detail-text')).toContainText('successful scan with no matches');
   await frame.getByRole('button', { name: 'Clear selection' }).click();
   await expect(frame.locator('#detail-text')).toContainText('Select a node');
@@ -54,7 +58,7 @@ test('embedded explorer exports a public diagram', async ({ page }) => {
 
 test('repair walkthrough deep-link opens without embedding the original architecture', async ({ page, request }) => {
   await page.goto('/#live-demo');
-  await page.getByRole('link', { name: 'Open the repair walkthrough' }).click();
+  await explorerSection(page).getByRole('link', { name: 'Open the repair walkthrough' }).click();
   await expect(page).toHaveURL(/explorer\/\?view=repair$/);
   await expect(page.getByRole('button', { name: 'Repair', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const response = await request.get(standalone);

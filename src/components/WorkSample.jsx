@@ -17,7 +17,7 @@ export default function WorkSample() {
         </div>
         <article className="featured-case">
           <div>
-            <p className="case-meta">Featured · TheRealGameTime · AI-assisted delivery</p>
+            <p className="case-meta">Featured · therealgametime · AI-assisted delivery</p>
             <h3>I rebuilt my software workflow around specialized AI agents</h3>
             <p>I use Hermes Agent and task-specific profiles to plan, build, review and document changes. When checks fail, agents investigate, propose a repair and rerun the tests before a change moves forward.</p>
             <a className="journal-link" href="/work/agentic-sdlc/">Read the agent-assisted SDLC case study <ArrowUpRight size={17} aria-hidden="true" /></a>
@@ -33,7 +33,7 @@ export default function WorkSample() {
         </article>
         <article className="architecture-highlight">
           <div>
-            <p className="case-meta">02 · TheRealGameTime · Architecture reference</p>
+            <p className="case-meta">02 · therealgametime · Architecture reference</p>
             <h3>From a tangled web to a clean architecture</h3>
             <p>Follow a single scanner workflow from the original symptom to the repair, tested behavior and the next design target. The public explorer uses generalized diagrams.</p>
             <a className="journal-link" href="/work/architecture-reference/">Read the architecture reference case study <ArrowUpRight size={17} aria-hidden="true" /></a>
@@ -49,7 +49,7 @@ export default function WorkSample() {
         <div className="case-index case-index-three" aria-label="More case studies">
           <article>
             <p className="case-meta">03 · Production incident</p>
-            <h3>The site was up. Inquiries weren’t getting through.</h3>
+            <h3>Issue Identified: The site was up. Inquiries weren’t getting through.</h3>
             <p>The homepage returned 200 while the contact API returned 503. A real test email verified recovery.</p>
             
             <a className="journal-link" href="/work/contact-recovery/">Read the contact recovery case study <ArrowUpRight size={17} aria-hidden="true" /></a>
