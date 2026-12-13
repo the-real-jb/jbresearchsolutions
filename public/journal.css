@@ -243,7 +243,7 @@ a:not(.journal-button):focus-visible { border-radius: var(--radius-input); }
 .intro-offer h2 { font: var(--weight-display) var(--text-display-3)/var(--lh-display-3) var(--font-display); }
 .intro-offer ul { list-style: disc; padding-inline-start: 1.2em; margin-block: var(--space-2); color: var(--text-2); }
 .intro-offer li::marker { color: var(--accent); }
-.intro-readout { color: var(--text-3); font: var(--text-sm)/var(--lh-sm) var(--font-code); }
+.intro-readout { color: var(--text-3); font-size: var(--text-sm); line-height: var(--lh-sm); }
 .signal-trace {
   background: var(--surface-inset); border-radius: var(--radius-record); box-shadow: var(--elevation-1);
   padding: var(--space-3) var(--space-4) var(--space-1); min-width: 0;
