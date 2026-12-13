@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useToast } from '@/components/ui/use-toast';
+import { contactEmail } from '@/content/contact';
 
 const Contact = () => {
   const { toast } = useToast();
@@ -75,8 +76,8 @@ const Contact = () => {
   const contactInfo = [
     {
       label: 'Email',
-      value: 'jb@jbresearchsolutions.com',
-      href: 'mailto:jb@jbresearchsolutions.com',
+      value: contactEmail,
+      href: `mailto:${contactEmail}`,
     },
     {
       label: 'Phone',

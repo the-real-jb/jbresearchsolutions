@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { contactEmail } from '../content/contact';
 
 const tracePath = (value) => {
   const variation = 1 - value / 100;
@@ -41,10 +42,10 @@ function SignalTrace() {
   );
 }
 
-const magneticPointer = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+const magneticPointer = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
 function moveCTA(event) {
-  if (event.pointerType !== 'mouse' || !magneticPointer.matches) return;
+  if (event.pointerType !== 'mouse' || !window.matchMedia(magneticPointer).matches) return;
   const anchor = event.currentTarget;
   const { left, top, width, height } = anchor.getBoundingClientRect();
   const x = (event.clientX - left - width / 2) * .12;
@@ -57,20 +58,20 @@ function resetCTA(event) {
   event.currentTarget.style.removeProperty('--magnetic-offset');
 }
 
-export default function Hero() {
+export default function Hero({ interactive = true }) {
   return (
     <section id="hero" className="journal-hero" data-testid="intro-section" aria-labelledby="intro-title">
-      <div className="journal-shell portfolio-intro">
+      <div className={interactive ? 'journal-shell portfolio-intro' : 'journal-shell'}>
         <div>
           <h1 id="intro-title">Release QA and AI agent evaluation for software teams.</h1>
           <p className="hero-deck">I’m James Bolding, a software quality engineer based in Greenville, South Carolina. I test releases before they ship, add Playwright checks to CI, and evaluate AI coding agents on reproducible tasks.</p>
           <div className="journal-actions">
-            <a className="journal-button intro-cta" href="#contact" onPointerMove={moveCTA}
+            <a className="journal-button intro-cta" href={interactive ? '#contact' : `mailto:${contactEmail}`} onPointerMove={moveCTA}
               onPointerLeave={resetCTA} onPointerCancel={resetCTA}>Request a QA sprint</a>
             <a className="journal-secondary" href="#work">See selected work</a>
           </div>
         </div>
-        <div className="intro-instrument">
+        {interactive && <div className="intro-instrument">
           <div className="intro-offer">
             <h2>A Release QA Sprint returns:</h2>
             <ul>
@@ -81,7 +82,7 @@ export default function Hero() {
             <p className="intro-readout">One app, one browser. Fixes are out of scope.</p>
           </div>
           <SignalTrace />
-        </div>
+        </div>}
       </div>
     </section>
   );

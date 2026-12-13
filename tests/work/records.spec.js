@@ -29,8 +29,14 @@ test('case tabs keep their order and support roving focus and selection', async 
 
 test.describe('no JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('the built homepage includes all complete records and their case links', async ({ page }) => {
-    await page.goto('/#work');
+  test('the built homepage introduces the offer and keeps contact and all records available', async ({ page }) => {
+    await page.goto('/');
+    const intro = page.getByTestId('intro-section');
+    await expect(intro.getByRole('heading', { level: 1 })).toHaveText('Release QA and AI agent evaluation for software teams.');
+    await expect(intro.getByText(/^I’m James Bolding, a software quality engineer/)).toBeVisible();
+    await expect(intro.getByRole('link', { name: 'Request a QA sprint' })).toHaveAttribute('href', 'mailto:jb@jbresearchsolutions.com');
+    await intro.getByRole('link', { name: 'See selected work' }).press('Enter');
+    await expect(page).toHaveURL(/#work$/);
     const work = page.getByTestId('selected-work-section');
     await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(4);
     for (const slug of slugs) {
