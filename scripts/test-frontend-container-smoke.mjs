@@ -41,14 +41,19 @@ test('still rejects a homepage fallback for a missing route', async (t) => {
   await assert.rejects(smoke, { code: 1, stderr: /expected 404, received 200/ });
 });
 
-test('the font cache location preserves server add_header rules, including any future CSP', async () => {
+test('every location with add_header preserves the server headers', async () => {
   const config = await readFile(new URL('../nginx.conf', import.meta.url), 'utf8');
-  const fonts = config.match(/^\s*location \/fonts\/\s*\{([^{}]+)\}/m);
-  assert.ok(fonts, 'missing font cache location');
-  const directives = text => [...text.matchAll(/^\s*add_header\s+(.+);\s*$/gm)].map(([, rule]) => rule);
-  const server = config.replace(/^\s*location[^{}]+\{[^{}]*\}/gm, '');
+  const directives = text => [...text.matchAll(/^\s*add_header\s+(.+?);[ \t]*(?:#.*)?$/gm)].map(([, rule]) => rule);
+  // The site config uses one server with flat location blocks. Fail closed if nested blocks are added.
+  const blocks = /^\s*location\s+([^\n{}]+?)\s*\{([^{}]*)\}/gm;
+  const locations = [...config.matchAll(blocks)];
+  const server = config.replace(blocks, '');
+  assert.doesNotMatch(server, /^\s*location\s/m, 'unparsed location block');
   const serverHeaders = directives(server);
-  assert.ok(serverHeaders.length, 'no server security headers found');
-  const fontHeaders = directives(fonts[1]);
-  for (const header of serverHeaders) assert.ok(fontHeaders.includes(header), `font location omits: ${header}`);
+  assert.ok(serverHeaders.length, 'no server headers found');
+  const missing = locations.flatMap(([, location, body]) => {
+    const headers = directives(body);
+    return headers.length ? serverHeaders.filter(header => !headers.includes(header)).map(header => `${location}: ${header}`) : [];
+  });
+  assert.deepEqual(missing, [], 'locations must preserve server add_header rules');
 });
