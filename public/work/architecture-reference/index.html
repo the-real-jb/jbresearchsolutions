@@ -34,14 +34,14 @@
     </figure>
 
     <h2>Start with the symptom</h2>
-    <p>I traced what happens after the click through the request, the scan, and the result shown on the dashboard. That exposed where a slow scan could outlast the browser’s wait and where a provider failure could be presented as “no matches.” The UI was answering a different question than the one the user was asking.</p>
+    <p>I traced the user’s steps from starting a scan to reading the result. The screen didn’t reliably tell the user whether the work was still running, had finished, or had failed.</p>
 
     <h2>Turn the trace into a feature</h2>
-    <p>The repair gave long-running scans a durable job. The dashboard follows its status through completion instead of waiting on one long request. The acceptance rule was concrete: an empty result is only empty when the scan completes successfully and finds nothing. A failure should say it failed.</p>
+    <p>The repair gave users a status they could follow through completion. The acceptance rule was concrete: show an empty result only when the scan succeeds and finds nothing. If it fails, say so.</p>
 
     <h2 id="qa-validation">Use agentic QA to prove the handoffs</h2>
-    <p>I use separate agent profiles to reproduce the symptom, work on a scoped change, review it, and rerun the checks. The evidence is the behavior, not the agent’s assertion. The recorded validation exercised the browser, server, scan calculations and saved job state together with controlled external inputs.</p>
-    <p class="note"><strong>Recorded result:</strong> Five dedicated scanner browser scenarios passed against a local production build. The broader offline backend suite reported 523 passing tests and five skips. The repair merged to staging; these results do not establish production deployment or live-provider behavior.</p>
+    <p>I use separate agent profiles to reproduce the symptom, work on a scoped change, review it, and rerun the checks. The evidence is the behavior, not the agent’s assertion. The recorded validation checked the handoffs from starting the scan to seeing the final outcome.</p>
+    <p class="note"><strong>Recorded result:</strong> Five dedicated scanner browser scenarios passed against a local production build. The broader offline backend suite passed with known skips. The repair merged to staging; these results do not establish production deployment or live-provider behavior.</p>
 
     <h2>Use what worked to draw the next map</h2>
     <p>I built the bigger architecture reference to compare the tangled paths with a cleaner target and order the next changes. The goal is a clear map from each user need to one owned feature path, with a check that proves the handoff. In this example, unifying overlapping scan paths is a design target, separate from the status repair already integrated.</p>

@@ -35,7 +35,7 @@
     </ol>
 
     <h2>What “self-healing” looks like in practice</h2>
-    <p>A documented test repair shows the kind of recovery this workflow is designed to support. During one staging promotion review, a failed regression run traced back to a missing WebSocket fixture and a test that counted two independent event sources together. The proposed repair restored the fixture and checked each event source separately. The offline backend suite then reported 543 passing tests and 5 skips; the repair didn’t change application runtime code.</p>
+    <p>A documented test repair shows the kind of recovery this workflow is designed to support. During one staging promotion review, a failed regression run exposed a missing test fixture. The repair restored the fixture without changing application runtime code. The offline backend suite then passed with known skips.</p>
 
     <h2>Build in safeguards before CI</h2>
     <p>A repository audit found that some work existed only on local branches or temporary worktrees. CI couldn’t protect work that never reached GitHub. I added shared branch-promotion rules that local hooks, agents, and CI could use, so basic safeguards didn’t depend on every profile remembering the same instructions.</p>
