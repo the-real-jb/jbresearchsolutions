@@ -10,6 +10,9 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#12140f;--surface:#1a1d16;--ink:#ece7da;--muted:#bdb8a8;--border:#3a4032;--edge:#7d8670;--accent:#6fd3be;--pill:#2d3226}
 body{background:var(--bg);color:var(--ink);margin:0;padding:clamp(.75rem,3vw,2rem);font:1rem/1.55 system-ui,sans-serif}
+body[data-embed]{padding:.75rem}
+body[data-embed] main{max-width:900px}
+body[data-embed] .detail{margin-top:.5rem}
 main{max-width:1000px;margin:auto}
 h1,h2,p,figure{margin:0}
 h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.2}
@@ -32,9 +35,9 @@ button[aria-pressed=true]{border:2px solid var(--accent);padding:calc(.4rem - 1p
 figure,.detail,.ledger{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:.7rem;min-width:0}
 figcaption{font-weight:750;margin-bottom:.45rem}
 .viewport{overflow:auto;background:#0f110d;border-radius:10px;margin-bottom:.5rem}
-svg{display:block;width:var(--zoom,100%);height:auto}
+svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 .node rect{fill:#23271e;stroke:#7d8670;stroke-width:1.4}
-.node text{fill:#ece7da;font:700 15px system-ui,sans-serif;pointer-events:none}
+.node text{fill:#ece7da;font:700 19px system-ui,sans-serif;pointer-events:none}
 .node:hover rect,.node:focus rect,.node[aria-pressed=true] rect{stroke:#6fd3be;stroke-width:2.8}
 .node{cursor:pointer}
 .detail,.ledger{margin-top:.75rem}
@@ -105,9 +108,9 @@ function diagram(key){
  const path=key==='before'?'M72 58C276 72 86 104 279 114S86 183 275 194 M280 58C84 86 278 118 80 194':'M180 50V195';
  svg.append(make('path',{d:path,fill:'none',stroke:key==='before'?'#bdb8a8':'#6fd3be','stroke-width':3}));
  m.nodes.forEach(([name],i)=>{
-   const y=22+i*70;const g=make('g',{class:'node',tabindex:0,role:'button','aria-label':name,'aria-pressed':'false','data-id':key+'-'+i});
-   g.append(make('rect',{x:53,y,width:254,height:44,rx:10}));
-   const t=make('text',{x:180,y:y+28,'text-anchor':'middle'});t.textContent=name;g.append(t);
+   const y=14+i*70;const g=make('g',{class:'node',tabindex:0,role:'button','aria-label':name,'aria-pressed':'false','data-id':key+'-'+i});
+   g.append(make('rect',{x:53,y,width:254,height:60,rx:10}));
+   const t=make('text',{x:180,y:y+37,'text-anchor':'middle'});t.textContent=name;g.append(t);
    g.addEventListener('click',()=>inspect(key,i));
    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(key,i);}});
    svg.append(g);
@@ -129,11 +132,12 @@ $('clear').addEventListener('click',clear);$('ledger-filter').addEventListener('
 $('zoom-out').addEventListener('click',()=>setZoom(zoom-20));$('zoom-in').addEventListener('click',()=>setZoom(zoom+20));$('zoom-fit').addEventListener('click',()=>setZoom(100));
 $('print-btn').addEventListener('click',()=>window.print());
 $('download-svg').addEventListener('click',()=>{
- const nodes=[...$('diagrams').querySelectorAll('svg')],out=make('svg',{width:360*nodes.length,height:229,viewBox:'0 0 '+(360*nodes.length)+' 229'}); const exported=make('style');exported.textContent='.node rect{fill:#23271e;stroke:#7d8670;stroke-width:1.4}.node text{fill:#ece7da;font:700 15px system-ui,sans-serif}';out.append(exported);nodes.forEach((n,i)=>{const g=make('g',{transform:'translate('+(i*360)+' 0)'});g.append(...[...n.children].map(c=>c.cloneNode(true)));out.append(g);});
+ const nodes=[...$('diagrams').querySelectorAll('svg')],out=make('svg',{width:360*nodes.length,height:229,viewBox:'0 0 '+(360*nodes.length)+' 229'}); const exported=make('style');exported.textContent='.node rect{fill:#23271e;stroke:#7d8670;stroke-width:1.4}.node text{fill:#ece7da;font:700 19px system-ui,sans-serif}';out.append(exported);nodes.forEach((n,i)=>{const g=make('g',{transform:'translate('+(i*360)+' 0)'});g.append(...[...n.children].map(c=>c.cloneNode(true)));out.append(g);});
  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download='public-workflow-'+active+'.svg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 const params=new URLSearchParams(location.search),view=params.get('view');
 if(params.get('embed')==='1'){
+ document.body.dataset.embed='';
  document.querySelectorAll('.portfolio-back,.eyebrow,.lead').forEach(el=>{el.hidden=true;});
  document.querySelector('h1').classList.add('sr-only');
 }

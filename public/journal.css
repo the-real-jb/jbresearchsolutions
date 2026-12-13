@@ -164,7 +164,8 @@ a:hover { text-decoration-thickness: .13em; }
 .case-evidence { background: var(--surface-inset); color: var(--text-1); padding: clamp(var(--space-3), 2vw, var(--space-5)); min-width: 0; margin: 0; border-radius: var(--radius-record); }
 .case-evidence ol { margin: 0; padding: 0; list-style: none; }
 .case-evidence li { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .2rem .6rem; border-top: 1px solid var(--separator); padding: .6rem 0; }
-.response-ok, .response-failed { font-size: var(--text-sm); padding: .15rem .55rem; border-radius: var(--radius-pill); }
+.response-ok, .response-failed { display: inline-flex; align-items: center; gap: .3rem; font-size: var(--text-sm); padding: .15rem .55rem; border-radius: var(--radius-pill); }
+.case-evidence svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; }
 .response-ok { color: var(--status-pass); background: var(--status-pass-bg); }
 .response-failed { color: var(--status-fail); background: var(--status-fail-bg); }
 .case-page pre { font: var(--text-sm)/1.55 var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-1); background: var(--surface-inset); padding: .8rem 1rem; border-radius: var(--radius-control); }
@@ -173,7 +174,7 @@ a:hover { text-decoration-thickness: .13em; }
 .about-copy { max-width: 64ch; }
 .about-copy p + p { margin-top: .7rem; }
 .journal-footer { padding-block: 1.9rem; color: var(--text-2); background: var(--surface-inset); }
-.journal-footer a { padding-inline: .25rem; }
+.journal-footer a { padding-inline: .25rem; text-decoration: underline; }
 .contact-section { background: var(--surface-1); }
 .contact-layout { display: grid; gap: clamp(1.45rem, 5vw, 4.5rem); }
 .contact-deck { max-width: 43ch; }
