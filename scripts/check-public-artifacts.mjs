@@ -1,7 +1,44 @@
+import { createHash } from 'node:crypto';
 import { readdir, readFile, lstat } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const root = resolve(process.argv[2] ?? 'dist', 'work');
+// SHA-256 of private project identifiers; keep plaintext out of the repo.
+export const PRIVATE_NAME_HASHES = new Set([
+  'b7a55e2b4e47dc4fc27bd3af9c31e8ead2fd4d36594e878da16b18148b74a1df',
+  'd57f2393acbb3bf139b431f4b09e89a838eff4acdbaa98af611d27d92ecdc46f',
+  '86714b2ab0e52236eb3a65a9890ad0f793475e30abc530acbcd6b41913ebe0ba',
+  '5486ace4ecd9cdfc2d9a65774366455a8a5cdf9325ff9f239006823ffef39f9a',
+]);
+
+export function containsPrivateName(text, deniedHashes) {
+  const tokens = text.toLowerCase().match(/[a-z0-9_]+/g) ?? [];
+  const isDenied = candidate => deniedHashes.has(createHash('sha256').update(candidate).digest('hex'));
+  for (let start = 0; start < tokens.length; start++) {
+    if (isDenied(tokens[start])) return true;
+    for (let size = 2; size <= 4 && start + size <= tokens.length; size++) {
+      const window = tokens.slice(start, start + size);
+      if (isDenied(window.join('')) || isDenied(window.join('_'))) return true;
+    }
+  }
+  return false;
+}
+
+export async function findPrivateNameProblems(buildRoot, deniedHashes) {
+  const problems = [];
+  async function walk(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) await walk(path);
+      else if (entry.isFile() && containsPrivateName(await readFile(path, 'utf8'), deniedHashes)) {
+        problems.push(relative(buildRoot, path) + ': private name');
+      }
+    }
+  }
+  await walk(buildRoot);
+  return problems;
+}
+
 const accepted = /\.(?:html|svg|css|js|png|webp|jpe?g)$/i;
 const rules = [
   ['raw explorer model', /web-model-data|data-node-id\s*=/i],
@@ -10,30 +47,39 @@ const rules = [
   ['direct GitHub repository URL', /https?:\/\/(?:www\.)?github\.com\/[\w.-]+\/[\w.-]+/i],
   ['possible private credential', /-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]{20,}|(?:postgres(?:ql)?|redis|mongodb):\/\/[^\s<>]+:[^\s<>]+@/i],
 ];
-let count = 0;
-const problems = [];
-async function walk(dir) {
-  for (const name of await readdir(dir)) {
-    const path = join(dir, name);
-    const rel = relative(root, path);
-    const stat = await lstat(path);
-    if (stat.isDirectory() && !name.startsWith('.')) await walk(path);
-    else if (!stat.isFile() || name.startsWith('.') || !accepted.test(name)) problems.push(rel + ': unexpected artifact');
-    else {
-      count++;
-      if (/\.(?:html|svg|css|js)$/i.test(name)) {
-        const text = await readFile(path, 'utf8');
-        for (const [kind, pattern] of rules) if (pattern.test(text)) problems.push(rel + ': ' + kind);
+
+async function main(buildRoot) {
+  const root = join(buildRoot, 'work');
+  let count = 0;
+  const problems = [];
+  async function walkWork(dir) {
+    for (const name of await readdir(dir)) {
+      const path = join(dir, name);
+      const rel = relative(root, path);
+      const stat = await lstat(path);
+      if (stat.isDirectory() && !name.startsWith('.')) await walkWork(path);
+      else if (!stat.isFile() || name.startsWith('.') || !accepted.test(name)) problems.push(rel + ': unexpected artifact');
+      else {
+        count++;
+        if (/\.(?:html|svg|css|js)$/i.test(name)) {
+          const text = await readFile(path, 'utf8');
+          for (const [kind, pattern] of rules) if (pattern.test(text)) problems.push(rel + ': ' + kind);
+        }
       }
     }
   }
+  try {
+    await walkWork(root);
+    if (!count) throw new Error('No work samples in build output');
+    problems.push(...await findPrivateNameProblems(buildRoot, PRIVATE_NAME_HASHES));
+    if (problems.length) { for (const problem of problems) console.error(problem); process.exitCode = 1; }
+    else console.log('Public case-study artifact check passed (' + count + ' files).');
+  } catch (error) {
+    console.error('Public case-study artifact check could not run: ' + (error.code ?? error.message));
+    process.exitCode = 1;
+  }
 }
-try {
-  await walk(root);
-  if (!count) throw new Error('No work samples in build output');
-  if (problems.length) { for (const problem of problems) console.error(problem); process.exitCode = 1; }
-  else console.log('Public case-study artifact check passed (' + count + ' files).');
-} catch (error) {
-  console.error('Public case-study artifact check could not run: ' + (error.code ?? error.message));
-  process.exitCode = 1;
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main(resolve(process.argv[2] ?? 'dist'));
 }
