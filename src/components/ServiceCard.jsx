@@ -1,5 +1,3 @@
-import { ArrowRight } from 'lucide-react';
-
 export default function ServiceCard({ service, onLearnMore }) {
   const Icon = service.icon;
   return (
@@ -8,7 +6,7 @@ export default function ServiceCard({ service, onLearnMore }) {
       <h3>{service.title}</h3>
       <p>{service.description}</p>
       <button type="button" className="journal-link" aria-label={`Learn more about ${service.title}`} onClick={() => onLearnMore(service)}>
-        Learn more <ArrowRight size={16} aria-hidden="true" />
+        Learn more
       </button>
     </article>
   );

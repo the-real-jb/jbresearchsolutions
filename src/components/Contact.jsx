@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
 const Contact = () => {
@@ -47,8 +46,7 @@ const Contact = () => {
         toast({
           title: "Message Sent! 🚀",
           description: "Thanks for reaching out. We'll be in touch with you shortly.",
-          variant: "default",
-          className: "bg-slate-900 border-blue-500 text-white"
+          variant: "default"
         });
       } else {
         throw new Error(result.message || 'Failed to send message');
@@ -60,8 +58,7 @@ const Contact = () => {
       toast({
         title: "Error! 📧",
         description: "Failed to send message. Please try again or contact us directly at jb@jbresearchsolutions.com",
-        variant: "destructive",
-        className: "bg-red-900 border-red-500 text-white"
+        variant: "destructive"
       });
     } finally {
       setIsSubmitting(false);
@@ -77,19 +74,16 @@ const Contact = () => {
 
   const contactInfo = [
     {
-      icon: Mail,
       label: 'Email',
       value: 'jb@jbresearchsolutions.com',
       href: 'mailto:jb@jbresearchsolutions.com',
     },
     {
-      icon: Phone,
       label: 'Phone',
       value: '+1 (864) 810-4039',
       href: 'tel:+18648104039',
     },
     {
-      icon: MapPin,
       label: 'Location',
       value: 'Greenville, SC',
       href: null,
@@ -102,13 +96,13 @@ const Contact = () => {
     <section id="contact" className="journal-section contact-section" aria-labelledby="contact-title">
       <div className="journal-shell contact-layout">
         <div>
-          <p className="kicker">04 / Contact</p>
+
           <h2 id="contact-title">Let’s talk about your next release.</h2>
           <p className="contact-deck">A short note is enough. Tell me what you’re shipping, which parts worry you, and when you need an answer. We can agree on scope before you send any sensitive material.</p>
           <dl className="contact-methods">
-            {contactInfo.map(({ icon: Icon, label, value, href }) => (
+            {contactInfo.map(({ label, value, href }) => (
               <div key={label}>
-                <dt><Icon size={18} aria-hidden="true" /> {label}</dt>
+                <dt>{label}</dt>
                 <dd>{href ? <a href={href}>{value}</a> : value}</dd>
               </div>
             ))}
@@ -160,7 +154,7 @@ const Contact = () => {
             className={inputClass}
             placeholder="your.email@example.com"
           />
-          <span id="email-hint" className="block text-xs contact-hint">Format: you@example.com</span>
+          <span id="email-hint" className="block text-sm contact-hint">Format: you@example.com</span>
           <p id="email-error" className="hidden text-sm contact-error peer-[&:user-invalid]:block">
             Please enter a valid email address.
           </p>
@@ -169,7 +163,7 @@ const Contact = () => {
         {/* Company (optional) */}
         <div className="space-y-1">
           <label htmlFor="contact-company" className="block text-sm font-medium ">
-            Company <span className="contact-hint text-xs font-normal">(optional)</span>
+            Company <span className="contact-hint text-sm font-normal">(optional)</span>
           </label>
           <input
             type="text"
@@ -210,10 +204,9 @@ const Contact = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="journal-button w-full group disabled:opacity-70 disabled:cursor-not-allowed"
+          className="journal-button w-full"
         >
-          {isSubmitting ? 'Sending...' : 'Send Message'}
-          {!isSubmitting && <Send className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />}
+          {isSubmitting ? 'Sending...' : 'Send message'}
         </button>
         <p id="contact-privacy" className="text-sm leading-relaxed">
           The form sends your contact details and message by email through Resend so I can respond to your inquiry.
