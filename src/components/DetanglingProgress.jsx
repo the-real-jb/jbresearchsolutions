@@ -6,7 +6,7 @@ const progression = [
   ['Map what comes next', 'The scanner repair merged to staging. Consolidating overlapping scan paths is a separate target, not a claim that the whole app was rebuilt.'],
 ];
 
-export default function DetanglingProgress() {
+export default function DetanglingProgress({ children }) {
   return (
     <section id="progression" data-testid="repair-progression-section" className="journal-section progression-section" aria-labelledby="progression-title">
       <div className="journal-shell">
@@ -25,6 +25,7 @@ export default function DetanglingProgress() {
           ))}
         </ol>
       </div>
+      {children}
     </section>
   );
 }

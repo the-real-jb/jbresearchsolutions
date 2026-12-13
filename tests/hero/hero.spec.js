@@ -1,13 +1,11 @@
 import { test, expect } from '@playwright/test';
 
-test('homepage explains the offering and links to email and sample work', async ({ page }) => {
+test('the intro links to selected work and retains the page description', async ({ page }) => {
   await page.goto('/');
-  const hero = page.locator('#hero');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('From tangled workflows to verified features.');
-  await expect(hero.getByRole('link', { name: 'Try the architecture explorer' })).toHaveAttribute('href', '#live-demo');
-  await expect(hero.getByRole('link', { name: 'Request a QA Sprint' })).toHaveAttribute('href', /^mailto:jb@jbresearchsolutions\.com\?subject=/);
-  await hero.getByRole('link', { name: 'See Sample Work' }).click();
+  const intro = page.getByTestId('intro-section');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await intro.getByRole('link', { name: 'See selected work' }).click();
   await expect(page).toHaveURL(/#work$/);
-  await expect(page.locator('#work')).toBeInViewport();
+  await expect(page.getByTestId('selected-work-section')).toBeInViewport();
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
 });

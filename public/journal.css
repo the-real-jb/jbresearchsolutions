@@ -137,8 +137,7 @@ a:hover { text-decoration-thickness: .13em; }
 #mobile-nav:not([hidden]) { background: var(--surface-2); border-radius: var(--radius-control); box-shadow: var(--elevation-2); }
 #mobile-nav .journal-navlink { display: flex; }
 .journal-wordmark { color: var(--text-1); font-weight: var(--weight-display); font-size: clamp(1rem, 3vw, 1.2rem); }
-.journal-wordmark span { padding-inline: .35rem; background: var(--surface-2); border-radius: var(--radius-input); }
-.journal-navlink { color: var(--text-1); padding-inline: .4rem; }
+.journal-navlink { color: var(--text-1); padding-inline: .4rem; min-width: 44px; }
 .journal-navlink:hover, .journal-wordmark:hover { text-decoration: underline; }
 .journal-hero { padding-block: clamp(var(--space-6), 6vw, var(--space-9)); }
 .journal-hero h1, .case-page h1 {

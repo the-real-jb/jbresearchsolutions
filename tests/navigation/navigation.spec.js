@@ -11,7 +11,8 @@ test('skip link moves keyboard focus to the main landmark', async ({ page }) => 
 test('desktop navigation links work and update the URL', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const [name, hash] of [['Engagements', 'offers'], ['Work', 'work'], ['About', 'about'], ['Contact', 'contact']]) {
+  await expect(nav.getByRole('link')).toHaveText(['JB Research Solutions', 'Work', 'Engagements', 'About', 'Contact']);
+  for (const [name, hash] of [['Work', 'work'], ['Engagements', 'offers'], ['About', 'about'], ['Contact', 'contact']]) {
     await nav.getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp('#' + hash + '$'));
     await expect(page.locator('#' + hash)).toBeInViewport();

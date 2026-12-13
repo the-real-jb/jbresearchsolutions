@@ -37,7 +37,7 @@ for (const width of [320, 390, 1440]) {
   test(`case files stay readable and link to contact at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 840 });
     await page.goto('/');
-    await page.getByRole('link', { name: 'See Sample Work' }).click();
+    await page.getByTestId('intro-section').getByRole('link', { name: 'See selected work' }).click();
     const selectedWork = page.getByTestId('selected-work-section');
     await expect(selectedWork.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
     for (const [name, path, title] of [

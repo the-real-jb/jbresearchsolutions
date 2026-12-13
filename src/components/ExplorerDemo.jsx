@@ -11,11 +11,11 @@ const getSnapshot = () => desktop.matches;
 export default function ExplorerDemo() {
   const showEmbed = useSyncExternalStore(subscribe, getSnapshot);
   return (
-    <section data-testid="architecture-explorer-section" id="live-demo" className="journal-section demo-section" aria-labelledby="demo-title">
+    <section data-testid="architecture-explorer-section" id="live-demo" className="demo-section" aria-labelledby="demo-title">
       <div className="journal-shell">
         <div className="demo-heading">
           <div>
-            <h2 id="demo-title">Follow the scan through the system.</h2>
+            <h3 id="demo-title">Follow the scan through the system.</h3>
             {showEmbed && <p>Switch between the tangled path, the repair, the QA checks, and the cleaner target. Select a node to see why it matters.</p>}
           </div>
           {showEmbed && <a className="journal-link" href={explorer}>Open full-screen explorer</a>}

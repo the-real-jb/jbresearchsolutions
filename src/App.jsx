@@ -24,9 +24,10 @@ export default function App() {
       <Header />
       <main id="main-content" tabIndex={-1}>
         <Hero />
-        <DetanglingProgress />
-        <ExplorerDemo />
         <WorkSample />
+        <DetanglingProgress>
+          <ExplorerDemo />
+        </DetanglingProgress>
         <Offers />
         <Services />
         <About />

@@ -33,7 +33,10 @@ export default function WorkSample() {
 
             <h3>From a tangled web to a clean architecture</h3>
             <p>Follow a single scanner workflow from the original symptom to the repair, tested behavior and the next design target. The public explorer uses generalized diagrams.</p>
-            <a className="journal-link" href="/work/architecture-reference/">Read the architecture reference case study</a>
+            <div className="proof-links">
+              <a className="journal-link" href="#progression">Follow the repair step by step</a>
+              <a className="journal-link" href="/work/architecture-reference/">Read the architecture reference case study</a>
+            </div>
           </div>
           <figure className="architecture-figure">
             <div className="architecture-diagrams">
