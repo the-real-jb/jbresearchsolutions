@@ -129,6 +129,7 @@ body {
 h1, h2, h3, .journal-wordmark { font-family: var(--font-display); font-optical-sizing: auto; }
 a { color: var(--accent); text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: .13em; }
+a:not(.journal-button):focus-visible { border-radius: var(--radius-input); }
 .journal-shell { width: min(1232px, calc(100% - clamp(2rem, 7vw, 6rem))); margin-inline: auto; }
 .journal-header { position: sticky; top: 0; z-index: 40; background: var(--surface-0); border-bottom: 1px solid var(--separator); }
 .journal-wordmark, .journal-navlink, .journal-button, .journal-secondary, .journal-link, .journal-footer a, .contact-methods a {

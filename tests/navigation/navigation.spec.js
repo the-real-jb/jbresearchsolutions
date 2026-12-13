@@ -29,8 +29,17 @@ test('mobile menu closes, hands off keyboard focus, and has no horizontal overfl
   await expect(nav.getByRole('link', { name: 'Engagements' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveCSS('border-top-left-radius', '999px');
+  await expect(toggle).toHaveCSS('outline-style', 'solid');
   await toggle.press('Enter');
-  await nav.getByRole('link', { name: 'Engagements' }).press('Enter');
+  const engagement = nav.getByRole('link', { name: 'Engagements' });
+  await page.keyboard.press('Tab');
+  await expect(nav.getByRole('link', { name: 'Work', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(engagement).toBeFocused();
+  await expect(engagement).toHaveCSS('border-top-left-radius', '10px');
+  await expect(engagement).toHaveCSS('outline-style', 'solid');
+  await engagement.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#offers')).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

@@ -30,7 +30,7 @@ export default function Header() {
             {links.map(([label, href]) => <a key={href} href={href} className="journal-navlink">{label}</a>)}
           </div>
           <button ref={toggle} type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)} className="inline-flex h-11 w-11 items-center justify-center rounded md:hidden">
+            aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)} className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-pill)] md:hidden">
             {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
         </div>
