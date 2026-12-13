@@ -55,14 +55,7 @@ export default function WorkSample() {
             <a className="journal-link" href="/work/contact-recovery/">Read the contact recovery case study <ArrowUpRight size={17} aria-hidden="true" /></a>
           </article>
           <article>
-            <p className="case-meta">04 · Data quality</p>
-            <h3>When a working dashboard hides a data failure</h3>
-            <p>A controlled fixture showed why Market Mood dropped a valid quote and could display a plausible fallback.</p>
-            
-            <a className="journal-link" href="/work/market-mood/">Read the Market Mood case study <ArrowUpRight size={17} aria-hidden="true" /></a>
-          </article>
-          <article>
-            <p className="case-meta">05 · Diagnostic tooling</p>
+            <p className="case-meta">04 · Diagnostic tooling</p>
             <h3>A diagnostic console that starts in read-only mode</h3>
             <p>The F-150 OBD lab puts command checks between the operator and the adapter, and records what happens in each session.</p>
             

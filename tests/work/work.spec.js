@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('all three engagements and the standalone case study are accessible', async ({ page }) => {
+test('all three engagements and the contact recovery case study are accessible', async ({ page }) => {
   await page.goto('/');
   const offers = page.getByTestId('qa-engagements-section');
   await expect(offers.getByRole('article')).toHaveCount(3);
@@ -8,10 +8,12 @@ test('all three engagements and the standalone case study are accessible', async
     await expect(offers.getByRole('heading', { name: offer, exact: true })).toBeVisible();
     await expect(offers.getByRole('link', { name: 'Ask about ' + offer })).toHaveAttribute('href', /^mailto:/);
   }
-  await page.getByRole('link', { name: 'Read the Market Mood case study' }).click();
-  await expect(page).toHaveURL(/\/work\/market-mood\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('When a working dashboard hides a data failure');
-  await expect(page.getByText(/does not claim that the proposed checks shipped/)).toBeVisible();
+  const work = page.getByTestId('selected-work-section');
+  await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(4);
+  await work.getByRole('link', { name: 'Read the contact recovery case study' }).click();
+  await expect(page).toHaveURL(/\/work\/contact-recovery\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The site was up. Inquiries weren’t getting through.');
+  await expect(page.getByText(/not delivery for every future inquiry/)).toBeVisible();
 });
 
 test('discovery files and social image are served as files, not homepage HTML', async ({ request }) => {
@@ -23,7 +25,7 @@ test('discovery files and social image are served as files, not homepage HTML', 
   expect(sitemap.ok()).toBeTruthy();
   expect(sitemap.headers()['content-type']).toContain('xml');
   const sitemapXml = await sitemap.text();
-  for (const slug of ['agentic-sdlc', 'architecture-reference', 'market-mood', 'contact-recovery', 'obd-lab']) {
+  for (const slug of ['agentic-sdlc', 'architecture-reference', 'contact-recovery', 'obd-lab']) {
     expect(sitemapXml).toContain(`<loc>https://jbresearchsolutions.com/work/${slug}/</loc>`);
   }
   const image = await request.get('/social-card.png');
