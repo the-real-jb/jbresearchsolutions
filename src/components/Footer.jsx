@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 const links = [
   ['Engagements', '#offers'], ['Selected work', '#work'], ['About', '#about'],
@@ -9,16 +9,16 @@ const links = [
 export default function Footer() {
   return (
     <footer className="journal-footer">
-      <div className="journal-shell">
-        <p className="mb-4 font-semibold">JB Research Solutions</p>
+      <div className="journal-shell footer-layout">
+        <p className="footer-brand">JB Research Solutions</p>
         <nav aria-label="Footer navigation">
-          <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <ul className="footer-links" role="list">
             {links.map(([label, href]) => (
-              <li key={href}><a href={href}>{label}{label === 'GitHub' && <ArrowUpRight size={15} aria-hidden="true" />}</a></li>
+              <li key={href}><a href={href}>{label}{label === 'GitHub' && <ExternalLink size={15} aria-hidden="true" />}</a></li>
             ))}
           </ul>
         </nav>
-        <p className="text-sm">© {new Date().getFullYear()} JB Research Solutions. Greenville, SC.</p>
+        <p className="footer-note">© {new Date().getFullYear()} JB Research Solutions. Greenville, SC.</p>
       </div>
     </footer>
   );

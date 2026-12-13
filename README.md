@@ -16,7 +16,7 @@ For planning, specs, and review, start with the [development workflow](CONTRIBUT
 
 This project serves two primary functions:
 
-1. **Service Showcase** — Presents the firm's six consulting service areas with detailed, expandable content so prospective clients can evaluate fit before reaching out.
+1. **Engagements and evidence**: Presents three QA engagements and four case records with what changed, what was verified, and what remains unknown.
 2. **Client Communication** — A contact form backed by a Node.js/Express API that delivers submissions directly to the firm via [Resend](https://resend.com).
 
 ---
@@ -76,23 +76,21 @@ jbresearchsolutions/
 ├── src/
 │   ├── main.jsx                # React root mount
 │   ├── App.jsx                 # Page composition (all sections in order)
-│   ├── index.css               # Global styles, design tokens, content-visibility utilities
+│   ├── index.css               # Tailwind and app-level accessibility rules
 │   │
 │   ├── components/
-│   │   ├── Header.jsx          # Fixed nav with scroll-spy, mobile hamburger, ARIA controls
-│   │   ├── Hero.jsx            # Above-fold hero with animated particle field + HeroImage
-│   │   ├── HeroImage.jsx       # SVG/canvas animated node diagram (Three.js-style, pure React)
-│   │   ├── Services.jsx        # 6-card service grid with modal trigger
-│   │   ├── ServiceCard.jsx     # Individual service card with hover animations
-│   │   ├── ServiceDetailModal.jsx  # Radix Dialog with structured service content
-│   │   ├── About.jsx           # Company profile, stats, and team photo
-│   │   ├── CallToActions.jsx   # Mid-page CTA banner linking to contact
-│   │   ├── Contact.jsx         # Contact form → backend API, accessible validation
-│   │   ├── Footer.jsx          # Site footer with nav landmarks and social links
-│   │   └── ui/                 # Radix-based primitives (button, dialog, toast)
+│   │   ├── Header.jsx          # Sticky nav and keyboard-accessible mobile menu
+│   │   ├── Hero.jsx            # QA introduction and interactive signal trace
+│   │   ├── WorkSample.jsx      # Case selector and evidence records
+│   │   ├── EvidenceRecord.jsx  # Semantic evidence and limits with proof slots
+│   │   ├── Offers.jsx          # Engagements and additional services line
+│   │   ├── About.jsx           # Operator profile
+│   │   ├── Contact.jsx         # Contact form and accessible validation
+│   │   ├── Footer.jsx          # Footer navigation and GitHub link
+│   │   └── ui/                 # Radix toast primitives
 │   │
 │   ├── content/
-│   │   └── serviceDetails.js   # Structured copy for each service modal (bullets, examples, resources)
+│   │   └── cases.js            # Evidence record copy and public sources
 │   │
 │   └── lib/
 │       └── utils.js            # Tailwind cn() helper

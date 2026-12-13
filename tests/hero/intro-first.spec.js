@@ -14,7 +14,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await expect(intro.getByRole('link', { name: 'See selected work' })).toHaveAttribute('href', '#work');
     await expect(intro.locator('dl, iframe, [data-testid^="selected-work-record-"]')).toHaveCount(0);
     const anchors = await page.locator('main > section').evaluateAll(sections => sections.map(section => section.id));
-    expect(anchors).toEqual(['hero', 'work', 'progression', 'offers', 'services', 'about', 'contact']);
+    expect(anchors).toEqual(['hero', 'work', 'progression', 'offers', 'about', 'contact']);
+    await expect(page.locator('#offers #services')).toHaveCount(1);
     await cta.press('Enter');
     await expect(page).toHaveURL(/#contact$/);
     await expect(page.getByRole('heading', { name: 'Let’s talk about your next release.' })).toBeInViewport();

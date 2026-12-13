@@ -23,13 +23,11 @@ export default function Offers() {
   return (
     <section id="offers" data-testid="qa-engagements-section" className="journal-section offers-section" aria-labelledby="offers-title">
       <div className="journal-shell">
-
         <h2 id="offers-title">Start with a focused engagement</h2>
-        <div className="offer-list">
+        <div>
           {offers.map(({ id, name, problem, deliverable, scope }) => (
             <article key={id} id={id} className="offer-row">
               <div>
-
                 <h3>{name}</h3>
                 <p>{problem}</p>
               </div>
@@ -43,6 +41,10 @@ export default function Offers() {
             </article>
           ))}
         </div>
+        <p id="services" className="engagements-more" data-testid="qa-engagements-services">
+          I also take on work outside these packages: full-stack testing with k6, Playwright and Cypress, AWS testing, site reliability automation, automation strategy, and AI agents in the SDLC.{' '}
+          <a href="#contact">Ask about other work</a>
+        </p>
       </div>
     </section>
   );

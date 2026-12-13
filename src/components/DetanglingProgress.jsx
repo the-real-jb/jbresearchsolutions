@@ -9,13 +9,11 @@ const progression = [
 export default function DetanglingProgress({ children }) {
   return (
     <section id="progression" data-testid="repair-progression-section" className="journal-section progression-section" aria-labelledby="progression-title">
-      <div className="journal-shell">
-
+      <div className="journal-shell progression-layout">
         <h2 id="progression-title">A scan is not done just because the request came back.</h2>
         <ol className="progression-list">
           {progression.map(([title, copy], n) => (
             <li key={title}>
-
               <div>
                 <h3>{title}</h3><p>{copy}</p>
                 {n === 1 && <a className="journal-link" href="#live-demo">Explore the before and after</a>}
