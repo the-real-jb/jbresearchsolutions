@@ -5,7 +5,7 @@
     "private": true,
     "scripts": {
         "dev": "vite --host :: --port 3000",
-        "build": "vite build",
+        "build": "vite build && node scripts/render-static-work.mjs",
         "check:public": "node scripts/check-public-artifacts.mjs",
         "check:contact": "node scripts/check-contact-health.mjs",
         "preview": "vite preview --host :: --port 3000",

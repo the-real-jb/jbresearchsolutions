@@ -9,8 +9,9 @@ test('all three engagements and the contact recovery case study are accessible',
     await expect(offers.getByRole('link', { name: 'Ask about ' + offer })).toHaveAttribute('href', /^mailto:/);
   }
   const work = page.getByTestId('selected-work-section');
-  await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(4);
-  await work.getByRole('link', { name: 'Read the contact recovery case study' }).click();
+  await expect(work.getByRole('link', { name: /^Read the .+ case study$/, includeHidden: true })).toHaveCount(4);
+  await work.getByRole('tab', { name: 'Contact recovery' }).click();
+  await work.getByTestId('selected-work-record-contact-recovery').getByRole('link', { name: 'Read the contact recovery case study' }).click();
   await expect(page).toHaveURL(/\/work\/contact-recovery\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The site was up. Inquiries weren’t getting through.');
   await expect(page.getByText(/not delivery for every future inquiry/)).toBeVisible();
@@ -40,14 +41,15 @@ for (const width of [320, 390, 1440]) {
     await page.getByTestId('intro-section').getByRole('link', { name: 'See selected work' }).click();
     const selectedWork = page.getByTestId('selected-work-section');
     await expect(selectedWork.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
-    for (const [name, path, title] of [
-      ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
-      ['architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
-      ['contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
-      ['OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
+    for (const [tab, name, path, title] of [
+      ['Agent-assisted SDLC', 'agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
+      ['Architecture', 'architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
+      ['Contact recovery', 'contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
+      ['OBD lab', 'OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
     ]) {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await selectedWork.getByRole('link', { name: `Read the ${name} case study` }).click();
+      await selectedWork.getByRole('tab', { name: tab, exact: true }).click();
+      await selectedWork.getByTestId(`selected-work-record-${path}`).getByRole('link', { name: `Read the ${name} case study` }).click();
       await expect(page).toHaveURL(new RegExp(`/work/${path}/$`));
       await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

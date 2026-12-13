@@ -1,0 +1,87 @@
+import { test, expect } from '@playwright/test';
+
+const slugs = ['architecture-reference', 'contact-recovery', 'agentic-sdlc', 'obd-lab'];
+const record = (page, slug) => page.getByTestId(`selected-work-record-${slug}`);
+
+test('case tabs keep their order and support roving focus and selection', async ({ page }) => {
+  await page.goto('/#work');
+  const tabs = page.getByRole('tablist', { name: 'Select a case' });
+  await expect(tabs.getByRole('tab')).toHaveText(['Architecture', 'Contact recovery', 'Agent-assisted SDLC', 'OBD lab']);
+  const architecture = tabs.getByRole('tab', { name: 'Architecture' });
+  await architecture.focus();
+  await page.keyboard.press('ArrowLeft');
+  const obd = tabs.getByRole('tab', { name: 'OBD lab' });
+  await expect(obd).toBeFocused();
+  await expect(obd).toHaveAttribute('aria-selected', 'true');
+  await expect(record(page, 'architecture-reference')).toBeHidden();
+  await expect(record(page, 'obd-lab').getByText('Not verified', { exact: true })).toBeVisible();
+  await expect(record(page, 'obd-lab').locator('[data-status="unverified"] svg')).toBeVisible();
+  await expect(record(page, 'obd-lab').locator('[data-status="pass"]')).toHaveCount(0);
+  await page.keyboard.press('Home');
+  await expect(architecture).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.getByRole('tab', { name: 'Contact recovery' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('tabpanel')).toBeFocused();
+  await expect(record(page, 'contact-recovery').locator('[data-status="fail"]')).toContainText('Contact API failed (503)');
+  await expect(record(page, 'contact-recovery').locator('[data-status="pass"]')).toHaveCount(2);
+});
+
+test.describe('no JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('the built homepage includes all complete records and their case links', async ({ page }) => {
+    await page.goto('/#work');
+    const work = page.getByTestId('selected-work-section');
+    await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(4);
+    for (const slug of slugs) {
+      const entry = record(page, slug);
+      await expect(entry.getByRole('term')).toHaveText(['Before', 'Change', 'Evidence', 'Limits']);
+      await expect(entry.getByRole('definition')).toHaveCount(4);
+      await expect(entry.getByRole('heading')).toBeVisible();
+    }
+    await expect(record(page, slugs[0]).getByRole('img')).toHaveCount(2);
+    await record(page, slugs[3]).getByRole('link', { name: 'Read the OBD lab case study' }).click();
+    await expect(page).toHaveURL(/\/work\/obd-lab\/$/);
+  });
+});
+
+for (const width of [390, 1440]) {
+  test(`evidence fields do not collide at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#work');
+    await page.evaluate(() => document.fonts.ready);
+    const entry = record(page, slugs[0]);
+    await expect(entry.getByRole('term')).toHaveCount(4);
+    for (const term of await entry.getByRole('term').all()) {
+      const first = await term.boundingBox();
+      const definition = await term.locator('+ dd').boundingBox();
+      if (width < 640) expect(definition.y).toBeGreaterThanOrEqual(first.y + first.height);
+      else expect(definition.x - first.x - first.width).toBeGreaterThanOrEqual(8);
+    }
+  });
+}
+
+test('the narrow proof control switches diagrams via the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#work');
+  const entry = record(page, slugs[0]);
+  const control = entry.getByTestId('selected-work-proof-toggle').and(entry.getByRole('group', { name: 'Diagram view' }));
+  await expect(control.getByRole('button', { name: 'Before' })).toHaveAttribute('aria-pressed', 'true');
+  await control.getByRole('button', { name: 'After repair' }).press('Enter');
+  await expect(entry.getByRole('img', { name: 'Separate paths show clearer ownership' })).toBeVisible();
+  await expect(entry.getByRole('img', { name: 'Crossing paths show overlapping dependencies' })).toHaveCount(0);
+  await expect(entry.getByText(/Conceptual comparison, not an internal system map/)).toBeVisible();
+});
+
+test('record lamp responds to pointer and focus but disappears in reduced motion', async ({ page }) => {
+  await page.goto('/#work');
+  const entry = record(page, slugs[0]);
+  const gradient = () => entry.evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+  await entry.hover({ position: { x: 40, y: 65 } });
+  expect(await gradient()).toContain('at 40px 65px');
+  await page.mouse.move(0, 0);
+  await entry.getByRole('link', { name: 'Read the architecture reference case study' }).focus();
+  expect(await gradient()).toMatch(/at \d+px \d+px/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await gradient()).toBe('none');
+});
