@@ -17,7 +17,7 @@ export default function WorkSample() {
         </div>
         <article className="featured-case">
           <div>
-            <p className="case-meta">Featured · therealgametime · AI-assisted delivery</p>
+            <p className="case-meta">Featured · Private full-stack product · AI-assisted delivery</p>
             <h3>I rebuilt my software workflow around specialized AI agents</h3>
             <p>I use Hermes Agent and task-specific profiles to plan, build, review and document changes. When checks fail, agents investigate, propose a repair and rerun the tests before a change moves forward.</p>
             <a className="journal-link" href="/work/agentic-sdlc/">Read the agent-assisted SDLC case study <ArrowUpRight size={17} aria-hidden="true" /></a>
@@ -33,7 +33,7 @@ export default function WorkSample() {
         </article>
         <article className="architecture-highlight">
           <div>
-            <p className="case-meta">02 · therealgametime · Architecture reference</p>
+            <p className="case-meta">02 · Private full-stack product · Architecture reference</p>
             <h3>From a tangled web to a clean architecture</h3>
             <p>Follow a single scanner workflow from the original symptom to the repair, tested behavior and the next design target. The public explorer uses generalized diagrams.</p>
             <a className="journal-link" href="/work/architecture-reference/">Read the architecture reference case study <ArrowUpRight size={17} aria-hidden="true" /></a>

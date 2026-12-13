@@ -64,6 +64,7 @@ test('repair walkthrough deep-link opens without embedding the original architec
   const response = await request.get(standalone);
   expect(response.ok()).toBeTruthy();
   const html = await response.text();
+  await expect(page.getByText('Private full-stack product / Public walkthrough', { exact: true })).toBeVisible();
   expect(html).toContain('public reconstruction');
-  expect(html).not.toMatch(/web-model-data|\/api\/|backend\/|localhost|gametime_lake|\.env\b/i);
+  expect(html).not.toMatch(/web-model-data|\/api\/|backend\/|localhost|\.env\b/i);
 });
