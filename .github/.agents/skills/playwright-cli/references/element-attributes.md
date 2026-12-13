@@ -6,12 +6,18 @@ Name test IDs `<feature>-<element>`, using lowercase kebab-case for both parts. 
 
 | Target | `data-testid` |
 | --- | --- |
+| Intro section | `intro-section` |
+| Signal trace illustration | `signal-trace-section` |
 | Selected Work section | `selected-work-section` |
+| Selected Work record | `selected-work-record-<slug>` (for example, `selected-work-record-contact-recovery`) |
+| Selected Work proof toggle | `selected-work-proof-toggle` |
+| Repair progression section | `repair-progression-section` |
 | QA engagements section | `qa-engagements-section` |
+| Additional services line | `qa-engagements-services` |
 | Architecture explorer section | `architecture-explorer-section` |
 | Architecture explorer iframe | `architecture-explorer-frame` |
+| Architecture explorer static comparison | `architecture-explorer-fallback` |
 | Contact submit control, if needed | `contact-submit` |
-| Selected Work record | `selected-work-record-contact-recovery` |
 
 - When creating a feature-level UI component for an automated flow, put a stable, descriptive kebab-case `data-testid` on its rendered boundary. Use Playwright's default `getByTestId()` to scope the flow, including iframe entry with `contentFrame()` where needed.
 - Prefer roles, accessible names and labels for actions and user-facing assertions inside the boundary. Add targeted IDs for ambiguous repeated elements or controls that lack a reliable semantic locator; don't decorate every DOM node or replace accessibility semantics. Keep selectors independent of styling and DOM order.
