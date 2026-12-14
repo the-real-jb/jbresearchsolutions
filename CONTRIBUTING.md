@@ -4,11 +4,46 @@ Use one GitHub issue and one focused PR for most changes. Keep the work small en
 
 ## Start or resume
 
-1. Check open issues and PRs for overlapping work. Fetch `origin`; read the selected issue, PR discussion, current base and exact PR head. Use an isolated worktree if another checkout has local changes. For the current baseline and release blockers, see [Agent handoff](docs/AGENT_HANDOFF.md#baseline-transition).
+1. Check open issues and PRs for overlapping work. Fetch `origin`; read the selected issue, PR discussion, current base and exact PR head. Use an isolated worktree if another checkout has local changes. For the current baseline and release blockers, see [Agent handoff](docs/AGENT_HANDOFF.md#baseline).
 2. Capture the visitor problem, affected pages, observable acceptance criteria, and what is out of scope. A small change needs only the issue and a short checklist. For cross-page, behavioral, or multi-session work, use the [spec and plan template](docs/templates/spec-and-plan.md) in `docs/plans/<slug>.md` and link it from the issue. Keep one combined spec and plan unless there is a reason to split them. Resolve questions that change scope before editing.
 3. The coordinator gives each agent the exact base/head, goal, allowed files, exclusions, and checks. Delegate read-only research and QA in parallel where useful; one writer owns each file. For behavior changes, reproduce the gap or add a failing regression check before the fix where practical. Update the issue or plan when scope changes, not just the chat transcript.
 4. Complete the public-release check below before pushing or posting. Open a focused PR using the [PR template](.github/pull_request_template.md). Use `Refs #N` for partial delivery, `Closes #N` for full delivery, or state why no issue is needed. Record sanitized commands, outcomes, skips and reasons against the reviewed SHA.
 5. A reviewer other than the implementer checks scope, acceptance criteria, public exposure and evidence against the current diff. Address blocking findings and recheck the final head. Only the owner authorizes merge and release. Resume interrupted work at the first unmet criterion on the current head, not at the last chat message.
+
+## Agent decision authority
+
+The owner is often away while agents work. Agents keep work moving on decisions they can make within these rules, and stop only at owner gates. Roles: the coordinator plans, assigns and tracks the work; the implementer changes files; a separate reviewer verifies; the owner approves scope, public claims and release. One agent session may coordinate, but it must not review its own implementation.
+
+Agents decide alone when a choice is trivial: it is reversible, inside the issue's agreed scope, and follows this workflow, AGENTS.md and nearby conventions. Examples:
+
+- Naming, file placement, test structure, and wording of issues, PR text and review replies.
+- Which check from the table below proves a change, and the order of independent tasks.
+- Opening issues and PRs, pushing to the agent's own short-lived branch, requesting AI review, and replying to review threads. Resolve a thread only after the fix or disposition is verified on the current head.
+- Keeping a tested head instead of rebasing when the base adds no changes to the tree.
+- Tabling a non-blocking review finding (see below).
+
+These need the owner, even when an agent is confident:
+
+- Merging to `master`, release, deployment, and the infrastructure, secrets, DNS or live-mail actions already reserved in AGENTS.md.
+- Changing agreed scope or acceptance criteria, or accepting a release with a criterion unmet.
+- New public claims, metrics or case-study copy. Agents may draft copy, but must list it in the PR as a draft for owner approval and must not present unverified claims as fact.
+- Repository settings, workflow permissions, visibility, new runtime dependencies, and deleting or rewriting shared branches, tags or history.
+
+If an agent is unsure whether a decision is trivial, it treats the decision as the owner's. It records the question in the issue or PR, with the options and a recommendation, and continues with other unblocked work.
+
+Record each decision that is not obvious from the diff in the PR body or the issue, with a one-line reason, so the owner can review it later. Chat transcripts and local notes are not the record.
+
+### Review findings
+
+Verify each AI or human finding against the code or tests before acting on it. Fix a finding in the PR when it is a defect in the changed code or blocks an acceptance criterion. Table it as a follow-up issue when it is valid but neither current nor blocking. The issue states the problem with evidence, links the PR and finding, suggests a fix, and sets acceptance criteria. Reply on the PR with the disposition and the issue link. Decline an invalid finding with the evidence. Do not weaken a check or criterion to clear a finding.
+
+### Stop and escalate
+
+Stop and leave a note for the owner when the same defect survives three correction attempts, a required check fails for a reason outside the change, or a gate needs an owner decision. The note states the first unmet criterion, the evidence, and the recommended next action. Do not retry an identical failed approach without new evidence.
+
+### Hand-off to the owner
+
+A PR is ready for the owner when the checks for its tier pass on the reviewed head, review findings have a recorded disposition, and the PR body lists the tested SHA, any skipped checks, draft copy and owner-only actions. Agents stop there; the owner merges.
 
 ## Public release check
 
