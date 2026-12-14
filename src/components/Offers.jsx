@@ -1,3 +1,5 @@
+import { contactEmail } from '@/content/contact';
+
 const offers = [
   {
     id: 'qa-sprint', name: 'Release QA Sprint',
@@ -34,7 +36,7 @@ export default function Offers() {
               <div>
                 <p><strong>You get:</strong> {deliverable}</p>
                 <p className="offer-scope">{scope}</p>
-                <a className="journal-link" href={`mailto:jb@jbresearchsolutions.com?subject=${encodeURIComponent(name + ' inquiry')}`}>
+                <a className="journal-link" href={`mailto:${contactEmail}?subject=${encodeURIComponent(name + ' inquiry')}`}>
                   Ask about {name}
                 </a>
               </div>

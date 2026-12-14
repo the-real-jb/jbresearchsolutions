@@ -58,7 +58,7 @@ const Contact = () => {
       
       toast({
         title: "Error! 📧",
-        description: "Failed to send message. Please try again or contact us directly at jb@jbresearchsolutions.com",
+        description: `Failed to send message. Please try again or contact us directly at ${contactEmail}`,
         variant: "destructive"
       });
     } finally {

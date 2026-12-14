@@ -6,7 +6,7 @@ test('all three engagements and the contact recovery case study are accessible',
   await expect(offers.getByRole('article')).toHaveCount(3);
   for (const offer of ['Release QA Sprint', 'Playwright + CI Starter', 'AI Coding-Agent Evaluation']) {
     await expect(offers.getByRole('heading', { name: offer, exact: true })).toBeVisible();
-    await expect(offers.getByRole('link', { name: 'Ask about ' + offer })).toHaveAttribute('href', /^mailto:/);
+    await expect(offers.getByRole('link', { name: 'Ask about ' + offer })).toHaveAttribute('href', `mailto:jb@jbresearchsolutions.com?subject=${encodeURIComponent(offer + ' inquiry')}`);
   }
   const work = page.getByTestId('selected-work-section');
   await expect(work.getByRole('link', { name: /^Read the .+ case study$/, includeHidden: true })).toHaveCount(4);
