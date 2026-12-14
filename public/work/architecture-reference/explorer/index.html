@@ -47,7 +47,7 @@ svg{display:block;width:var(--zoom,100%);height:auto}
 <body>
 <main>
 <a class="portfolio-back" href="/work/architecture-reference/">← Architecture case study</a>
-<p class="eyebrow">TheRealGameTime / Public walkthrough</p>
+<p class="eyebrow">Private full-stack product / Public walkthrough</p>
 <h1>Architecture explorer</h1>
 <p class="lead">A public reconstruction of one scanner workflow, not the app’s internal architecture. Switch views or inspect a node to follow the change from user need to QA evidence.</p>
 <div class="controls" role="group" aria-label="Progression view">
@@ -85,7 +85,7 @@ svg{display:block;width:var(--zoom,100%);height:auto}
 const model = {
  before: {title:'Before: one result could mean two things',summary:'Slow work could outlast the browser’s wait. A failure could also be presented as an empty scan.',nodes:[['Start scan','A user starts a scan and needs to know what happened.'],['Wait for result','The screen waits while the scan runs. Slow work can outlast that wait.'],['Failure / empty','A provider failure and a successful scan with no matches could look alike.']]},
  repair: {title:'Repair: track the job to completion',summary:'The dashboard follows a persistent job. Running, completed, and failed are distinct outcomes.',nodes:[['Start scan','The user still starts a scan from the dashboard.'],['Track job status','The change gives the dashboard a job whose status it can follow through completion.'],['Show true outcome','Show matches, no matches after completion, or an explicit failure.']]},
- qa: {title:'QA: test the handoffs, not just a success response',summary:'The recorded validation used controlled provider inputs and ran against a local production build.',nodes:[['Control inputs','Use repeatable inputs so the cause of a failure can be isolated.'],['Check the handoffs','Exercise the browser, server, scan calculations, and saved job status together.'],['Read the results','Five dedicated scanner browser checks passed. The broader offline backend run reported 523 passing tests and five skips.']]},
+ qa: {title:'QA: test the handoffs, not just a success response',summary:'The recorded validation used controlled provider inputs and ran against a local production build.',nodes:[['Control inputs','Use repeatable inputs so the cause of a failure can be isolated.'],['Check the handoffs','Exercise the browser, server, scan calculations, and saved job status together.'],['Read the results','Five dedicated scanner browser checks passed. The broader offline backend suite passed with known skips.']]},
  target: {title:'Target: one clear path per user need',summary:'The cleaner architecture is a proposal. It is not a claim about everything running in production.',nodes:[['Define the need','Start with the user’s question rather than the existing module layout.'],['Unify the contract','Design one way to follow progress for this workflow; retire overlaps only after replacement checks pass.'],['Verify before release','Promote in stages and only claim what the evidence covers.']]}
 };
 const ns='http://www.w3.org/2000/svg';

@@ -17,7 +17,7 @@ export default function WorkSample() {
         </div>
         <article className="featured-case">
           <div>
-            <p className="case-meta">Featured · therealgametime · AI-assisted delivery</p>
+            <p className="case-meta">Featured · Private full-stack product · AI-assisted delivery</p>
             <h3>I rebuilt my software workflow around specialized AI agents</h3>
             <p>I use Hermes Agent and task-specific profiles to plan, build, review and document changes. When checks fail, agents investigate, propose a repair and rerun the tests before a change moves forward.</p>
             <a className="journal-link" href="/work/agentic-sdlc/">Read the agent-assisted SDLC case study <ArrowUpRight size={17} aria-hidden="true" /></a>
@@ -33,7 +33,7 @@ export default function WorkSample() {
         </article>
         <article className="architecture-highlight">
           <div>
-            <p className="case-meta">02 · therealgametime · Architecture reference</p>
+            <p className="case-meta">02 · Private full-stack product · Architecture reference</p>
             <h3>From a tangled web to a clean architecture</h3>
             <p>Follow a single scanner workflow from the original symptom to the repair, tested behavior and the next design target. The public explorer uses generalized diagrams.</p>
             <a className="journal-link" href="/work/architecture-reference/">Read the architecture reference case study <ArrowUpRight size={17} aria-hidden="true" /></a>
@@ -55,14 +55,7 @@ export default function WorkSample() {
             <a className="journal-link" href="/work/contact-recovery/">Read the contact recovery case study <ArrowUpRight size={17} aria-hidden="true" /></a>
           </article>
           <article>
-            <p className="case-meta">04 · Data quality</p>
-            <h3>When a working dashboard hides a data failure</h3>
-            <p>A controlled fixture showed why Market Mood dropped a valid quote and could display a plausible fallback.</p>
-            
-            <a className="journal-link" href="/work/market-mood/">Read the Market Mood case study <ArrowUpRight size={17} aria-hidden="true" /></a>
-          </article>
-          <article>
-            <p className="case-meta">05 · Diagnostic tooling</p>
+            <p className="case-meta">04 · Diagnostic tooling</p>
             <h3>A diagnostic console that starts in read-only mode</h3>
             <p>The F-150 OBD lab puts command checks between the operator and the adapter, and records what happens in each session.</p>
             

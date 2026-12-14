@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { containsPrivateName, PRIVATE_NAME_HASHES } from '../../scripts/check-public-artifacts.mjs';
 
 const explorerSection = (page) => page.getByTestId('architecture-explorer-section');
 const explorerFrame = (page) => explorerSection(page).getByTestId('architecture-explorer-frame').contentFrame();
@@ -64,6 +65,8 @@ test('repair walkthrough deep-link opens without embedding the original architec
   const response = await request.get(standalone);
   expect(response.ok()).toBeTruthy();
   const html = await response.text();
+  await expect(page.getByText('Private full-stack product / Public walkthrough', { exact: true })).toBeVisible();
   expect(html).toContain('public reconstruction');
-  expect(html).not.toMatch(/web-model-data|\/api\/|backend\/|localhost|gametime_lake|\.env\b/i);
+  expect(html).not.toMatch(/web-model-data|\/api\/|backend\/|localhost|\.env\b/i);
+  expect(containsPrivateName(html, PRIVATE_NAME_HASHES), 'Standalone explorer HTML must not include private project names').toBe(false);
 });

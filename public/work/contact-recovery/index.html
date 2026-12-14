@@ -32,7 +32,7 @@
   </ol>
 </figure>
 <h2>What failed</h2>
-<p>The form depended on a separate backend in Coolify. That service lacked required runtime settings for email delivery. The local encrypted environment file wasn’t the source of production configuration.</p>
+<p>The form depended on a separately deployed backend. That service lacked required runtime settings for email delivery. Local configuration wasn’t the source of production settings.</p>
 <h2>What changed</h2>
 <p>I set the required runtime values in the backend application and redeployed it, without putting secrets in source control or rebuilding the website to fix the API.</p>
 <h2>How I verified recovery</h2>

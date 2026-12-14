@@ -7,7 +7,7 @@ export default function Hero() {
         <div>
           <p className="kicker">JB Research Solutions / Independent release QA</p>
           <h1>From tangled workflows to verified features.</h1>
-          <p className="hero-deck">I’m James Bolding. Here’s how I traced a broken workflow in TheRealGameTime from what a user needed to the fix, and used agent-assisted QA to check that it worked.</p>
+          <p className="hero-deck">I’m James Bolding. Here’s how I traced a broken workflow in a private full-stack product from what a user needed to the fix, and used agent-assisted QA to check that it worked.</p>
           <div className="journal-actions">
             <a className="journal-button" href="#progression">Follow the repair <ArrowDown size={17} aria-hidden="true" /></a>
             <a className="journal-secondary" href="mailto:jb@jbresearchsolutions.com?subject=Release%20QA%20Sprint%20inquiry">Request a QA Sprint <ArrowUpRight size={16} aria-hidden="true" /></a>

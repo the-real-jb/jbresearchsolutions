@@ -11,7 +11,7 @@ Name test IDs `<feature>-<element>`, using lowercase kebab-case for both parts. 
 | Architecture explorer section | `architecture-explorer-section` |
 | Architecture explorer iframe | `architecture-explorer-frame` |
 | Contact submit control, if needed | `contact-submit` |
-| Selected Work card, if needed | `selected-work-card-market-mood` |
+| Selected Work card, if needed | `selected-work-card-contact-recovery` |
 
 - When creating a feature-level UI component for an automated flow, put a stable, descriptive kebab-case `data-testid` on its rendered boundary. Use Playwright's default `getByTestId()` to scope the flow, including iframe entry with `contentFrame()` where needed.
 - Prefer roles, accessible names and labels for actions and user-facing assertions inside the boundary. Add targeted IDs for ambiguous repeated elements or controls that lack a reliable semantic locator; don't decorate every DOM node or replace accessibility semantics. Keep selectors independent of styling and DOM order.
