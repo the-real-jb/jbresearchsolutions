@@ -4,7 +4,7 @@ Use [the development workflow](../CONTRIBUTING.md) to plan and review changes. T
 
 ## Baseline
 
-Start new work from current `origin/master`. The clean baseline, [PR #23](https://github.com/the-real-jb/jbresearchsolutions/pull/23), merged on December 8, 2026. Superseded draft PR #22 is closed; do not base work on it, cherry-pick from it, or reopen it. Before resuming, check GitHub for open issues and PRs and the exact head of any PR you continue. GitHub is authoritative for live status.
+Start new work from current `origin/master`. The clean baseline, [PR #23](https://github.com/the-real-jb/jbresearchsolutions/pull/23), merged on December 8, 2026 (UTC). Superseded draft PR #22 is closed; do not base work on it, cherry-pick from it, or reopen it. Before resuming, check GitHub for open issues and PRs and the exact head of any PR you continue. GitHub is authoritative for live status.
 
 ## Map of the repo
 
