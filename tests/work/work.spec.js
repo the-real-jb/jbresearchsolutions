@@ -60,3 +60,28 @@ for (const width of [320, 390, 1440]) {
     }
   });
 }
+
+for (const width of [320, 1440]) {
+  test(`case page status marks pair color with a visible icon at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 840 });
+    let marks = 0;
+    for (const path of ['agentic-sdlc', 'architecture-reference', 'contact-recovery', 'obd-lab']) {
+      await page.goto(`/work/${path}/`);
+      const sizes = await page.locator('.status').evaluateAll(nodes => nodes.map(node => {
+        const icon = node.querySelector('svg');
+        if (!icon) return null;
+        const box = icon.getBoundingClientRect();
+        return [Math.round(box.width), Math.round(box.height)];
+      }));
+      marks += sizes.length;
+      for (const size of sizes) {
+        expect(size, `${path}: each status mark needs an icon`).not.toBeNull();
+        expect(size[0], `${path}: icon width`).toBeGreaterThanOrEqual(12);
+        expect(size[0], `${path}: icon width`).toBeLessThanOrEqual(24);
+        expect(size[1], `${path}: icon height`).toBeGreaterThanOrEqual(12);
+        expect(size[1], `${path}: icon height`).toBeLessThanOrEqual(24);
+      }
+    }
+    expect(marks, 'case pages render status marks').toBeGreaterThan(0);
+  });
+}

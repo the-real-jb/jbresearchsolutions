@@ -175,7 +175,7 @@ a:not(.journal-button):focus-visible { border-radius: var(--radius-input); }
   white-space: nowrap;
   vertical-align: baseline;
 }
-.status svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.status svg { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .status--pass { background: var(--status-pass-bg); color: var(--status-pass); }
 .status--fail { background: var(--status-fail-bg); color: var(--status-fail); }
 .status--unverified { background: var(--status-unverified-bg); color: var(--status-unverified); }
