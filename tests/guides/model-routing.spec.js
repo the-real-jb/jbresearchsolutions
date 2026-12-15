@@ -5,6 +5,18 @@ import { containsPrivateName, PRIVATE_NAME_HASHES } from '../../scripts/check-pu
 const path = '/guides/model-routing/';
 const catalog = JSON.parse(readFileSync(new URL('../../docs/research/model-catalog.json', import.meta.url), 'utf8'));
 const modelsByProvider = Object.groupBy(catalog.models, model => model.provider);
+const providerNames = {
+  anthropic: 'Anthropic',
+  'openai-codex': 'OpenAI Codex',
+  copilot: 'GitHub Copilot',
+  'opencode-go': 'OpenCode Go',
+  gemini: 'Google Gemini',
+};
+
+test('the guide has no data-testid attributes', async ({ page }) => {
+  await page.goto(path);
+  await expect(page.locator('[data-testid]')).toHaveCount(0);
+});
 
 test('the guide is served, listed in the sitemap, and links to contact and home', async ({ page, request }) => {
   const response = await page.goto(path);
@@ -28,10 +40,11 @@ test('the guide is served, listed in the sitemap, and links to contact and home'
 
 test('all catalog IDs appear once per provider, with evidence or a catalog-only label', async ({ page }) => {
   await page.goto(path);
-  await expect(page.getByTestId(/^provider-/)).toHaveCount(Object.keys(modelsByProvider).length);
+  await expect(page.getByRole('table', { name: / model catalog$/ })).toHaveCount(Object.keys(modelsByProvider).length);
   const priceLabel = `Vendor list price, ${catalog.generated}`;
   for (const [provider, models] of Object.entries(modelsByProvider)) {
-    const table = page.getByTestId(`provider-${provider}`);
+    const table = page.getByRole('table', { name: `${providerNames[provider]} model catalog`, exact: true });
+    await expect(table).toHaveCount(1);
     const groups = table.locator(':scope > tbody');
     const retiring = models.filter(model => model.superseded === true);
     await expect(groups).toHaveCount(retiring.length ? 2 : 1);
@@ -85,8 +98,12 @@ test('all catalog IDs appear once per provider, with evidence or a catalog-only 
 
 test('the guide includes the catalog profile recommendations and worked documentation examples', async ({ page }) => {
   await page.goto(path);
-  await expect(page.getByTestId('model-guide-profiles').getByRole('rowheader')).toHaveText(catalog.role_recommendations.map(profile => profile.role));
-  await expect(page.getByTestId('model-guide-doc-examples').getByRole('heading', { level: 3 })).toHaveText(
+  const profiles = page.getByRole('table', { name: 'Recommended profile pairings', exact: true });
+  await expect(profiles.getByRole('rowheader')).toHaveText(catalog.role_recommendations.map(profile => profile.role));
+  const documentation = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Delegating documentation: worked examples', level: 2, exact: true }),
+  });
+  await expect(documentation.getByRole('heading', { level: 3 })).toHaveText(
     catalog.documentation_delegation_examples.map(example => example.task),
   );
   const hydrogen = page.locator('#model-gemini-gemini-4-hydrogen');
