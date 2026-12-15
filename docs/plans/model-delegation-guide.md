@@ -1,9 +1,9 @@
 # Model delegation guide page
 
-- Issue: pending (open one before the PR)
+- Issue: #33 (PR #35)
 - Branch: `feat/model-delegation-guide` from `origin/master` `708af7e`
-- Related: `feat/sdlc-pipeline-showcase` (homepage pivot). This page is a separate PR so the two don't share files; the homepage links to it after both merge.
-- Status: In progress — research (AGP-2) running
+- Related: `feat/sdlc-pipeline-showcase` (homepage pivot, PR #34). This page is a separate PR so the two don't share files; the homepage links to it after both merge.
+- Status: In review — independent QA passed; awaiting owner merge
 
 ## Spec
 
