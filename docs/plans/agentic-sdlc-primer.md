@@ -58,8 +58,8 @@ Cover at least: what an agent is; what open-weight models are; how orchestration
 
 ## Plan
 
-- [ ] BA (AGP-4): draft copy `docs/content/agentic-sdlc-primer.md` with sources and link checks.
-- [ ] Orchestrator: review copy against evidence and privacy rules.
-- [ ] Coder: build static page, tests, sitemap/smoke entries.
-- [ ] QA (different model family from coder): AC1–AC6 plus fact spot-check.
-- [ ] Owner: approve DRAFT copy, merge.
+- [x] BA (AGP-4): draft copy `docs/content/agentic-sdlc-primer.md` with sources and link checks (77388d8; revisions afa4359, 4a22197, 1dd01b9).
+- [x] Orchestrator: review copy against evidence and privacy rules.
+- [x] Coder: build static page, tests, sitemap/smoke entries (f84339b, 892b594; QA fixes dfe8847, 06aa71d, 69ad83d).
+- [x] QA (different model family from coder): AC1–AC6 plus fact spot-check. First pass @ f5764c0: AC1–AC6 pass with notes; 8 sources supported; minors fixed in dfe8847–69ad83d. Second pass @ 8ad3cba: pass with notes; iteration claims match the section 9 history; the public-artifact check extension weakens no rule and its new test fails on the old script and passes on the new one; 49 Playwright and 9 public-check tests passed. Minors fixed in b4522f9 (FAQ timing claim dropped; trial described precisely; setup-evolution.md added). Orchestrator re-run `npm run test:ci`: 49 passed.
+- [ ] Owner: approve DRAFT copy, merge. Owner approved the setup-history figures and copy on 2026-12-15. Merge last, after the homepage, model guide and guides series. Deferred: the artifact checker skips symlinked directories under guides/ (low risk).
