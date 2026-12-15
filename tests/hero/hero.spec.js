@@ -1,7 +1,12 @@
 import { test, expect } from '@playwright/test';
 
-test('the intro links to the pipeline and updates the page descriptions', async ({ page }) => {
+test('the intro links to the pipeline and the page has matching metadata', async ({ page }) => {
   await page.goto('/');
+  const title = 'Agentic SDLC Specialist | JB Research Solutions, a force multiplier';
+  await expect(page).toHaveTitle(title);
+  for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+    await expect(page.locator(selector)).toHaveAttribute('content', title);
+  }
   const intro = page.getByTestId('intro-section');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   const trace = intro.getByTestId('delegation-trace');
