@@ -64,3 +64,16 @@ The primer's section 9 stays as a short summary and links to `/guides/token-cost
 
 - RED (`51fb1d6`): Built-preview Chromium on port 4183 reported 5 failed and 10 passed. At `tests/guides/series.spec.js:51`, the new assertion expected 0 `data-testid` attributes and received 7 on `/guides/`, 6 on `/guides/risks/`, 20 on `/guides/guardrails/`, 6 on `/guides/self-hosted/`, and 7 on `/guides/token-costs/`.
 - GREEN (`d118992`): Removed all 46 attributes without changing other HTML. The spec uses landmarks, links by name, and existing section anchor IDs. On Node 22.23.5, `npm run test:ci -- --config playwright.preview.4183.config.js` passed: 59 Chromium tests (15 for the series), 8 public-check unit tests, the production build, and `check:public`. No failures or skips. The temporary preview config was removed before commit.
+
+### FIX-39: Container smoke markers
+
+- RED (`1d8b164`): `npm run test:container:script` reported 3 passed and 1 failed. The new check reads each `200` marker from `scripts/check-frontend-container.sh` and compares it to the source Nginx serves. Failure lines:
+  ```text
+  /guides/: data-testid="guides-hub" not found in public/guides/index.html
+  /guides/risks/: data-testid="guide-risks-how-i-help" not found in public/guides/risks/index.html
+  /guides/guardrails/: data-testid="guide-guardrails-how-i-help" not found in public/guides/guardrails/index.html
+  /guides/self-hosted/: data-testid="guide-self-hosted-how-i-help" not found in public/guides/self-hosted/index.html
+  /guides/token-costs/: data-testid="guide-token-costs-how-i-help" not found in public/guides/token-costs/index.html
+  ```
+- GREEN (`e960312`): Switched the hub to its `<h1>Guides</h1>` and the four guides to their existing `id="how-i-help"` anchors. Updated the mocks without adding test IDs to any page. Node 22.23.5 `npm run test:ci -- --config playwright.preview.4186.config.js` passed: 59 Chromium tests, 4 container script unit tests, 8 public-check unit tests, the production build, and `check:public` (8 files). No failures or skips. Removed the temporary config before committing this receipt.
+- Docker 29.8.2 built the release image from `e960312`. `npm run test:container:routes -- 32778` passed: 10 expected `200` responses, including the hub and four guides, and one expected `404` for `/jbr-intentionally-missing-route`.
