@@ -45,6 +45,20 @@ These cannot be verified from public sources. They are published only as "an exa
 | Request-to-release steps, lanes and profiles (section 4) | Owner brief and plan; the repo's CONTRIBUTING.md and AGENTS.md back the gates (separate reviewer, no self-approval, owner merges) | yes (repo files) |
 | Lines in the AGENTS.md section | Paraphrased from this repository's public AGENTS.md and CONTRIBUTING.md | yes |
 
+## Revision 2026-12-15 (owner decisions)
+
+| Claim in copy | Basis | Checked |
+| --- | --- | --- |
+| Section 9 "How this setup has changed" (dates, orchestrator models, profile counts, caps, compression, housekeeping models, trial not kept) | `docs/research/setup-evolution.md` (guides-series worktree, sanitized from the owner's config backups read 2026-12-15). Owner approved publishing it as "an example configuration" on 2026-12-15. No reasons for changes are stated, because the history does not give them | no (owner config) |
+| Orchestrator ran on four models in under a month; loop hard stop went off to on; turn cap 150 to 60 | Same file, "Lessons visible in the history" | no (owner config) |
+| The setup will keep changing; JB Research Solutions helps keep a client's pipeline current | Owner decision 1, `docs/plans/agentic-guides-series.md` | n/a (position statement) |
+| Workflow not tied to these models or providers | Owner decision 2 and series plan ("fully customizable") | n/a |
+| Contracts and NDAs available where needed | Owner decision 4 and series plan | n/a |
+| Assessment about two weeks for one team and one repository; afterwards speed depends mainly on token budget; more budget allows parallel agents and stronger models | Owner decision 4. The two-week figure is already on the homepage offer; the budget sentence is the owner's statement | n/a |
+| Lane names fast path, standard, high-risk | Approved by owner 2026-12-15 (closes open question 2 below) | yes |
+| First person voice | Approved by owner 2026-12-15 (closes open question 6 on voice) | yes |
+| New links: /guides/token-costs/, /guides/self-hosted/, /guides/guardrails/, /guides/pitfalls/, /guides/ | Pages in the series plan; they will 404 until the series merges | n/a |
+
 ## Link checks (fetched 2026-12-15)
 
 All returned content: personality, context-files, skills, memory, fallback-providers, git-worktrees, configuration, configuring-models, delegation, profiles, developer-guide/context-compression-and-caching, https://agents.md/, the Anthropic agents, context-windows and prompt-caching pages, and the OSI open-weights page.

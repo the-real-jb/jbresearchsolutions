@@ -4,7 +4,7 @@
 
 ## 1. What an agent is
 
-An agent is an AI model that decides its own next steps and uses tools, such as a code editor or a test runner, to finish a task.
+An agent is an artificial intelligence (AI) model that decides its own next steps and uses tools, such as a code editor or a test runner, to finish a task.
 
 A chatbot answers a question. An agent is given a goal, looks at a codebase, runs commands, reads the results and tries again. Anthropic's engineering team draws the line this way: [workflows](https://www.anthropic.com/engineering/building-effective-agents) run the model through code paths you wrote in advance, while agents let the model direct its own process and tool use.
 
@@ -28,7 +28,7 @@ An orchestration layer is the software that assigns work to agents, gives each t
 
 I use [Hermes Agent](https://hermes-agent.nousresearch.com/docs), an open-source agent runtime. Three of its features do most of the work:
 
-- **Profiles.** Each agent is a [separate profile](https://hermes-agent.nousresearch.com/docs/user-guide/profiles) with its own model, settings, persona file, memory and skills. A QA agent and a coding agent do not share a head.
+- **Profiles.** Each agent is a [separate profile](https://hermes-agent.nousresearch.com/docs/user-guide/profiles) with its own model, settings, persona file, memory and skills. A quality assurance (QA) agent and a coding agent do not share a head.
 - **Delegation.** The orchestrating agent can [hand a task to a subagent](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation). The subagent starts with a fresh conversation, and only its final summary returns to the orchestrator.
 - **Worktrees.** A [git worktree](https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees) is a second checkout of the same repository. Giving each writing agent its own means parallel work does not collide.
 
@@ -64,7 +64,7 @@ This is a hypothetical team, not a claim that every project needs ten profiles. 
 | Scout | Read-only reconnaissance of the codebase | Fast, low cost (GLM 5.3 Flash) | File lists and findings | Change files |
 | Analyst | Turns a request into requirements and acceptance criteria | Balanced (Claude Sonnet 5.5) | Spec and open questions | Decide scope changes |
 | Architect | Designs the approach and its trade-offs | Frontier (Claude Opus 5.5) | Design note and risks | Write production code |
-| Designer | Interface and interaction design, accessibility | Balanced, strong with images | Layout and states | Ship UI untested at narrow widths |
+| Designer | Interface and interaction design, accessibility | Balanced, strong with images | Layout and states | Ship an interface untested at narrow widths |
 | Coder | Implements the change in an isolated worktree | Code-specialized or balanced (GPT-6.2 Sol) | A branch and test results | Review or merge its own work |
 | QA | Verifies against the acceptance criteria | Balanced, different family from the coder (Claude Sonnet 5.5) | Pass or fail with evidence | Fix what it is judging |
 | Security reviewer | Looks for exposed secrets, weakened checks, risky permissions | Frontier, different family from the coder | Findings with severity | Waive a finding |
@@ -155,10 +155,29 @@ Methods, with an example configuration (December 2026):
 
 None of this promises a specific saving. It keeps the work proportionate.
 
+Full breakdown: [where tokens go and how to cut them](/guides/token-costs/). Hard limits are one kind of guardrail; the [guardrails guide](/guides/guardrails/) covers the rest. None of this workflow is tied to these models or providers, and the [self-hosted guide](/guides/self-hosted/) shows how to run it on your own hardware.
+
+### How this setup has changed
+
+This is an example configuration (December 2026), and it has moved quickly. The history, from my own configuration backups:
+
+- **August 2026.** About 1,350 unused skills were set aside. The skill index in the system prompt fell from about 81,000 to about 1,800 tokens.
+- **November 20.** One agent did everything, with no delegation. The orchestrator was Gemini 4 Carbon, with four fallbacks. The turn cap was 150, the loop hard stop was off, and compression started at 30% of the window. Housekeeping used Gemini 2.5 models and free-tier OpenCode Go models.
+- **December 1.** The orchestrator became GPT-6.2 Sol, with four specialist profiles (analyst, architect, coder, QA). Compression moved to 50%, protecting the last 16 messages, and bulky tool output was pruned after about 24,000 tokens. The turn cap was still 150.
+- **December 7.** The orchestrator became Gemini 4 Neon. The turn cap was cut to 60 and the loop hard stop was switched on.
+- **December 10.** A trial of a model-map backend with a 250-iteration cap was not kept.
+- **December 15 (current).** The orchestrator is Claude Opus 5.5, with five profiles (a scout was added), isolated git worktrees and an 80-iteration cap per subagent. Compression thresholds are set per model, with an earlier trigger for the most expensive ones. Housekeeping moved from free-tier models to paid small models.
+
+In under a month the orchestrator ran on four different models, loop hard stops went from off to on, and the turn cap went from 150 to 60. Expect this setup to keep changing as models and capabilities change.
+
+That is where JB Research Solutions helps: keeping a client's pipeline current in an ecosystem that changes month to month.
+
 ## 10. FAQ
 
+Short answer: agents work on your code under rules you set, a person approves every release, and the assessment settles the details below.
+
 **Does my code or data go to a model vendor?**
-Agents send the text they are working on to the model provider you choose. Which providers, and what stays off limits, is set in the assessment, along with a repository check for secrets and personal data before any agent touches it.
+Agents send the text they are working on to the model provider you choose. Which providers, and what stays off limits, is set in the assessment, along with a repository check for secrets and personal data before any agent touches it. Contracts and non-disclosure agreements (NDAs) are available where needed.
 
 **Which models do you use?**
 A mix by job, from several vendors, and including open-weight models where they fit. The [model routing guide](/guides/model-routing/) shows current examples. Models change quickly, so the setup is designed to swap them.
@@ -167,12 +186,12 @@ A mix by job, from several vendors, and including open-weight models where they 
 With the methods in section 9 and the hard limits that go with them. I will not quote a price here; the assessment gives you a scoped figure.
 
 **Will it work with our stack?**
-Agents work through git, a terminal and your existing test commands, so most mainstream stacks fit. The assessment checks yours: language, test coverage, CI and release process.
+Agents work through git, a terminal and your existing test commands, so most mainstream stacks fit. The assessment checks yours: language, test coverage, continuous integration (CI) and release process.
 
 **How long does setup take?**
-The Pipeline Assessment takes about two weeks for one team and one repository. Anything beyond that is scoped after the assessment.
+The Pipeline Assessment takes about two weeks for one team and one repository. After that, delivery speed depends mainly on the token budget you are willing to spend, more than on calendar time. A larger budget allows more agents to work in parallel and stronger models on harder jobs.
 
 **What do we own afterwards?**
 The instruction files, profile definitions, specs, plans and documentation live in your repository and your accounts, in plain text. The agent runtime and the models are separate tools you can replace.
 
-[Plan your pipeline](/#contact) · [Model routing guide](/guides/model-routing/) · [The pipeline overview](/#pipeline)
+[Plan your pipeline](/#contact) · [Model routing guide](/guides/model-routing/) · [Common pitfalls](/guides/pitfalls/) · [All guides](/guides/) · [The pipeline overview](/#pipeline)
