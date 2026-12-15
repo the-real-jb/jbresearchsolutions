@@ -32,7 +32,7 @@ I use [Hermes Agent](https://hermes-agent.nousresearch.com/docs), an open-source
 - **Delegation.** The orchestrating agent can [hand a task to a subagent](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation). The subagent starts with a fresh conversation, and only its final summary returns to the orchestrator.
 - **Worktrees.** Git tracks changes to files over time. A [git worktree](https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees) is a second checkout of the same repository. Giving each writing agent its own means parallel work does not collide.
 
-For the SDLC this means small, scoped jobs, evidence returned from each job, and parallel work where tasks do not depend on each other.
+For the SDLC this means small, scoped jobs, evidence returned from each job, and parallel work where tasks do not depend on each other. The pipeline is set up once and then refined continuously, as section 4 explains.
 
 ## 4. From request to release: how a feature moves through the team
 
@@ -58,6 +58,17 @@ This conversation shows how I requested this primer and how the work was assigne
 In the trading platform, each plan records the red run and the green run as receipts, and a checkbox is ticked only when both are on record. The same habit tests the checking scripts themselves: run the checker against a scratch fixture, show it failing before the fix and passing after. Changes integrate on a staging branch that deploys to a staging environment. Only reviewed pull requests (proposals to merge code changes) move staging to production, and only after the full regression gate (tests that must pass to show existing behavior still works). The general technique has a name, [test-driven development](https://martinfowler.com/bliki/TestDrivenDevelopment.html): write a test, write the code until it passes, then tidy.
 
 The same pattern applies to an uploaded specification: parse, classify, delegate, collect evidence, stop at the gate.
+
+### Iterate on the process, not just the code
+
+The pipeline itself is tuned after every few features, and small tweaks are expected.
+
+- Review what each feature cost and where agents stalled or got stuck.
+- Adjust lanes, gates, model routing, persona rules and caps based on that.
+- Change one thing at a time and keep what the evidence supports.
+- Treat the process documents (AGENTS.md, plans, the active-work dashboard) as living files the agents update.
+
+My own setup shows it: one agent became five specialist profiles, the turn cap went from 150 to 60, the loop hard stop was switched on, compression moved to per-model thresholds, and a 250-iteration trial was dropped. The dates are in the [setup history in section 9](#token-costs).
 
 ## 5. A full agentic dev team
 
@@ -136,6 +147,7 @@ Used well, agents make delivery more traceable and more repeatable; they do not 
 - **Merged-base builds.** The trading platform also builds the actual merged staging base, because two changes that each pass on their own can still break together.
 - **Off by default for anything that places orders.** Features that can spend money or place orders ship behind an operator-enabled flag that is off by default.
 - **Faster recovery from failed checks.** An agent can read the failing output, propose a bounded repair and rerun the affected tests, then escalate if it stays unclear.
+- **The process improves too.** The pipeline is reviewed and adjusted as features ship, so lanes, caps and rules get better with use.
 - **Documentation that stays current.** A docs profile updates guides in the same change as the code.
 
 **Honest limits:**
@@ -201,7 +213,10 @@ Agents work through git, a terminal and your existing test commands, so most mai
 **How long does setup take?**
 The Pipeline Assessment takes about two weeks for one team and one repository. After that, delivery speed depends mainly on the token budget you are willing to spend, more than on calendar time. A larger budget allows more agents to work in parallel and stronger models on harder jobs.
 
+**Will the process change after setup?**
+Yes. Expect tweaks, especially in the first weeks and whenever models change. That ongoing tuning is part of how I help.
+
 **What do we own afterwards?**
 The instruction files, profile definitions, specs, plans and documentation live in your repository and your accounts, in plain text. The agent runtime and the models are separate tools you can replace.
 
-[Plan your pipeline](/#contact) · [Model routing guide](/guides/model-routing/) · [Common pitfalls](/guides/pitfalls/) · [All guides](/guides/) · [The pipeline overview](/#pipeline)
+[Plan your pipeline](/#contact) · [Model routing guide](/guides/model-routing/) · [Risks](/guides/risks/) · [All guides](/guides/) · [The pipeline overview](/#pipeline)

@@ -59,7 +59,18 @@ These cannot be verified from public sources. They are published only as "an exa
 | Pipeline Assessment: fixed-scope review of one team's SDLC and one repository, about two weeks, written pipeline blueprint; afterwards a larger token budget allows parallel agents and stronger models | Owner brief and owner decision 4; the homepage offer describes the two-week assessment | n/a (service description and owner's delivery guidance) |
 | Lane names fast path, standard, high-risk | Approved by owner 2026-12-15 (closes open question 2 below) | yes |
 | First person voice | Approved by owner 2026-12-15 (closes open question 6 on voice) | yes |
-| New links: /guides/token-costs/, /guides/self-hosted/, /guides/guardrails/, /guides/pitfalls/, /guides/ | Pages in the series plan; they will 404 until the series merges | n/a |
+| New links: /guides/token-costs/, /guides/self-hosted/, /guides/guardrails/, /guides/risks/ (renamed from pitfalls), /guides/ | Pages in the series plan; they will 404 until the series merges | n/a |
+
+## Revision 2026-12-15 (iteration theme, AGP-11)
+
+Owner decisions 2026-12-15: iteration on the process is a highlighted theme; the Pitfalls guide is renamed Risks (/guides/risks/); setup-history figures and the rest of the copy are owner-approved 2026-12-15.
+
+| Claim in copy | Basis | Checked |
+| --- | --- | --- |
+| Section 4 "Iterate on the process, not just the code": one agent became five specialist profiles; turn cap 150 to 60; loop hard stop on; compression per-model thresholds; 250-iteration trial dropped | Section 9 "How this setup has changed" rows (Nov 20, Dec 1, Dec 7, Dec 10, Dec 15) and `docs/research/setup-evolution.md`. No reasons for changes are claimed | no (owner config; approved 2026-12-15) |
+| The pipeline is tuned after every few features; small tweaks expected; review cost and stalls, change one thing at a time, process documents are living files | Owner decision (a) 2026-12-15; position statement, not a measurement | n/a |
+| Section 3, section 8 and FAQ echoes (set up once then refined; "The process improves too"; "Will the process change after setup?") | Same owner decision and the setup-history rows above | n/a |
+| Setup-history figures and copy | Owner-approved 2026-12-15 | yes |
 
 ## Revision 2026-12-15 (test-first workflow, AGP-4-TDD)
 
