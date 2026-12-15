@@ -28,13 +28,13 @@ Static page `public/guides/model-routing/index.html` (same pattern and styleshee
 2. "How to choose" — four plain rules: match depth to blast radius; use the cheapest model that reliably passes for high-volume work; give the reviewer a different model family from the author; set a fallback from a different provider.
 3. "Profiles and the models they use" — table: profile, job, primary (model · provider), fallback (different provider), why.
 4. "Delegating documentation: worked examples" — 5–7 cards: task, send it to, alternative, why, what you give up.
-5. "Every model, by provider" — one table per provider (`data-testid="provider-<slug>"`): model id, tier, good at, tradeoff, typical profiles, source link. Account-dependent models marked.
+5. "Every model, by provider" — one captioned table per provider: model id, tier, good at, tradeoff, typical profiles, source link. Account-dependent models marked.
 6. Footer: catalog date and Hermes commit, "Plan your pipeline" link to `/#contact`, back link to `/`.
 
 ### Acceptance criteria
 
 - AC1: Page returns 200 at `/guides/model-routing/` in preview and in the container smoke check; listed in sitemap.
-- AC2: Every model in the research JSON for the five providers appears exactly once in its provider table; a test compares the rendered ids to the JSON.
+- AC2: Every model in the research JSON for the five providers appears exactly once in its provider table; a test locates each table by role and caption and compares the rendered IDs to the JSON. The guide renders no `data-testid` attributes (empty allowlist).
 - AC3: Every "good at" claim has a source link or the "Hermes catalog only" label.
 - AC4: Tables are real `<table>` with captions and `scope` headers; usable at 390px without page-level horizontal overflow (tables scroll inside a labelled, focusable region); contrast test passes.
 - AC5: `npm run check:public` passes; no "James", "Bolding", private name or private paths in built output.
@@ -52,3 +52,9 @@ Static page `public/guides/model-routing/index.html` (same pattern and styleshee
 - [x] QA: independently re-check the catalog and renderer fixes (see next line).
 - [x] QA re-check (claude-sonnet) @ a0fc014: D1–D8 resolved; 6 changed rows re-verified against live sources; own test:ci 51 Playwright + 8 unit passed; public-safety grep clean. Minor R1 (own price repeated in tradeoff text) fixed by the orchestrator in the follow-up commit: own-price phrases removed from 9 tradeoffs, comparisons to other models kept; regenerated; `npm run test:ci` 51 passed, 0 failed, 0 skipped.
 - [ ] Owner: approve copy, merge.
+
+## Test IDs (owner rule 2026-12-15)
+
+- RED: The model-routing spec on Node 22 with built preview on port 4182 reported 1 failed and 6 passed. `locator('[data-testid]')`: `Expected: 0`, `Received: 7`. The caption-based catalog parity and heading-based example tests already passed.
+- GREEN: Full `npm run test:ci` on Node 22 with built preview on port 4182 passed: 52 Playwright tests and 8 public-check unit tests, 0 failures and 0 skips. `check:model-guide`, the production build, and `check:public` passed. All catalog model IDs still appear exactly once per provider.
+- Removed seven test IDs: `model-guide-profiles`, `model-guide-doc-examples`, `provider-anthropic`, `provider-openai-codex`, `provider-copilot`, `provider-opencode-go`, and `provider-gemini`. Kept fragment anchors and ARIA references unchanged.
