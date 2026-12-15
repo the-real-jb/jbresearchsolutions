@@ -108,7 +108,7 @@ const Contact = () => {
             ))}
           </dl>
         </div>
-        <form onSubmit={handleSubmit} className="journal-form space-y-4">
+        <form data-testid="contact-us-form" onSubmit={handleSubmit} className="journal-form space-y-4">
 
           {/* Name */}
           <div className="space-y-1">
