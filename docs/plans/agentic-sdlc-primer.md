@@ -1,9 +1,9 @@
 # Agentic SDLC primer page
 
-- Issue: pending (open one before the PR)
+- Issue: #37
 - Branch: `feat/agentic-sdlc-primer` from `origin/master` `708af7e`
 - Related: `feat/sdlc-pipeline-showcase` (homepage pivot, QA passed), `feat/model-delegation-guide` (model catalog page). Separate PR; cross-links added once all three merge.
-- Status: In progress — copy research (AGP-4)
+- Status: In review; independent QA passed; merge last, after the guides series
 
 ## Spec
 
