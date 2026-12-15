@@ -183,7 +183,7 @@ Deferred, not rejected: a generic session-handoff skill (S), a claim-verificatio
 
 ## Handoff
 
-Base/head SHA: to be filled by the orchestrator. Verification: docs only; run `git diff --check` and check local links. Owner-only decisions: approve the TDD text, decide on the optional test ID format test, decide whether rules should live as files under `.agents/rules/`.
+Base `708af7e`. Commits: `3406450` (owner test-ID rule in the locator contract), `331367a` (this assessment), `38e82ba` (CONTRIBUTING test-first section and step 3), `e786eb2` (RED/GREEN plan template), `a1c98d4` (AGENTS.md: test-first, plain language, targeted test IDs; owner-authorized 2026-12-15). No RED needed: docs-only. Verification: `git diff --check` passed; the two new anchors (`#test-first-changes`, `#when-to-add-a-test-id-owner-rule-2026-12-15`) resolve to their headings. Owner approved the TDD text and the AGENTS.md edit on 2026-12-15. Deferred: bug issue form, read-only QA line, optional test-ID format test, generator drift check, rules as files under `.agents/rules/`, and shrinking the homepage's inherited section-wrapper test IDs (follow-up after #34 merges).
 
 ---
 
