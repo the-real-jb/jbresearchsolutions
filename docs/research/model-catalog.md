@@ -28,15 +28,15 @@ gpt-6.3-astra, gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-sol, gpt-6.1-terra, gpt-6-ast
 
 ## Role recommendations (primary / different-provider fallback)
 
-| Role | Primary | Fallback | Check against owner setup |
+| Role | Primary | Fallback | Notes |
 | --- | --- | --- | --- |
-| orchestrator | claude-opus-5-5 (anthropic) | gpt-6.2-sol (openai-codex) | Agrees. Anthropic keeps Fable 5.2 for when Opus 5.5 at higher effort falls short. |
-| scout | glm-5.3-flash (opencode-go) | claude-haiku-5-5 (anthropic) | Agrees. |
-| analyst/BA | claude-sonnet-5-5 (anthropic) | gpt-6.1-terra (openai-codex) | Agrees. |
-| architect | claude-opus-5-5 (anthropic) | gemini-4-carbon (gemini) | Agrees. Alternate fallback gpt-6.2-astra. |
-| coder | gpt-6.2-sol (openai-codex) | claude-sonnet-5-5 (anthropic) | Agrees. gpt-6.2-astra is the vendor step up for long-horizon jobs. |
-| qa | claude-sonnet-5-5 (anthropic) | gemini-4-neon (gemini) | Agrees. Independence from the coder's family is a judgment call, not a vendor claim. |
-| docs | claude-sonnet-5-5 (anthropic) | gpt-6-luna (openai-codex) | Owner has no docs profile; this is a proposal. |
+| orchestrator | claude-opus-5-5 (anthropic) | gpt-6.2-sol (openai-codex) | Anthropic keeps Fable 5.2 for when Opus 5.5 at higher effort falls short. |
+| scout | glm-5.3-flash (opencode-go) | claude-haiku-5-5 (anthropic) | |
+| analyst/BA | claude-sonnet-5-5 (anthropic) | gpt-6.1-terra (openai-codex) | |
+| architect | claude-opus-5-5 (anthropic) | gemini-4-carbon (gemini) | Alternate fallback gpt-6.2-astra. |
+| coder | gpt-6.2-sol (openai-codex) | claude-sonnet-5-5 (anthropic) | gpt-6.2-astra is the vendor step up for long-horizon jobs. |
+| qa | claude-sonnet-5-5 (anthropic) | gemini-4-neon (gemini) | Independence from the coder's family is a judgment call, not a vendor claim. |
+| docs | claude-sonnet-5-5 (anthropic) | gpt-6-luna (openai-codex) | |
 
 ## Documentation delegation examples
 

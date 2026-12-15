@@ -1870,7 +1870,6 @@
         "provider": "openai-codex"
       },
       "rationale": "Anthropic names Opus 5.5 its default for long-running agentic work; GPT-6.2 Sol is OpenAI's agents-at-scale model on a different provider.",
-      "owner_setup_check": "Agrees with owner setup. Anthropic reserves Fable 5.2 for cases where Opus 5.5 at higher effort falls short.",
       "fallback_note": "gpt-6.2-sol is account-discovered; gpt-6-sol is the always-listed fallback."
     },
     {
@@ -1883,8 +1882,7 @@
         "model": "claude-haiku-5-5",
         "provider": "anthropic"
       },
-      "rationale": "Z.ai positions Flash as frontier-class at $0.15/$0.50 per MTok with 1M context; Haiku 5.5 is Anthropic's fastest, aimed at extraction and routing.",
-      "owner_setup_check": "Agrees with owner setup."
+      "rationale": "Z.ai positions Flash as frontier-class at $0.15/$0.50 per MTok with 1M context; Haiku 5.5 is Anthropic's fastest, aimed at extraction and routing."
     },
     {
       "role": "analyst/BA",
@@ -1897,7 +1895,6 @@
         "provider": "openai-codex"
       },
       "rationale": "Anthropic calls Sonnet 5.5 its best speed/intelligence mix; OpenAI describes Terra as strong at clear, natural writing.",
-      "owner_setup_check": "Agrees with owner setup (owner fallback list omits Terra; gpt-6-luna is cheaper but a lower tier).",
       "fallback_note": "gpt-6.1-terra is account-discovered."
     },
     {
@@ -1910,8 +1907,7 @@
         "model": "gemini-4-carbon",
         "provider": "gemini"
       },
-      "rationale": "Opus 5.5 is Anthropic's default for knowledge work; Google positions Carbon for the hardest long-horizon, verification-heavy work, giving a third-family second opinion.",
-      "owner_setup_check": "Agrees with owner setup. Alternate fallback: gpt-6.2-astra (openai-codex, account-discovered)."
+      "rationale": "Opus 5.5 is Anthropic's default for knowledge work; Google positions Carbon for the hardest long-horizon, verification-heavy work, giving a third-family second opinion."
     },
     {
       "role": "coder",
@@ -1923,8 +1919,7 @@
         "model": "claude-sonnet-5-5",
         "provider": "anthropic"
       },
-      "rationale": "OpenAI calls Sol its go-to model for coding through agents; GitHub lists it for advanced, efficient complex coding. Sonnet 5.5 is a cross-family fallback.",
-      "owner_setup_check": "Agrees with owner setup. For long-horizon autonomous jobs, gpt-6.2-astra is the vendor-recommended step up."
+      "rationale": "OpenAI calls Sol its go-to model for coding through agents; GitHub lists it for advanced, efficient complex coding. Sonnet 5.5 is a cross-family fallback."
     },
     {
       "role": "qa",
@@ -1936,8 +1931,7 @@
         "model": "gemini-4-neon",
         "provider": "gemini"
       },
-      "rationale": "Different family from the coder is the point of QA; Google positions Neon for repository-wide debugging; Sonnet 5.5 pairs speed with strong reasoning.",
-      "owner_setup_check": "Agrees with owner setup; the independence argument is a judgment call, not a vendor claim."
+      "rationale": "Different family from the coder is the point of QA; Google positions Neon for repository-wide debugging; Sonnet 5.5 pairs speed with strong reasoning."
     },
     {
       "role": "docs",
@@ -1949,8 +1943,7 @@
         "model": "gpt-6-luna",
         "provider": "openai-codex"
       },
-      "rationale": "Anthropic describes current Claude models as strong at engaging, human-like responses (family-wide, not specific to Sonnet 5.5); Luna is OpenAI's most efficient GPT-6 tier for focused high-volume tasks.",
-      "owner_setup_check": "Owner setup names no docs profile; this is a proposal. Use a different-family model to review what the writer produced."
+      "rationale": "Anthropic describes current Claude models as strong at engaging, human-like responses (family-wide, not specific to Sonnet 5.5); Luna is OpenAI's most efficient GPT-6 tier for focused high-volume tasks."
     }
   ],
   "documentation_delegation_examples": [
