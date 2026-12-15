@@ -9,6 +9,11 @@
 - Scope and affected pages or behavior:
 - Non-goals and public/privacy constraints:
 - Decisions and any blocking questions:
+- Risks (see [Consider the risks of every decision](../../CONTRIBUTING.md#consider-the-risks-of-every-decision)):
+  - If we do this: <risk> -> <impact> -> <how it is reduced or detected>
+  - What else this change touches: <pages, links, tests, generated files, build, contact flow, docs>
+  - If it breaks: <what fails, who notices, which check catches it, how to roll back>
+  - In combination: <other PRs, merge order, model or provider changes, content changes landing together>
 - Acceptance criteria: list observable outcomes, including an error or keyboard path where relevant.
   Each criterion maps to one check named in the Plan.
 

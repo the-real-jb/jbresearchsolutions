@@ -34,6 +34,17 @@ If an agent is unsure whether a decision is trivial, it treats the decision as t
 
 Record each decision that is not obvious from the diff in the PR body or the issue, with a one-line reason, so the owner can review it later. Chat transcripts and local notes are not the record.
 
+### Consider the risks of every decision
+
+Before making or recommending a decision, trivial or not, ask four questions and let the answers shape the choice:
+
+1. **If we do this, what could go wrong?** Name the risks of the action itself: what the visitor sees, what a check stops proving, what becomes public.
+2. **If we change this, what else changes?** Name what depends on the thing being changed: other pages and links, tests and their locators, generated files, the build, the container, the contact flow, the docs that describe it.
+3. **If it breaks, what is affected?** Name the failure's blast radius and how anyone would notice: which pages or flows fail, whether a check would catch it, and how to roll back.
+4. **If several things happen together, what then?** Consider combinations, such as two PRs that each pass but break together, a merge out of order that leaves links to missing pages, or a model or provider change at the same time as a copy change.
+
+Scale the answer to the decision. A trivial choice needs a line in your head; a scoped change needs a short **Risks** entry in the plan or PR (each risk, its impact, and how it is reduced or detected); an owner decision gets the options, their risks and a recommendation. If a risk can't be reduced inside the scope, record it as an unresolved risk in the PR rather than leaving it out.
+
 ### Review findings
 
 Verify each AI or human finding against the code or tests before acting on it. Fix a finding in the PR when it is a defect in the changed code or blocks an acceptance criterion. Never defer a public-disclosure, credential or weakened-check finding; fix it before pushing again. Defer any other valid finding to a follow-up issue when it is not a defect in the changed code and does not block an acceptance criterion. The issue states the problem with evidence, links the PR and finding, suggests a fix, and sets acceptance criteria; it is public, so write it under the public release check. Reply on the PR with the disposition and the issue link. Decline an invalid finding with the evidence. Do not weaken a check or criterion to clear a finding.
