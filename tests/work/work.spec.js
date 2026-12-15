@@ -6,11 +6,12 @@ test('all three engagements and the contact recovery case study are accessible',
   await expect(offers.getByRole('article')).toHaveCount(3);
   for (const offer of ['Release QA Sprint', 'Playwright + CI Starter', 'AI Coding-Agent Evaluation']) {
     await expect(offers.getByRole('heading', { name: offer, exact: true })).toBeVisible();
-    await expect(offers.getByRole('link', { name: 'Ask about ' + offer })).toHaveAttribute('href', /^mailto:/);
+    await expect(offers.getByRole('link', { name: 'Ask about ' + offer })).toHaveAttribute('href', `mailto:jb@jbresearchsolutions.com?subject=${encodeURIComponent(offer + ' inquiry')}`);
   }
   const work = page.getByTestId('selected-work-section');
-  await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(4);
-  await work.getByRole('link', { name: 'Read the contact recovery case study' }).click();
+  await expect(work.getByRole('link', { name: /^Read the .+ case study$/, includeHidden: true })).toHaveCount(4);
+  await work.getByRole('tab', { name: 'Contact recovery' }).click();
+  await work.getByTestId('selected-work-record-contact-recovery').getByRole('link', { name: 'Read the contact recovery case study' }).click();
   await expect(page).toHaveURL(/\/work\/contact-recovery\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The site was up. Inquiries weren’t getting through.');
   await expect(page.getByText(/not delivery for every future inquiry/)).toBeVisible();
@@ -37,17 +38,18 @@ for (const width of [320, 390, 1440]) {
   test(`case files stay readable and link to contact at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 840 });
     await page.goto('/');
-    await page.getByRole('link', { name: 'See Sample Work' }).click();
+    await page.getByTestId('intro-section').getByRole('link', { name: 'See selected work' }).click();
     const selectedWork = page.getByTestId('selected-work-section');
     await expect(selectedWork.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
-    for (const [name, path, title] of [
-      ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
-      ['architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
-      ['contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
-      ['OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
+    for (const [tab, name, path, title] of [
+      ['Agent-assisted SDLC', 'agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
+      ['Architecture', 'architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
+      ['Contact recovery', 'contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
+      ['OBD lab', 'OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
     ]) {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await selectedWork.getByRole('link', { name: `Read the ${name} case study` }).click();
+      await selectedWork.getByRole('tab', { name: tab, exact: true }).click();
+      await selectedWork.getByTestId(`selected-work-record-${path}`).getByRole('link', { name: `Read the ${name} case study` }).click();
       await expect(page).toHaveURL(new RegExp(`/work/${path}/$`));
       await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -56,5 +58,30 @@ for (const width of [320, 390, 1440]) {
       await expect(page.getByRole('heading', { name: 'Let’s talk about your next release.' })).toBeInViewport();
       await page.goto('/#work');
     }
+  });
+}
+
+for (const width of [320, 1440]) {
+  test(`case page status marks pair color with a visible icon at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 840 });
+    let marks = 0;
+    for (const path of ['agentic-sdlc', 'architecture-reference', 'contact-recovery', 'obd-lab']) {
+      await page.goto(`/work/${path}/`);
+      const sizes = await page.locator('.status').evaluateAll(nodes => nodes.map(node => {
+        const icon = node.querySelector('svg');
+        if (!icon) return null;
+        const box = icon.getBoundingClientRect();
+        return [Math.round(box.width), Math.round(box.height)];
+      }));
+      marks += sizes.length;
+      for (const size of sizes) {
+        expect(size, `${path}: each status mark needs an icon`).not.toBeNull();
+        expect(size[0], `${path}: icon width`).toBeGreaterThanOrEqual(12);
+        expect(size[0], `${path}: icon width`).toBeLessThanOrEqual(24);
+        expect(size[1], `${path}: icon height`).toBeGreaterThanOrEqual(12);
+        expect(size[1], `${path}: icon height`).toBeLessThanOrEqual(24);
+      }
+    }
+    expect(marks, 'case pages render status marks').toBeGreaterThan(0);
   });
 }

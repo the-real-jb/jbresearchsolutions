@@ -8,7 +8,7 @@ const standalone = '/work/architecture-reference/explorer/';
 
 test('interactively compares the symptom and repair and supports keyboard inspection', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Follow the repair' }).click();
+  await page.getByTestId('selected-work-section').getByRole('link', { name: 'Follow the repair step by step' }).click();
   const progression = page.getByTestId('repair-progression-section');
   await expect(progression.getByRole('heading', { name: 'Start with the user need' })).toBeInViewport();
   await progression.getByRole('link', { name: /Explore the before and after/ }).click();

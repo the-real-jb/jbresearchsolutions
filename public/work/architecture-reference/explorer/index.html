@@ -3,37 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
 <title>Architecture explorer | JB Research Solutions</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:light;--bg:#f7f7fb;--surface:#fff;--ink:#1d2037;--muted:#47516b;--border:#cdd1e7;--accent:#303d98;--pill:#eef0fc}
-:root[data-theme=dark]{color-scheme:dark;--bg:#151a2f;--surface:#202741;--ink:#f0f2ff;--muted:#cbd1e9;--border:#606a8c;--accent:#c0cbff;--pill:#293258}
+:root{color-scheme:dark;--bg:#12140f;--surface:#1a1d16;--ink:#ece7da;--muted:#bdb8a8;--border:#3a4032;--edge:#7d8670;--accent:#6fd3be;--pill:#2d3226}
 body{background:var(--bg);color:var(--ink);margin:0;padding:clamp(.75rem,3vw,2rem);font:1rem/1.55 system-ui,sans-serif}
+body[data-embed]{padding:.75rem}
+body[data-embed] main{max-width:900px}
+body[data-embed] .detail{margin-top:.5rem}
 main{max-width:1000px;margin:auto}
 h1,h2,p,figure{margin:0}
 h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.2}
 h2{font-size:1.15rem}
 p,figcaption{color:var(--muted)}
 a{color:var(--accent)}
-.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.045em;margin:.55rem 0 .3rem}
+.eyebrow{font-size:.875rem;margin:.55rem 0 .3rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .lead{max-width:68ch;margin:.45rem 0 1rem}
 [hidden]{display:none!important}
 .controls,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
-.controls{padding:.65rem;border:1px solid var(--border);background:var(--surface);border-radius:.55rem}
+.controls{padding:.65rem;border:1px solid var(--border);background:var(--surface);border-radius:16px}
 .tools{margin:.65rem 0;font-size:.9rem}
-button,select,input,summary{padding:.4rem .6rem;min-height:2.55rem;border:1px solid var(--border);border-radius:.25rem;background:var(--pill);color:var(--ink);font:inherit}
+button,select,input,summary{padding:.4rem .6rem;min-width:44px;min-height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--pill);color:var(--ink);font:inherit}
 button,summary{cursor:pointer}
 button[aria-pressed=true]{border:2px solid var(--accent);padding:calc(.4rem - 1px) calc(.6rem - 1px);font-weight:750}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.portfolio-back{display:inline-flex;align-items:center;min-height:44px}
 .grid{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
-figure,.detail,.ledger{background:var(--surface);border:1px solid var(--border);border-radius:.35rem;padding:.7rem;min-width:0}
+figure,.detail,.ledger{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:.7rem;min-width:0}
 figcaption{font-weight:750;margin-bottom:.45rem}
-.viewport{overflow:auto;background:#161b36;border-radius:.25rem;margin-bottom:.5rem}
-svg{display:block;width:var(--zoom,100%);height:auto}
-.node rect{fill:#273257;stroke:#91a3ee;stroke-width:1.4}
-.node text{fill:white;font:700 15px system-ui,sans-serif;pointer-events:none}
-.node:hover rect,.node:focus rect,.node[aria-pressed=true] rect{stroke:#ffda95;stroke-width:2.8}
+.viewport{overflow:auto;background:#0f110d;border-radius:10px;margin-bottom:.5rem}
+svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
+.node rect{fill:#23271e;stroke:#7d8670;stroke-width:1.4}
+.node text{fill:#ece7da;font:700 19px system-ui,sans-serif;pointer-events:none}
+.node:hover rect,.node:focus rect,.node[aria-pressed=true] rect{stroke:#6fd3be;stroke-width:2.8}
 .node{cursor:pointer}
 .detail,.ledger{margin-top:.75rem}
 .detail p{margin:.25rem 0;max-width:70ch}
@@ -46,7 +51,7 @@ svg{display:block;width:var(--zoom,100%);height:auto}
 </head>
 <body>
 <main>
-<a class="portfolio-back" href="/work/architecture-reference/">← Architecture case study</a>
+<a class="portfolio-back" href="/work/architecture-reference/">Architecture case study</a>
 <p class="eyebrow">Private full-stack product / Public walkthrough</p>
 <h1>Architecture explorer</h1>
 <p class="lead">A public reconstruction of one scanner workflow, not the app’s internal architecture. Switch views or inspect a node to follow the change from user need to QA evidence.</p>
@@ -62,7 +67,6 @@ svg{display:block;width:var(--zoom,100%);height:auto}
 <output id="zoom-readout" aria-live="polite">100%</output>
 <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
 <button type="button" id="zoom-fit">Fit</button>
-<label>Theme <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
 <button type="button" id="download-svg">Download diagrams</button>
 <button type="button" id="print-btn">Print</button>
 </div>
@@ -100,13 +104,13 @@ function diagram(key){
  const m=model[key],figure=document.createElement('figure'),label=document.createElement('figcaption');label.textContent=m.title;figure.append(label);
  const frame=document.createElement('div');frame.className='viewport';figure.append(frame);
  const svg=make('svg',{viewBox:'0 0 360 229',role:'group','aria-label':m.title});
- svg.append(make('rect',{width:360,height:229,fill:'#161b36'}));
+ svg.append(make('rect',{width:360,height:229,fill:'#0f110d'}));
  const path=key==='before'?'M72 58C276 72 86 104 279 114S86 183 275 194 M280 58C84 86 278 118 80 194':'M180 50V195';
- svg.append(make('path',{d:path,fill:'none',stroke:key==='before'?'#f0adab':'#a4bafb','stroke-width':3}));
+ svg.append(make('path',{d:path,fill:'none',stroke:key==='before'?'#bdb8a8':'#6fd3be','stroke-width':3}));
  m.nodes.forEach(([name],i)=>{
-   const y=22+i*70;const g=make('g',{class:'node',tabindex:0,role:'button','aria-label':name,'aria-pressed':'false','data-id':key+'-'+i});
-   g.append(make('rect',{x:53,y,width:254,height:44,rx:6}));
-   const t=make('text',{x:180,y:y+28,'text-anchor':'middle'});t.textContent=name;g.append(t);
+   const y=14+i*70;const g=make('g',{class:'node',tabindex:0,role:'button','aria-label':name,'aria-pressed':'false','data-id':key+'-'+i});
+   g.append(make('rect',{x:53,y,width:254,height:60,rx:10}));
+   const t=make('text',{x:180,y:y+37,'text-anchor':'middle'});t.textContent=name;g.append(t);
    g.addEventListener('click',()=>inspect(key,i));
    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(key,i);}});
    svg.append(g);
@@ -126,14 +130,17 @@ function show(value){active=value;buttons.forEach(b=>b.setAttribute('aria-presse
 buttons.forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
 $('clear').addEventListener('click',clear);$('ledger-filter').addEventListener('input',filter);
 $('zoom-out').addEventListener('click',()=>setZoom(zoom-20));$('zoom-in').addEventListener('click',()=>setZoom(zoom+20));$('zoom-fit').addEventListener('click',()=>setZoom(100));
-$('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
 $('print-btn').addEventListener('click',()=>window.print());
 $('download-svg').addEventListener('click',()=>{
- const nodes=[...$('diagrams').querySelectorAll('svg')],out=make('svg',{width:360*nodes.length,height:229,viewBox:'0 0 '+(360*nodes.length)+' 229'}); const exported=make('style');exported.textContent='.node rect{fill:#273257;stroke:#91a3ee;stroke-width:1.4}.node text{fill:white;font:700 15px system-ui,sans-serif}';out.append(exported);nodes.forEach((n,i)=>{const g=make('g',{transform:'translate('+(i*360)+' 0)'});g.append(...[...n.children].map(c=>c.cloneNode(true)));out.append(g);});
+ const nodes=[...$('diagrams').querySelectorAll('svg')],out=make('svg',{width:360*nodes.length,height:229,viewBox:'0 0 '+(360*nodes.length)+' 229'}); const exported=make('style');exported.textContent='.node rect{fill:#23271e;stroke:#7d8670;stroke-width:1.4}.node text{fill:#ece7da;font:700 19px system-ui,sans-serif}';out.append(exported);nodes.forEach((n,i)=>{const g=make('g',{transform:'translate('+(i*360)+' 0)'});g.append(...[...n.children].map(c=>c.cloneNode(true)));out.append(g);});
  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download='public-workflow-'+active+'.svg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 const params=new URLSearchParams(location.search),view=params.get('view');
-if(params.get('embed')==='1')document.querySelector('.portfolio-back').hidden=true;
+if(params.get('embed')==='1'){
+ document.body.dataset.embed='';
+ document.querySelectorAll('.portfolio-back,.eyebrow,.lead').forEach(el=>{el.hidden=true;});
+ document.querySelector('h1').classList.add('sr-only');
+}
 show(view&&Object.hasOwn(model,view)?view:'compare');
 })();
 </script>

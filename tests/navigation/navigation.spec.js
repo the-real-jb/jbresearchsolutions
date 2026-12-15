@@ -11,7 +11,8 @@ test('skip link moves keyboard focus to the main landmark', async ({ page }) => 
 test('desktop navigation links work and update the URL', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const [name, hash] of [['Engagements', 'offers'], ['Work', 'work'], ['About', 'about'], ['Contact', 'contact']]) {
+  await expect(nav.getByRole('link')).toHaveText(['JB Research Solutions', 'Work', 'Engagements', 'About', 'Contact']);
+  for (const [name, hash] of [['Work', 'work'], ['Engagements', 'offers'], ['About', 'about'], ['Contact', 'contact']]) {
     await nav.getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp('#' + hash + '$'));
     await expect(page.locator('#' + hash)).toBeInViewport();
@@ -28,8 +29,17 @@ test('mobile menu closes, hands off keyboard focus, and has no horizontal overfl
   await expect(nav.getByRole('link', { name: 'Engagements' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveCSS('border-top-left-radius', '999px');
+  await expect(toggle).toHaveCSS('outline-style', 'solid');
   await toggle.press('Enter');
-  await nav.getByRole('link', { name: 'Engagements' }).press('Enter');
+  const engagement = nav.getByRole('link', { name: 'Engagements' });
+  await page.keyboard.press('Tab');
+  await expect(nav.getByRole('link', { name: 'Work', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(engagement).toBeFocused();
+  await expect(engagement).toHaveCSS('border-top-left-radius', '10px');
+  await expect(engagement).toHaveCSS('outline-style', 'solid');
+  await engagement.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#offers')).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

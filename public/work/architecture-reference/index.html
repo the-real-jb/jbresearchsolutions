@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6fb">
+  <meta name="theme-color" content="#12140f">
+  <meta name="color-scheme" content="dark">
+  <link rel="preload" href="/fonts/display-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
   <title>From a tangled web to a clean architecture | JB Research Solutions</title>
   <meta name="description" content="A public case study tracing one workflow in a private full-stack product from a broken user experience to a staged repair and recorded QA evidence.">
   <link rel="canonical" href="https://jbresearchsolutions.com/work/architecture-reference/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/journal.css">
   <link rel="stylesheet" href="/work/case-study.css">
-  <link rel="stylesheet" href="/studio.css">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://jbresearchsolutions.com/work/architecture-reference/">
   <meta property="og:title" content="From a tangled web to a clean architecture">
@@ -18,17 +20,17 @@
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body class="case-page">
-  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">← All case studies</a></nav></header>
+  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">All case studies</a></nav></header>
   <main><article>
-    <p class="kicker">Private full-stack product · Architecture reference</p>
+    <p class="case-context">Architecture reference for a private full-stack product</p>
     <h1>From a tangled web to a clean architecture</h1>
     <p class="lead">A person starting a scan wants a plain answer: is it still running, did it find anything, or did it fail? In a private full-stack product, those answers could get blurred. I used that gap between the user’s need and the screen’s behavior to decide which part of the web to untangle first.</p>
 
-    <p><a class="journal-button" href="/work/architecture-reference/explorer/">Try the interactive walkthrough ↗</a></p>
+    <p><a class="journal-button" href="/work/architecture-reference/explorer/">Try the interactive walkthrough</a></p>
     <figure class="architecture-figure">
       <div class="architecture-diagrams">
-        <div><p class="kicker">01 / Tangled path</p><img src="tangled.svg" alt="" width="320" height="145"><p>A slow or failed scan could be mistaken for an empty result.</p></div>
-        <div><p class="kicker">02 / Repaired behavior</p><img src="clean.svg" alt="" width="320" height="145"><p>One visible status to follow from start to final outcome.</p></div>
+        <div><p class="case-context">Tangled path</p><img src="tangled.svg" alt="" width="320" height="145"><p>A slow or failed scan could be mistaken for an empty result.</p></div>
+        <div><p class="case-context">Repaired behavior</p><img src="clean.svg" alt="" width="320" height="145"><p>One visible status to follow from start to final outcome.</p></div>
       </div>
       <figcaption>Conceptual illustration of one workflow. The main application’s topology is not shown.</figcaption>
     </figure>

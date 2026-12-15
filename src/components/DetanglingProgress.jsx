@@ -6,25 +6,24 @@ const progression = [
   ['Map what comes next', 'The scanner repair merged to staging. Consolidating overlapping scan paths is a separate target, not a claim that the whole app was rebuilt.'],
 ];
 
-export default function DetanglingProgress() {
+export default function DetanglingProgress({ children }) {
   return (
     <section id="progression" data-testid="repair-progression-section" className="journal-section progression-section" aria-labelledby="progression-title">
-      <div className="journal-shell">
-        <p className="kicker">Private full-stack product / One workflow, end to end</p>
+      <div className="journal-shell progression-layout">
         <h2 id="progression-title">A scan is not done just because the request came back.</h2>
         <ol className="progression-list">
           {progression.map(([title, copy], n) => (
             <li key={title}>
-              <span className="progression-number" aria-hidden="true">0{n + 1}</span>
               <div>
                 <h3>{title}</h3><p>{copy}</p>
-                {n === 1 && <a className="journal-link" href="#live-demo">Explore the before and after ↓</a>}
-                {n === 3 && <a className="journal-link" href="/work/architecture-reference/#qa-validation">Read what the checks covered ↗</a>}
+                {n === 1 && <a className="journal-link" href="#live-demo">Explore the before and after</a>}
+                {n === 3 && <a className="journal-link" href="/work/architecture-reference/#qa-validation">Read what the checks covered</a>}
               </div>
             </li>
           ))}
         </ol>
       </div>
+      {children}
     </section>
   );
 }

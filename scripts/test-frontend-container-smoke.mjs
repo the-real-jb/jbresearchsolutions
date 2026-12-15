@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 
@@ -38,4 +39,21 @@ test('waits through a startup reset before checking the routes', async (t) => {
 test('still rejects a homepage fallback for a missing route', async (t) => {
   const smoke = await withServer(t, { missingStatus: 200 });
   await assert.rejects(smoke, { code: 1, stderr: /expected 404, received 200/ });
+});
+
+test('every location with add_header preserves the server headers', async () => {
+  const config = await readFile(new URL('../nginx.conf', import.meta.url), 'utf8');
+  const directives = text => [...text.matchAll(/^\s*add_header\s+(.+?);[ \t]*(?:#.*)?$/gm)].map(([, rule]) => rule);
+  // The site config uses one server with flat location blocks. Fail closed if nested blocks are added.
+  const blocks = /^\s*location\s+([^\n{}]+?)\s*\{([^{}]*)\}/gm;
+  const locations = [...config.matchAll(blocks)];
+  const server = config.replace(blocks, '');
+  assert.doesNotMatch(server, /^\s*location\s/m, 'unparsed location block');
+  const serverHeaders = directives(server);
+  assert.ok(serverHeaders.length, 'no server headers found');
+  const missing = locations.flatMap(([, location, body]) => {
+    const headers = directives(body);
+    return headers.length ? serverHeaders.filter(header => !headers.includes(header)).map(header => `${location}: ${header}`) : [];
+  });
+  assert.deepEqual(missing, [], 'locations must preserve server add_header rules');
 });
