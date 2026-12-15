@@ -107,3 +107,26 @@ for (const [slug, sectionIds] of Object.entries(sectionsByGuide)) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
 }
+
+test('the risks guide gives every risk the same five-part structure', async ({ page }) => {
+  await openGuide(page, '/guides/risks/');
+  const groups = [
+    ['risks-for-enterprises', 6],
+    ['risks-for-small-businesses', 4],
+    ['risks-for-both', 7],
+  ];
+  const labels = ['The risk.', 'How it shows up.', 'Why it happens.', 'How to reduce it.', 'How I help.'];
+  for (const [id, count] of groups) {
+    const section = page.getByTestId(`guide-risks-${id}`);
+    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(count);
+    const items = section.locator('h3 + ul');
+    await expect(items).toHaveCount(count);
+    for (const item of await items.all()) {
+      await expect(item.locator('li > strong')).toHaveText(labels);
+    }
+  }
+  const pilot = page.getByTestId('guide-risks-risks-for-enterprises').locator('h3 + ul').filter({
+    hasText: 'In my experience, a pilot succeeds and then stalls in security review or procurement.',
+  });
+  await expect(pilot).toHaveCount(1);
+});

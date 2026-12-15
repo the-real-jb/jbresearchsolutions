@@ -40,7 +40,7 @@ Checked 2026-12-15 by fetching each URL and reading the passage. "Owner" means t
 
 - Risk 2.4 (governance after pilot): no source found for pilots stalling in security review or procurement. The owner approved keeping it as a personal observation, with no number and introduced by "In my experience".
 - Risks 4.1 to 4.3 "How it shows up" and "Why it happens" lines are general observations, not sourced.
-- Risk 4.4: the claim that after-the-fact tests mirror the code is the owner's reasoning, not a Fowler quote. Fowler is cited only for the red/green order. The "most plans include a failing-test step" figure is the owner's statement; consider verifying against the plans before publishing.
+- Risk 4.4: the claim that after-the-fact tests mirror the code is the owner's reasoning, not a Fowler quote. Fowler is cited only for the red/green order.
 - Risks 3.1 and 3.2 are observational; DORA supports only the workflow-over-tools point.
 - No small-business adoption survey figure found; none quoted.
 - No named source for vendor lock-in prevalence or cost-surprise frequency.

@@ -46,7 +46,7 @@ The primer's section 9 stays as a short summary and links to `/guides/token-cost
 - [x] Coder: build hub + four pages, tests, sitemap/smoke.
 - [x] QA (different model family): AC1–AC7 plus fact spot-check.
 - [x] Owner: approve guide copy and the Risks direction.
-- [ ] Coder AGP-10: rename the guide and reframe the copy around risks and mitigations.
+- [x] Coder AGP-10: rename the guide and reframe the copy around risks and mitigations.
 - [ ] Owner: merge.
 
 ## Verification receipts
@@ -56,3 +56,4 @@ The primer's section 9 stays as a short summary and links to `/guides/token-cost
 - Orchestrator verified the flagged owner settings in `docs/research/owner-config-verification.md` (3322225 and 442e97b).
 - Fix: 442e97b (coder edits recovered from its interrupted run, sources added by the orchestrator). Orchestrator run: `npm run test:ci` 53 passed, 0 failed, 0 skipped; forbidden-string grep of public/guides and dist/guides clean.
 - QA re-check (claude-sonnet) @ 442e97b, run interrupted after its checks: own `npm run test:ci` 53 passed; both majors and all listed minors resolved with file:line evidence (attribution, three-cycle escalation, owner claims, lane/scout claims, "four different models", "in my experience" phrasing, skills example figure, 3.6 cross-reference, jargon at first use, gate openers). The gpt-oss link label and the forbidden-string grep were confirmed by the orchestrator.
+- AGP-10: Node 22 `npm run test:ci` passed (54 Chromium and 8 public-check tests); container script unit tests passed (3). Release-image smoke served `/guides/risks/` as 200 and returned 404 for the former route. Old-name and forbidden-string scans were clean. HTML and Markdown matched across all 17 risks and their 85 fields; all 13 external citation occurrences were preserved.
