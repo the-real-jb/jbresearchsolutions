@@ -13,6 +13,18 @@ test.describe('contact form', () => {
     await expect(page.getByRole('button', { name: /send message/i })).toBeVisible();
   });
 
+  test('the contact form contains its labelled fields and submit button', async ({ page }) => {
+    await page.route('**/api/contact', (route) => route.abort());
+    const form = page.getByTestId('contact-us-form');
+
+    await expect(form).toBeVisible();
+    await expect(form.getByLabel('Name')).toBeVisible();
+    await expect(form.getByLabel('Email')).toBeVisible();
+    await expect(form.getByLabel('Company (optional)', { exact: true })).toBeVisible();
+    await expect(form.getByLabel('Message')).toBeVisible();
+    await expect(form.getByRole('button', { name: /send message/i })).toBeVisible();
+  });
+
   test('invalid fields block an email request', async ({ page }) => {
     let sent = false;
     await page.route('**/api/contact', async (route) => {

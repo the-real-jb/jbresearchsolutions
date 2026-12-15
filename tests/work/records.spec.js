@@ -1,23 +1,36 @@
 import { test, expect } from '@playwright/test';
 
-const slugs = ['architecture-reference', 'contact-recovery', 'agentic-sdlc', 'obd-lab'];
+const slugs = ['agentic-sdlc', 'architecture-reference', 'contact-recovery', 'obd-lab'];
 const record = (page, slug) => page.getByTestId(`selected-work-record-${slug}`);
+
+async function openArchitectureRecord(page) {
+  await page.goto('/#work');
+  await page.getByRole('tab', { name: 'Architecture', exact: true }).click();
+  const entry = record(page, 'architecture-reference');
+  await expect(entry).toBeVisible();
+  return entry;
+}
 
 test('case tabs keep their order and support roving focus and selection', async ({ page }) => {
   await page.goto('/#work');
   const tabs = page.getByRole('tablist', { name: 'Select a case' });
-  await expect(tabs.getByRole('tab')).toHaveText(['Architecture', 'Contact recovery', 'Agent-assisted SDLC', 'OBD lab']);
+  await expect(tabs.getByRole('tab')).toHaveText(['Agent-assisted SDLC', 'Architecture', 'Contact recovery', 'OBD lab']);
+  const first = tabs.getByRole('tab', { name: 'Agent-assisted SDLC' });
   const architecture = tabs.getByRole('tab', { name: 'Architecture' });
-  await architecture.focus();
+  await expect(first).toHaveAttribute('aria-selected', 'true');
+  await expect(record(page, 'agentic-sdlc')).toBeVisible();
+  await first.focus();
   await page.keyboard.press('ArrowLeft');
   const obd = tabs.getByRole('tab', { name: 'OBD lab' });
   await expect(obd).toBeFocused();
   await expect(obd).toHaveAttribute('aria-selected', 'true');
-  await expect(record(page, 'architecture-reference')).toBeHidden();
+  await expect(record(page, 'agentic-sdlc')).toBeHidden();
   await expect(record(page, 'obd-lab').getByText('Not verified', { exact: true })).toBeVisible();
   await expect(record(page, 'obd-lab').locator('[data-status="unverified"] svg')).toBeVisible();
   await expect(record(page, 'obd-lab').locator('[data-status="pass"]')).toHaveCount(0);
   await page.keyboard.press('Home');
+  await expect(first).toBeFocused();
+  await page.keyboard.press('ArrowRight');
   await expect(architecture).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(tabs.getByRole('tab', { name: 'Contact recovery' })).toBeFocused();
@@ -32,11 +45,12 @@ test.describe('no JavaScript', () => {
   test('the built homepage introduces the offer and keeps contact and all records available', async ({ page }) => {
     await page.goto('/');
     const intro = page.getByTestId('intro-section');
-    await expect(intro.getByRole('heading', { level: 1 })).toHaveText('Release QA and AI agent evaluation for software teams.');
-    await expect(intro.getByText(/^I’m James Bolding, a software quality engineer/)).toBeVisible();
-    await expect(intro.getByRole('link', { name: 'Request a QA sprint' })).toHaveAttribute('href', 'mailto:jb@jbresearchsolutions.com');
-    await intro.getByRole('link', { name: 'See selected work' }).press('Enter');
-    await expect(page).toHaveURL(/#work$/);
+    await expect(intro.getByRole('heading', { level: 1 })).toHaveText('An agentic SDLC pipeline, tailored to your team.');
+    await expect(intro.getByText('I’m a software quality engineer in Greenville, South Carolina. I build multi-agent delivery pipelines on Hermes Agent: analyst, architect, coder and QA agents, each running on the model suited to its job, with independent checks and a written record at every step. Then I adapt the pipeline to your stack, your risks and your release rules.', { exact: true })).toBeVisible();
+    await expect(intro.getByRole('link', { name: 'Plan your pipeline' })).toHaveAttribute('href', 'mailto:jb@jbresearchsolutions.com');
+    await intro.getByRole('link', { name: 'See how it works' }).press('Enter');
+    await expect(page).toHaveURL(/#pipeline$/);
+    await expect(page.getByTestId('pipeline-section')).toBeInViewport();
     const work = page.getByTestId('selected-work-section');
     await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(4);
     for (const slug of slugs) {
@@ -45,7 +59,7 @@ test.describe('no JavaScript', () => {
       await expect(entry.getByRole('definition')).toHaveCount(4);
       await expect(entry.getByRole('heading')).toBeVisible();
     }
-    await expect(record(page, slugs[0]).getByRole('img')).toHaveCount(2);
+    await expect(record(page, 'architecture-reference').getByRole('img')).toHaveCount(2);
     await record(page, slugs[3]).getByRole('link', { name: 'Read the OBD lab case study' }).click();
     await expect(page).toHaveURL(/\/work\/obd-lab\/$/);
   });
@@ -54,9 +68,8 @@ test.describe('no JavaScript', () => {
 for (const width of [390, 1440]) {
   test(`evidence fields do not collide at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/#work');
+    const entry = await openArchitectureRecord(page);
     await page.evaluate(() => document.fonts.ready);
-    const entry = record(page, slugs[0]);
     await expect(entry.getByRole('term')).toHaveCount(4);
     for (const term of await entry.getByRole('term').all()) {
       const first = await term.boundingBox();
@@ -69,8 +82,7 @@ for (const width of [390, 1440]) {
 
 test('the narrow proof control switches diagrams via the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#work');
-  const entry = record(page, slugs[0]);
+  const entry = await openArchitectureRecord(page);
   const control = entry.getByTestId('selected-work-proof-toggle').and(entry.getByRole('group', { name: 'Diagram view' }));
   await expect(control.getByRole('button', { name: 'Before' })).toHaveAttribute('aria-pressed', 'true');
   await control.getByRole('button', { name: 'After repair' }).press('Enter');
@@ -80,8 +92,7 @@ test('the narrow proof control switches diagrams via the keyboard', async ({ pag
 });
 
 test('record lamp responds to pointer and focus but disappears in reduced motion', async ({ page }) => {
-  await page.goto('/#work');
-  const entry = record(page, slugs[0]);
+  const entry = await openArchitectureRecord(page);
   const gradient = () => entry.evaluate(el => getComputedStyle(el, '::before').backgroundImage);
   await entry.hover({ position: { x: 40, y: 65 } });
   expect(await gradient()).toContain('at 40px 65px');
