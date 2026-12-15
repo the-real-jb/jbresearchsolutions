@@ -68,7 +68,7 @@ The pipeline itself is tuned after every few features, and small tweaks are expe
 - Change one thing at a time and keep what the evidence supports.
 - Treat the process documents (AGENTS.md, plans, the active-work dashboard) as living files the agents update.
 
-My own setup shows it: one agent became five specialist profiles, the turn cap went from 150 to 60, the loop hard stop was switched on, compression moved to per-model thresholds, and a 250-iteration trial was dropped. The dates are in the [setup history in section 9](#token-costs).
+My own setup shows it: one agent became five specialist profiles, the turn cap went from 150 to 60, the loop hard stop was switched on, compression moved to per-model thresholds, and a trial of a model-map backend with a 250-iteration cap was dropped. The dates are in the [setup history in section 9](#token-costs).
 
 ## 5. A full agentic dev team
 
@@ -214,7 +214,7 @@ Agents work through git, a terminal and your existing test commands, so most mai
 The Pipeline Assessment takes about two weeks for one team and one repository. After that, delivery speed depends mainly on the token budget you are willing to spend, more than on calendar time. A larger budget allows more agents to work in parallel and stronger models on harder jobs.
 
 **Will the process change after setup?**
-Yes. Expect tweaks, especially in the first weeks and whenever models change. That ongoing tuning is part of how I help.
+Yes. Expect tweaks, especially whenever models change. That ongoing tuning is part of how I help.
 
 **What do we own afterwards?**
 The instruction files, profile definitions, specs, plans and documentation live in your repository and your accounts, in plain text. The agent runtime and the models are separate tools you can replace.
