@@ -11,8 +11,9 @@ const routes = new Map([
   ['/', 'id="root"'],
   ['/work/architecture-reference/', 'From a tangled web to a clean architecture'],
   ['/work/architecture-reference/explorer/', 'Public walkthrough'],
+  ['/guides/model-routing/', 'Which model for which job'],
   ['/robots.txt', 'Sitemap:'],
-  ['/sitemap.xml', '/work/architecture-reference/explorer/'],
+  ['/sitemap.xml', '/work/architecture-reference/explorer/\n/guides/model-routing/'],
 ]);
 
 async function withServer(t, { resetAtStartup = false, missingStatus = 404 } = {}) {
