@@ -2,11 +2,9 @@
 
 Use [the development workflow](../CONTRIBUTING.md) to plan and review changes. This runbook owns technical verification and release gates.
 
-## Baseline transition
+## Baseline
 
-The clean candidate is draft [PR #23](https://github.com/the-real-jb/jbresearchsolutions/pull/23), not superseded draft PR #22. Check GitHub for the current head and status before resuming; do not treat an open draft as released. Keep setup work separate and review its docs-only diff against the clean candidate. After the owner approves and merges #23, bring the docs change onto current `origin/master` for its own review. Start feature work from current `origin/master` once the baseline and workflow have landed.
-
-On December 7, 2026, [CI on `a92e8a5`](https://github.com/the-real-jb/jbresearchsolutions/actions/runs/47874081110) passed the built-preview checks and Nginx route assertions after the bounded startup retry and the public-link cleanup. Refresh this section when the baseline lands; GitHub is authoritative for live status.
+Start new work from current `origin/master`. The clean baseline, [PR #23](https://github.com/the-real-jb/jbresearchsolutions/pull/23), merged on December 8, 2026 (UTC). Superseded draft PR #22 is closed; do not base work on it, cherry-pick from it, or reopen it. Before resuming, check GitHub for open issues and PRs and the exact head of any PR you continue. GitHub is authoritative for live status.
 
 ## Map of the repo
 
