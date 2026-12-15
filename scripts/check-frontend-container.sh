@@ -32,7 +32,7 @@ check() {
 check / 200 'id="root"'
 check /work/architecture-reference/ 200 'From a tangled web to a clean architecture'
 check /work/architecture-reference/explorer/ 200 'Public walkthrough'
-check /guides/agentic-sdlc/ 200 'data-testid="primer-what-is-an-agent"'
+check /guides/agentic-sdlc/ 200 'id="what-is-an-agent"'
 check /robots.txt 200 'Sitemap:'
 check /sitemap.xml 200 '/work/architecture-reference/explorer/'
 check /jbr-intentionally-missing-route 404

@@ -11,7 +11,7 @@ const routes = new Map([
   ['/', 'id="root"'],
   ['/work/architecture-reference/', 'From a tangled web to a clean architecture'],
   ['/work/architecture-reference/explorer/', 'Public walkthrough'],
-  ['/guides/agentic-sdlc/', 'data-testid="primer-what-is-an-agent"'],
+  ['/guides/agentic-sdlc/', 'id="what-is-an-agent"'],
   ['/robots.txt', 'Sitemap:'],
   ['/sitemap.xml', '/work/architecture-reference/explorer/'],
 ]);
