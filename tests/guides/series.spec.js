@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const sectionsByGuide = {
-  pitfalls: [
-    'what-this-page-covers', 'pitfalls-for-enterprises', 'pitfalls-for-small-businesses',
-    'pitfalls-for-both', 'the-ecosystem-changes-month-to-month', 'how-i-help',
+  risks: [
+    'what-this-page-covers', 'risks-for-enterprises', 'risks-for-small-businesses',
+    'risks-for-both', 'the-ecosystem-changes-month-to-month', 'how-i-help',
   ],
   guardrails: [
     'what-a-runaway-is-and-why-gates-matter', 'cost-and-iteration-caps', 'loop-guards',

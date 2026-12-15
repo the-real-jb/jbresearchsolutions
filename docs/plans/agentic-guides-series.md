@@ -1,4 +1,4 @@
-# Agentic guides series: pitfalls, self-hosting, guardrails, token costs
+# Agentic guides series: risks, self-hosting, guardrails, token costs
 
 - Issue: pending (open one before the PR)
 - Branch: `feat/agentic-guides-series` from `origin/master` `708af7e`
@@ -13,14 +13,15 @@
 - Delivery speed is bounded mainly by the token budget a client is willing to spend, not calendar time. Say so; do not promise timelines beyond the homepage offers.
 - The workflow is fully customizable and not tied to the owner's models or providers.
 - Primary evidence is the private trading platform's workflows (a complicated system), not this website. Sanitized descriptions come from recon task AGP-8 into `docs/research/reference-build-workflows.md`; the orchestrator verifies each pointer before use. Copy already drafted from website examples gets a revision pass against that file.
-- The workflow is test-driven: acceptance criteria become tests first; they must fail (red) before implementation; the coder agent works until they pass (green); QA validates independently; the owner releases. Evidence: in the private reference build, most dated implementation plans include an explicit "write the failing test, confirm it fails" step. Do not claim this website's own redesign was done test-first. Applies to the guardrails page (as a gate), the pitfalls page ("tests written after the code"), and the primer (section 4 flow and section 8) — primer change queued as AGP-4-TDD after AGP-4-REV returns.
+- The workflow is test-driven: acceptance criteria become tests first; they must fail (red) before implementation; the coder agent works until they pass (green); QA validates independently; the owner releases. Evidence: in the private reference build, most dated implementation plans include an explicit "write the failing test, confirm it fails" step. Do not claim this website's own redesign was done test-first. Applies to the guardrails page (as a gate), the risks page ("tests written after the code"), and the primer (section 4 flow and section 8) — primer change queued as AGP-4-TDD after AGP-4-REV returns.
+- Rename the adoption guide to Risks and describe risks teams can anticipate and manage. Keep risk 2.4 as owner experience, introduced with "In my experience".
 - No personal full name; "JB" if needed. No private project name, paths, account details, or repository metrics. Model and provider names allowed. No API keys, hostnames or infrastructure details.
 - Every factual claim about tools, hardware or industry data needs a cited source (Hermes docs, vendor docs, model cards, standards bodies, or a named survey/report with year). The owner's own experience is evidence when labelled as such ("in my own setup..."). No invented statistics.
 
 ## Pages (static HTML, same pattern as `public/work/*` and `public/guides/agentic-sdlc/`)
 
 1. `/guides/` — hub listing all guides (model routing, primer, and the four below) with one-line descriptions.
-2. `/guides/pitfalls/` — Common pitfalls when adopting agentic development, split for enterprises and small businesses, each pitfall with: what it looks like, why it happens, how to avoid it, how I help. Close with the ecosystem-change point.
+2. `/guides/risks/` — Risks of adopting agentic development, and how to manage them, with risks for enterprises, small businesses, and both. Each item has: The risk (one plain sentence), How it shows up, Why it happens, How to reduce it, and How I help. Close with the ecosystem-change point and contact CTA.
 3. `/guides/self-hosted/` — "Your models, your hardware": the workflow is not tied to any provider; mixing hosted and self-hosted; how to build a fully self-hosted agentic dev team (inference servers, open-weight model choice per role, hardware sizing ranges from model cards/vendor docs, connecting them to an orchestrator via an OpenAI-compatible endpoint, what you give up), and a staged path to get there.
 4. `/guides/guardrails/` — Gates that stop runaway agents: cost/iteration caps, loop guards, tool-call limits, approval prompts and unattended-mode blocks, worktree isolation, least-privilege tools, independent QA, owner gates for merge/deploy/secrets, policy checks shared by CI and agents, escalation after three failed correction cycles. For each: what runaway it prevents and an example setting.
 5. `/guides/token-costs/` — Where tokens go: system prompt, persona and repo rules, memory, skill index, tool and MCP schemas, plugins, conversation history, tool output, subagents. How skills, plugins, MCP servers and add-ons each add standing token cost to every turn, and how my approach reduces it (load skills on demand, quarantine unused skills, defer tool schemas behind a search tool, bounded memory, compression, pruning, caching, cheap auxiliary models, summaries-only from subagents, routing by job), with the owner's setup as the example and its change over time.
@@ -39,12 +40,14 @@ The primer's section 9 stays as a short summary and links to `/guides/token-cost
 
 ## Plan
 
-- [ ] BA AGP-6: copy for pitfalls + guardrails, with sources.
+- [ ] BA AGP-6: copy for risks + guardrails, with sources.
 - [ ] BA AGP-7: copy for self-hosted + token costs, with sources; includes setup evolution timeline from the owner's sanitized config history.
 - [ ] Orchestrator: review copy for evidence and privacy.
 - [x] Coder: build hub + four pages, tests, sitemap/smoke.
 - [x] QA (different model family): AC1–AC7 plus fact spot-check.
-- [ ] Owner: approve DRAFT copy, merge.
+- [x] Owner: approve guide copy and the Risks direction.
+- [ ] Coder AGP-10: rename the guide and reframe the copy around risks and mitigations.
+- [ ] Owner: merge.
 
 ## Verification receipts
 
@@ -53,4 +56,3 @@ The primer's section 9 stays as a short summary and links to `/guides/token-cost
 - Orchestrator verified the flagged owner settings in `docs/research/owner-config-verification.md` (3322225 and 442e97b).
 - Fix: 442e97b (coder edits recovered from its interrupted run, sources added by the orchestrator). Orchestrator run: `npm run test:ci` 53 passed, 0 failed, 0 skipped; forbidden-string grep of public/guides and dist/guides clean.
 - QA re-check (claude-sonnet) @ 442e97b, run interrupted after its checks: own `npm run test:ci` 53 passed; both majors and all listed minors resolved with file:line evidence (attribution, three-cycle escalation, owner claims, lane/scout claims, "four different models", "in my experience" phrasing, skills example figure, 3.6 cross-reference, jargon at first use, gate openers). The gpt-oss link label and the forbidden-string grep were confirmed by the orchestrator.
-- Open owner decision: pitfall 2.4 ("in my experience, pilots stall in security review or procurement"), keep or cut.

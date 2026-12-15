@@ -1,6 +1,6 @@
-# Sources: /guides/pitfalls/ (AGP-6)
+# Sources: /guides/risks/ (AGP-6)
 
-Checked 2026-12-15 by fetching each URL and reading the passage. "Owner" means the owner's own experience, labelled in copy as "in my own setup".
+Checked 2026-12-15 by fetching each URL and reading the passage. "Owner" means the owner's own experience, labelled in copy as "in my own setup" or "in my experience".
 
 | Claim in copy | Source | URL | Checked |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Checked 2026-12-15 by fetching each URL and reading the passage. "Owner" means t
 | Agents use about 4x more tokens than chat, multi-agent about 15x (Anthropic data, Jun 13, 2025) | Anthropic Engineering, multi-agent research system | https://www.anthropic.com/engineering/multi-agent-research-system | yes |
 | Code is verifiable through automated tests; ground truth from the environment; stopping conditions (Dec 19, 2024) | Anthropic Engineering, Building effective agents | https://www.anthropic.com/engineering/building-effective-agents | yes |
 | TDD: write a test, write code until it passes, refactor; developed by Kent Beck late 1990s (page dated Dec 11, 2023) | Martin Fowler bliki, Test Driven Development | https://martinfowler.com/bliki/TestDrivenDevelopment.html | yes |
-| "Tests written after the code tend to describe what the code does" | General observation, not directly stated by Fowler | n/a | no (see Open questions) |
+| "Tests written after the code tend to describe what the code does" | General observation, not directly stated by Fowler | n/a | no (see Evidence notes) |
 | Almost every implementation plan in the reference build has a failing-test step (9 of 10 recent plans; count not published) | owner-config-verification.md | docs/research/owner-config-verification.md | orchestrator verified |
 | Skill index fell from about 81,000 to about 1,800 tokens after setting aside about 1,350 skills (Aug 2026) | Owner | docs/research/setup-evolution.md | owner experience |
 | Orchestrator ran on four models Nov 20 to Dec 15, 2026; turn cap 150 to 60; loop hard stop on | Owner | docs/research/setup-evolution.md | owner experience |
@@ -32,16 +32,16 @@ Checked 2026-12-15 by fetching each URL and reading the passage. "Owner" means t
 | Classifier decides docs-only vs code; treats agent-instruction files and generated diagrams as code; CI and agents call same script | reference-build-workflows.md §5 (owner evidence) | same | orchestrator spot-checked |
 | Separate merged-base build; smoke gate; full offline regression for production | reference-build-workflows.md §7 (owner evidence) | same | orchestrator spot-checked |
 | WIP limit of two, parked gates, dashboard first, closeout audit archives stale plans, resume unchecked steps | reference-build-workflows.md §2, §3 (owner evidence) | same | orchestrator spot-checked |
-| Pitfall 2.4 pilots stall in security review or procurement | Owner, phrased "in my experience" | n/a | owner experience, unsourced |
+| Risk 2.4: pilots stall in security review or procurement | Owner, phrased "in my experience" | n/a | owner experience, unsourced |
 | No agent approves its own release | Owner | AGENTS.md, CONTRIBUTING.md | yes (read in repo) |
 | Speed bounded by token budget; contracts/NDAs available; workflow not tied to models | Owner decisions | docs/plans/agentic-guides-series.md | yes |
 
-## Open questions
+## Evidence notes
 
-- Pitfall 2.4 (governance after pilot): no source found for pilots stalling in security review or procurement. Stated as a pattern with no number; owner to confirm or cut.
-- Pitfalls 4.1 to 4.3 "looks like" and "why it happens" lines are general observations, not sourced.
-- Pitfall 4.4: the claim that after-the-fact tests mirror the code is the owner's reasoning, not a Fowler quote. Fowler is cited only for the red/green order. The "most plans include a failing-test step" figure is the owner's statement; consider verifying against the plans before publishing.
-- Pitfall 3.1 and 3.2 are observational; DORA supports only the workflow-over-tools point.
+- Risk 2.4 (governance after pilot): no source found for pilots stalling in security review or procurement. The owner approved keeping it as a personal observation, with no number and introduced by "In my experience".
+- Risks 4.1 to 4.3 "How it shows up" and "Why it happens" lines are general observations, not sourced.
+- Risk 4.4: the claim that after-the-fact tests mirror the code is the owner's reasoning, not a Fowler quote. Fowler is cited only for the red/green order. The "most plans include a failing-test step" figure is the owner's statement; consider verifying against the plans before publishing.
+- Risks 3.1 and 3.2 are observational; DORA supports only the workflow-over-tools point.
 - No small-business adoption survey figure found; none quoted.
 - No named source for vendor lock-in prevalence or cost-surprise frequency.
-- Revision after QA (2026-12-15): pitfall 2.4 (pilot stalls) and 4.4 (after-the-fact tests mirror the code) are phrased "in my experience" as owner views; 2.4 awaits owner confirmation. The failing-test step is verified (owner-config-verification.md) and published only as "almost every implementation plan". "Ran on four different models in under a month": setup-evolution.md.
+- Revision after QA (2026-12-15): risk 2.4 (pilot stalls) and 4.4 (after-the-fact tests mirror the code) are phrased "in my experience" as owner views. The failing-test step is verified (owner-config-verification.md) and published only as "almost every implementation plan". "Ran on four different models in under a month": setup-evolution.md.

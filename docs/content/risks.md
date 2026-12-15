@@ -1,14 +1,14 @@
-**DRAFT for owner approval. Not published. Written 2026-12-15, revised to use the reference build as evidence. Every non-owner claim is recorded in `docs/research/pitfalls-sources.md`.**
+**DRAFT for owner approval. Not published. Written 2026-12-15, revised to use the reference build as evidence. Every non-owner claim is recorded in `docs/research/risks-sources.md`.**
 
-# Common pitfalls when adopting agentic development
+# Risks of adopting agentic development, and how to manage them
 
 ## 1. What this page covers
 
 Most failed adoptions of AI coding agents fail because of the system around the agents, not the agents themselves.
 
-An agent is an AI model that chooses its own next steps and uses tools, such as a code editor or a test runner, to finish a task. The 2025 report from DORA (DevOps Research and Assessment, a research program) found that AI ["amplifies what's already there"](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report): strong teams get better, and struggling teams see their problems intensify. Each pitfall below has four parts: what it looks like, why it happens, how to avoid it, and how I help. "In my own setup" and "in my experience" mark my own observations, not industry statistics. Where I show a safeguard in practice, the example comes from a private full-stack trading platform I built with this workflow. It is a complicated system in which a wrong fill or a stale quote costs real money.
+An agent is an AI model that chooses its own next steps and uses tools, such as a code editor or a test runner, to finish a task. The 2025 report from DORA (DevOps Research and Assessment, a research program) found that AI ["amplifies what's already there"](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report): strong teams get better, and struggling teams see their problems intensify. Each risk below has four parts: what it looks like, why it happens, how to avoid it, and how I help. "In my own setup" and "in my experience" mark my own observations, not industry statistics. Where I show a safeguard in practice, the example comes from a private full-stack trading platform I built with this workflow. It is a complicated system in which a wrong fill or a stale quote costs real money.
 
-## 2. Pitfalls for enterprises
+## 2. Risks for enterprises
 
 Enterprises usually fail on control and governance, because there are many people, systems and rules for an agent to collide with.
 
@@ -52,7 +52,7 @@ Enterprises usually fail on control and governance, because there are many peopl
 - **How to avoid it.** Keep the workflow separate from the model. Hermes Agent supports [ordered fallback providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers) (backup services the agent tries in order when its first choice fails).
 - **How I help.** My workflow is not tied to my models or providers. On the trading platform, agent and skill definitions live in one canonical place, and a tested sync script projects them into each coding tool the team uses. See the [model routing guide](/guides/model-routing/).
 
-## 3. Pitfalls for small businesses
+## 3. Risks for small businesses
 
 Small businesses usually fail on ownership and cost, because there is no platform team to catch problems.
 
@@ -84,7 +84,7 @@ Small businesses usually fail on ownership and cost, because there is no platfor
 - **How to avoid it.** Add tests around the areas agents will touch first. Anthropic notes that [code is verifiable through automated tests](https://www.anthropic.com/engineering/building-effective-agents).
 - **How I help.** I write acceptance checks first, then agents work against them. On the trading platform, a plan step is ticked only when a failing run and a passing run are both on record.
 
-## 4. Pitfalls for both
+## 4. Risks for both
 
 ### 4.1 No acceptance criteria
 
