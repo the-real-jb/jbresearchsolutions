@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12140f">
+  <meta name="color-scheme" content="dark">
+  <link rel="preload" href="/fonts/display-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <title>Where tokens go and how to cut them | JB Research Solutions</title>
+  <meta name="description" content="Find out what agents reread on every turn and audit what that standing context costs.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/guides/token-costs/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/guides/token-costs/">
+  <meta property="og:title" content="Where tokens go and how to cut them">
+  <meta property="og:description" content="Find out what agents reread on every turn and audit what that standing context costs.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page guide-page">
+  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">JB Research Solutions</a></nav></header>
+  <main><article>
+    <h1>Where tokens go and how to cut them</h1>
+    <p class="lead">Most of what an artificial intelligence (AI) agent costs is not the work you asked for, but the standing context it re-reads on every turn. This guide shows what fills that context, how skills, plugins and other add-ons add to it, and what I do about it in my own setup. It is written for chief technology officers, engineering managers and small-business owners.</p>
+    <p class="case-context">Last reviewed: December 2026</p>
+    <nav class="guide-toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#tokens-and-context">Tokens and context, in plain terms</a></li>
+        <li><a href="#what-fills-the-context-on-every-turn">What fills the context on every turn</a></li>
+        <li><a href="#why-add-ons-cost-tokens-even-when-unused">Why add-ons cost tokens even when unused</a></li>
+        <li><a href="#how-i-keep-the-standing-cost-down">How I keep the standing cost down</a></li>
+        <li><a href="#how-my-setup-changed-over-time">How my setup changed over time</a></li>
+        <li><a href="#an-audit-checklist-you-can-run">An audit checklist you can run</a></li>
+        <li><a href="#how-i-help">How I help</a></li>
+      </ol>
+    </nav>
+
+    <section id="tokens-and-context" data-testid="guide-token-costs-tokens-and-context" aria-labelledby="tokens-and-context-title" tabindex="-1">
+      <h2 id="tokens-and-context-title">1. Tokens and context, in plain terms</h2>
+      <p>A token is the unit a model reads and bills by, and the context window is everything the model can see on one turn.</p>
+      <p>A <em>token</em> is roughly a short piece of a word. The <em>context window</em> is the model's working memory for a conversation, including its own replies; Anthropic <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows" rel="noopener">describes it</a> in those terms. Each turn, the agent sends the whole current context to the model, and you pay for those input tokens again. So a task that takes thirty steps sends the fixed part of the context thirty times. A thousand extra tokens of standing context is a thousand tokens multiplied by every turn in every session.</p>
+    </section>
+
+    <section id="what-fills-the-context-on-every-turn" data-testid="guide-token-costs-what-fills-the-context-on-every-turn" aria-labelledby="what-fills-the-context-on-every-turn-title" tabindex="-1">
+      <h2 id="what-fills-the-context-on-every-turn-title">2. What fills the context on every turn</h2>
+      <p>Ten things share the window, and some of them are there before you type a word.</p>
+      <ol>
+        <li><strong>System prompt.</strong> The framework's own instructions about how to behave and use tools.</li>
+        <li><strong>Persona (SOUL.md).</strong> The file that says who the agent is and how it speaks. In Hermes, the open-source agent framework I use, it is the <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/personality" rel="noopener">first item in the system prompt</a>.</li>
+        <li><strong>Repo rules (AGENTS.md).</strong> Project conventions, loaded when a session starts. Hermes loads a <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files" rel="noopener">chain of these files</a> from the repository root down to your working directory, so a long or duplicated file costs on every turn.</li>
+        <li><strong>Memory.</strong> Short notes that persist between sessions. In Hermes the default limits are <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/memory" rel="noopener">2,200 characters for agent notes (MEMORY.md) and 1,375 for the user profile (USER.md)</a>, injected into the system prompt at session start.</li>
+        <li><strong>The skills index.</strong> A <em>skill</em> is a reusable instruction document for a task. The list of every skill's name and description sits in the prompt.</li>
+        <li><strong>Tool schemas.</strong> Each tool the agent may call comes with a written definition of its name, purpose and parameters.</li>
+        <li><strong>Add-ons.</strong> <em>MCP</em> (Model Context Protocol) servers, plugins and extensions that bring more tools, each with its own definitions.</li>
+        <li><strong>Conversation history.</strong> Everything said and done so far in the session.</li>
+        <li><strong>Tool output.</strong> File contents, command results and search results the agent has pulled in.</li>
+        <li><strong>Subagent results.</strong> What delegated helpers send back.</li>
+      </ol>
+      <p>Items 1 to 7 are the <em>standing cost</em>: they are present on every turn whether or not the current task uses them. Items 8 to 10 grow as work proceeds.</p>
+    </section>
+
+    <section id="why-add-ons-cost-tokens-even-when-unused" data-testid="guide-token-costs-why-add-ons-cost-tokens-even-when-unused" aria-labelledby="why-add-ons-cost-tokens-even-when-unused-title" tabindex="-1">
+      <h2 id="why-add-ons-cost-tokens-even-when-unused-title">3. Why add-ons cost tokens even when unused</h2>
+      <p>An unused tool still costs you, because the model can only choose from tools it can see.</p>
+      <p>The vendors say this plainly. OpenAI's function-calling guide <a href="https://platform.openai.com/docs/guides/function-calling" rel="noopener">states</a> that function definitions are injected into the system message, so they "count against the model's context limit and are billed as input tokens", and suggests limiting how many are loaded up front. Anthropic's <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" rel="noopener">tool use documentation</a> likewise counts input tokens "including in the <code>tools</code> parameter", and its <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" rel="noopener">tool search documentation</a> gives an example: a typical multi-server setup (GitHub, Slack, Sentry, Grafana and Splunk) can consume about 55,000 tokens in definitions before the model does any work.</p>
+      <p>Each kind of add-on adds in its own way:</p>
+      <ul>
+        <li><strong>Skills.</strong> Hermes uses <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills" rel="noopener">progressive disclosure</a>: the model first sees only names and descriptions (the docs put the default list at about 3,000 tokens), and loads a skill's full text only when needed. The index is the standing cost; the body is paid once, on use. A large library makes the index itself large.</li>
+        <li><strong>MCP servers.</strong> Each server adds a set of tool definitions. The Hermes <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search" rel="noopener">Tool Search page</a> says that with many MCP servers or non-core plugin tools attached, their schemas "can consume a substantial fraction of the context window on every turn", even when few are relevant.</li>
+        <li><strong>Plugins.</strong> A plugin that registers tools adds those tools to the same list. Hermes treats non-core plugin tools like MCP tools for deferral.</li>
+        <li><strong>Other add-ons.</strong> Anything that injects text into the prompt adds to the standing cost by its length.</li>
+      </ul>
+      <p>One more fact: switching models mid-session <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models" rel="noopener">resets the prompt cache</a>, so the next message re-reads everything at the full input price.</p>
+    </section>
+
+    <section id="how-i-keep-the-standing-cost-down" data-testid="guide-token-costs-how-i-keep-the-standing-cost-down" aria-labelledby="how-i-keep-the-standing-cost-down-title" tabindex="-1">
+      <h2 id="how-i-keep-the-standing-cost-down-title">4. How I keep the standing cost down</h2>
+      <p>I cut cost by making the standing part small and sending each model only what its job needs. Each item below is the setting in my own configuration, labelled as such. None of this promises a particular saving, because the size of the benefit depends on your workload.</p>
+      <p><strong>Quarantine unused skills.</strong> In my own setup, I set aside about 1,350 unused skills in August 2026. The skill index in the system prompt fell from about 81,000 tokens to about 1,800. Nothing was deleted; the skills are out of the index until I need one.</p>
+      <p><strong>Defer tool schemas behind a search tool.</strong> In my setup, about 90 additional tools sit behind a search tool and load on demand. Hermes calls this <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search" rel="noopener">Tool Search</a>: MCP and non-core plugin tools are replaced by three bridge tools, and the model loads a tool's schema only when it wants it. Core tools stay loaded. The vendors offer the same idea: Anthropic's <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" rel="noopener">tool search tool</a> uses a <code>defer_loading</code> flag, and OpenAI's <a href="https://platform.openai.com/docs/guides/function-calling" rel="noopener">function-calling guide</a> describes pairing functions with tool search to defer rarely used tools.</p>
+      <p><strong>Bounded memory.</strong> In my setup, memory is capped at 3,200 characters for agent notes and 1,375 for the user profile. A cap means memory cannot grow into a second system prompt. The Hermes docs say memory does not auto-compact: when a write would exceed the limit, the agent must consolidate entries first.</p>
+      <p><strong>Compression with per-model thresholds.</strong> When the conversation reaches a set share of the window, older turns are summarized and recent turns stay. Hermes defaults to a <a href="https://hermes-agent.nousresearch.com/docs/developer-guide/context-compression-and-caching" rel="noopener">50% threshold and supports per-model overrides</a>. In my setup, the threshold is earlier for the most expensive models, and the last 16 messages are protected.</p>
+      <p><strong>Prune bulky tool output.</strong> Long command dumps and file reads are pruned once they pile up, with a pointer so the full text can be read again. In my setup, pruning begins after about 24,000 tokens of tool output.</p>
+      <p><strong>Prompt caching.</strong> Providers charge less for a repeated prompt prefix. Anthropic's <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" rel="noopener">default cache lifetime</a> is 5 minutes, with a 1-hour option at extra cost; OpenAI's <a href="https://platform.openai.com/docs/guides/prompt-caching" rel="noopener">in-memory retention</a> typically lasts about 5 to 10 minutes of inactivity. My setup assumes a 5-minute cache, so I keep the standing prefix identical from turn to turn and avoid mid-session model switches.</p>
+      <p><strong>Cheap auxiliary models.</strong> Summaries, approvals, session titles and image reading go to small models through Hermes's <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models" rel="noopener">separate slots</a>. In my setup, that is Claude Haiku 5.5 for summaries, Claude Sonnet 5.5 for images, Haiku via Copilot for approvals and MiniMax M3 for titles.</p>
+      <p><strong>Summaries only from subagents.</strong> A delegated helper works in its own context, and per the <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation" rel="noopener">delegation documentation</a> only its final summary enters the parent's context. Its long file reads and logs never reach the orchestrator.</p>
+      <p><strong>Route by job.</strong> A fast, low-cost model does read-only reconnaissance. Balanced models write requirements and verify. A frontier model orchestrates and designs. See my <a href="/guides/model-routing/">model routing guide</a>.</p>
+      <p><strong>Risk labels by blast radius.</strong> A small fix takes the fast lane and does not pay for an architect. On a private full-stack trading platform, every change carries a risk level from low to critical, and the level sets review strictness. Code that can place orders gets design and independent review. A classifier script routes documentation-only changes separately from code, and it counts agent-instruction files as code, so they never pass as documentation.</p>
+      <p><strong>Scout facts instead of searching.</strong> On the same platform, a read-only scout on a small, fast model returns exact file and line facts, so the expensive models read those lines and do not search the repository themselves.</p>
+      <p><strong>Tests first.</strong> The workflow is test-driven: acceptance criteria become failing tests (red), the coder works until they pass (green), quality assurance (QA) validates, and the owner releases. On the trading platform, almost every implementation plan records the failing run and the passing run. A failing test is a cheap, unambiguous stop condition, which avoids wasted loops of an agent deciding whether it is done.</p>
+      <p><strong>Hard limits.</strong> In my setup, each subagent has an iteration cap of 80, the orchestrator has a turn cap of 60, and a script run is limited to 50 tool calls. These keep a confused agent from spending tokens in a loop.</p>
+    </section>
+
+    <section id="how-my-setup-changed-over-time" data-testid="guide-token-costs-how-my-setup-changed-over-time" aria-labelledby="how-my-setup-changed-over-time-title" tabindex="-1">
+      <h2 id="how-my-setup-changed-over-time-title">5. How my setup changed over time</h2>
+      <p>My configuration is an example, not a recommendation, and it keeps changing. These are the facts from its history, in my own setup, from dated configuration backups.</p>
+      <p class="guide-table-hint">Scroll sideways to see all columns.</p>
+      <div class="guide-table-region" role="region" tabindex="0" aria-label="Changes to my agent setup, August to December 2026, scroll horizontally on narrow screens">
+        <table>
+          <caption>Changes to my agent setup, August to December 2026</caption>
+          <thead><tr><th scope="col">When</th> <th scope="col">What changed</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Aug 2026</th><td>Skill cleanup: about 1,350 unused skills set aside; skill index fell from about 81,000 to about 1,800 tokens</td></tr>
+            <tr><th scope="row">Nov 20, 2026</th><td>One agent did everything; orchestrator Gemini 4 Carbon with four fallbacks; turn cap 150; compression at 30% of the window; free-tier models for approvals and titles</td></tr>
+            <tr><th scope="row">Dec 1, 2026</th><td>Orchestrator GPT-6.2 Sol; four specialist profiles (analyst, architect, coder, QA); compression at 50%; prune bulky output after about 24,000 tokens; small paid models for housekeeping</td></tr>
+            <tr><th scope="row">Dec 7, 2026</th><td>Orchestrator Gemini 4 Neon; turn cap cut from 150 to 60; loop hard stop turned on</td></tr>
+            <tr><th scope="row">Dec 10, 2026</th><td>Trial of a model-map backend with a 250-iteration cap; not kept</td></tr>
+            <tr><th scope="row">Dec 15, 2026</th><td>Orchestrator Claude Opus 5.5; five profiles (scout added) with isolated git worktrees (separate checkouts in the git version control system); 80-iteration cap per subagent; per-model compression thresholds; 5-minute prompt cache; bounded memory</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In short: one large agent became specialists with tighter caps in about four weeks, the orchestrating model changed four times in under a month, free-tier housekeeping models gave way to paid small ones, and compression moved to per-model thresholds. I am not claiming each change saved a set amount.</p>
+      <p>The point for you: the right settings today will not be the right settings in three months. Models, prices and framework features move monthly, and tuning is ongoing work. That is where JB Research Solutions helps.</p>
+    </section>
+
+    <section id="an-audit-checklist-you-can-run" data-testid="guide-token-costs-an-audit-checklist-you-can-run" aria-labelledby="an-audit-checklist-you-can-run-title" tabindex="-1">
+      <h2 id="an-audit-checklist-you-can-run-title">6. An audit checklist you can run</h2>
+      <p>Measure the standing cost first; you cannot trim what you have not counted.</p>
+      <ul class="guide-checklist">
+        <li><label><input type="checkbox"><span>Start a fresh session, send one short message, and record the input tokens billed. That is your standing cost.</span></label></li>
+        <li><label><input type="checkbox"><span>Count how many skills, MCP servers and plugins are installed. How many were used in the last month?</span></label></li>
+        <li><label><input type="checkbox"><span>List every tool the model can see. Are dozens loaded up front? Can the rest be deferred behind a search tool?</span></label></li>
+        <li><label><input type="checkbox"><span>Check the size of your persona file and repo rules. Is anything duplicated or outdated?</span></label></li>
+        <li><label><input type="checkbox"><span>Check memory limits. Is memory capped, and does it hold only facts the agent needs every session?</span></label></li>
+        <li><label><input type="checkbox"><span>Check whether compression is on, and at what share of the window.</span></label></li>
+        <li><label><input type="checkbox"><span>Confirm your prompt cache is hit: is the prefix identical turn to turn, and do you switch models mid-session?</span></label></li>
+        <li><label><input type="checkbox"><span>Check which model does summaries, titles and approvals, and whether subagents return summaries rather than transcripts.</span></label></li>
+        <li><label><input type="checkbox"><span>Check that you have an iteration cap and a loop stop, and that each task has a clear stop condition such as a failing test that must pass.</span></label></li>
+        <li><label><input type="checkbox"><span>Record the cost per finished task for a month. Repeat the audit whenever you add a plugin or change models.</span></label></li>
+      </ul>
+    </section>
+
+    <section id="how-i-help" data-testid="guide-token-costs-how-i-help" aria-labelledby="how-i-help-title" tabindex="-1">
+      <h2 id="how-i-help-title">7. How I help</h2>
+      <p>I run this audit on your setup, trim the standing cost, and keep it trimmed as the tools change.</p>
+      <p>Concretely, I can:</p>
+      <ul>
+        <li>measure your standing token cost and show where it goes;</li>
+        <li>clean up skills, tools and add-ons, and set up deferred loading where your framework supports it;</li>
+        <li>set memory limits, compression thresholds, pruning and caching sensibly for your models;</li>
+        <li>route each role to the right model tier, including cheap auxiliary models;</li>
+        <li>add iteration caps and loop stops, and re-check when models, prices or features change.</li>
+      </ul>
+      <p>Delivery speed in an agentic setup is bounded mainly by the token budget you choose to spend, not by the calendar. Contracts and nondisclosure agreements (NDAs) are available where needed.</p>
+      <div class="journal-actions">
+        <a class="journal-button" href="/#contact">Plan your pipeline</a>
+        <a class="journal-link" href="/guides/">All guides</a>
+        <a class="journal-link" href="/">Home</a>
+      </div>
+    </section>
+  </article></main>
+</body>
+</html>

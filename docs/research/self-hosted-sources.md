@@ -10,7 +10,7 @@
 | gpt-oss-120b fits one 80 GB GPU; gpt-oss-20b runs within 16 GB; MXFP4; Apache 2.0; 117B/5.1B active | https://huggingface.co/openai/gpt-oss-120b | yes |
 | Qwen3.8-27B dense, 262,144 native context | https://huggingface.co/Qwen/Qwen3.8-27B | yes (27B dense via news item https://the-decoder.com/alibabas-qwen-team-releases-qwen-3-8-models-with-open-weights-under-the-apache-2-0-license/) |
 | GLM-5.3-Flash 320B total, 18B active | https://huggingface.co/zai-org/GLM-5.3-Flash | yes |
-| DeepSeek-V4-Flash 284B/13B, FP4+FP8 mixed, MIT; V4-Pro 1.6T/49B, MIT | https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash and .../DeepSeek-V4-Pro | yes |
+| DeepSeek-V4-Flash 284B/13B, FP4+FP8 mixed, MIT; V4-Pro 1.6T/49B, MIT | https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash and https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro | yes |
 | MiniMax-M3 about 428B total, 23B active, 1M context; license 'other' | https://huggingface.co/MiniMaxAI/MiniMax-M3 | yes |
 | Kimi K3.1 Pro 2.8T total, 104B active | https://huggingface.co/moonshotai/Kimi-K3.1-Pro | yes (license not found on fetched page) |
 | Open weights is not the same as fully open source AI | https://opensource.org/ai/open-weights | partly (page discusses transparency limits; wording paraphrased) |
