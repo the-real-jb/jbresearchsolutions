@@ -30,7 +30,7 @@ The primer's section 9 stays as a short summary and links to `/guides/token-cost
 
 ## Acceptance criteria
 
-- AC1: Each page returns 200 in preview and in the container smoke check, is in the sitemap, has one h1, a table of contents with working anchors, stable section ids and `data-testid="guide-<page>-<section>"`.
+- AC1: Each page returns 200 in preview and in the container smoke check, is in the sitemap, and has one h1. Each guide has a table of contents with working anchors and stable section IDs. Per the 2026-12-15 owner rule, use test IDs only on critical automated-test paths when role, accessible name, label, or heading is not reliable. The static hub and these four guides use semantic locators or existing anchor IDs instead.
 - AC2: Every non-owner-experience factual claim links a source recorded in `docs/research/<page>-sources.md`, with the link checked.
 - AC3: Each section opens with a one-sentence plain answer; acronyms defined at first use; no hype words.
 - AC4: Each page ends with a "how I help" block and the "Plan your pipeline" CTA to `/#contact`.
@@ -59,3 +59,8 @@ The primer's section 9 stays as a short summary and links to `/guides/token-cost
 - AGP-10: Node 22 `npm run test:ci` passed (54 Chromium and 8 public-check tests); container script unit tests passed (3). Release-image smoke served `/guides/risks/` as 200 and returned 404 for the former route. Old-name and forbidden-string scans were clean. HTML and Markdown matched across all 17 risks and their 85 fields; all 13 external citation occurrences were preserved.
 - Owner (2026-12-15): approved the work; asked to rename Pitfalls to Risks with a risk narrative; 2.4 kept as "in my experience".
 - QA (claude-sonnet) @ 6cf9726: pass with notes; every citation, figure and date preserved; markdown and HTML in sync; no "pitfall" leftovers; 54 passed. Minors fixed in 0d7b711 (2.6 states the condition; 4.3 phrased "in my experience"); orchestrator re-run `npm run test:ci` 54 passed. Deferred: other guides don't cross-link to Risks (none linked Pitfalls before).
+
+### Test IDs (owner rule 2026-12-15)
+
+- RED (`51fb1d6`): Built-preview Chromium on port 4183 reported 5 failed and 10 passed. At `tests/guides/series.spec.js:51`, the new assertion expected 0 `data-testid` attributes and received 7 on `/guides/`, 6 on `/guides/risks/`, 20 on `/guides/guardrails/`, 6 on `/guides/self-hosted/`, and 7 on `/guides/token-costs/`.
+- GREEN (`d118992`): Removed all 46 attributes without changing other HTML. The spec uses landmarks, links by name, and existing section anchor IDs. On Node 22.23.5, `npm run test:ci -- --config playwright.preview.4183.config.js` passed: 59 Chromium tests (15 for the series), 8 public-check unit tests, the production build, and `check:public`. No failures or skips. The temporary preview config was removed before commit.
