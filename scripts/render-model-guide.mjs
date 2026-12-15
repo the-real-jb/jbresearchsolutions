@@ -42,7 +42,9 @@ const pairing = choice => {
 };
 
 function table(label, testId, headers, rows) {
-  return `<div class="guide-table-region" role="region" tabindex="0" aria-label="${escape(label)}">
+  const hintId = `${escape(testId)}-scroll`;
+  return `<p class="guide-detail guide-scroll-hint" id="${hintId}">Scroll sideways for more columns.</p>
+      <div class="guide-table-region" role="region" tabindex="0" aria-label="${escape(label)}" aria-describedby="${hintId}">
         <table data-testid="${escape(testId)}">
           <caption>${escape(label)}</caption>
           <thead><tr>${headers.map(header => `<th scope="col">${escape(header)}</th>`).join('')}</tr></thead>

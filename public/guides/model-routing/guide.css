@@ -21,7 +21,9 @@
 .guide-table-region tbody td { color: var(--text-2); }
 .guide-table-region tbody th { min-width: 10rem; }
 .model-guide code { font: var(--text-sm)/var(--lh-sm) var(--font-code); overflow-wrap: anywhere; }
-.guide-detail { display: block; margin-top: .35rem; color: var(--text-3); font-size: var(--text-sm); }
+.guide-detail { display: block; margin-top: .35rem; color: var(--text-2); font-size: var(--text-sm); }
+.guide-scroll-hint { margin-bottom: var(--space-2); }
+@media (min-width: 60rem) { .guide-scroll-hint { display: none; } }
 .guide-catalog-only { color: var(--status-unverified); }
 .guide-sources { margin: 0; padding: 0; list-style: none; }
 .guide-sources li + li { margin-top: var(--space-2); }

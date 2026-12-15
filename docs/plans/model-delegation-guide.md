@@ -44,6 +44,6 @@ Static page `public/guides/model-routing/index.html` (same pattern and styleshee
 
 - [x] BA (AGP-2): verified catalog `docs/research/model-catalog.json` + summary (94bd45f). 122 models: 76 verified-vendor, 35 Hermes-source-only, 11 unverified.
 - [x] Orchestrator review. Decisions: keep all 122 ids (owner asked for the full list); Hermes-source-only and unverified rows render "Hermes catalog only" with no strength claim; Copilot and Gemini lists come from a local models.dev cache, so the page says lists depend on account and Hermes version; prices shown only as "vendor list price on 2026-12-15"; recommendations are labelled as recommendations. Open: owner to confirm the five-provider scope.
-- [ ] Coder: build page, tests, sitemap/smoke entries.
+- [x] Coder: build page, tests, sitemap/smoke entries. Eleven vendor-verified entries have no strength in the catalog; the guide marks that field “Not documented” and retains the tradeoff and vendor sources.
 - [ ] QA (different model family from coder): AC1–AC6, plus spot-check 10 claims against sources.
 - [ ] Owner: approve copy, merge.

@@ -72,6 +72,9 @@ for (const width of [390, 1440]) {
       await expect(region).toHaveAttribute('tabindex', '0');
       await expect(table.locator('thead th:not([scope="col"]), tbody th:not([scope="row"])')).toHaveCount(0);
       if (width === 390) {
+        const hintId = await region.getAttribute('aria-describedby');
+        await expect(page.locator(`[id="${hintId}"]`)).toBeVisible();
+        await expect(region).toHaveAccessibleDescription('Scroll sideways for more columns.');
         expect(await region.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
         await region.focus();
         await expect(region).toBeFocused();
