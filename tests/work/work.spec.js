@@ -4,7 +4,7 @@ test('all three engagements and the contact recovery case study are accessible',
   await page.goto('/');
   const offers = page.getByTestId('qa-engagements-section');
   await expect(offers.getByRole('article')).toHaveCount(3);
-  for (const offer of ['Release QA Sprint', 'Playwright + CI Starter', 'AI Coding-Agent Evaluation']) {
+  for (const offer of ['Pipeline Assessment', 'Pipeline Build', 'Release QA Sprint']) {
     await expect(offers.getByRole('heading', { name: offer, exact: true })).toBeVisible();
     await expect(offers.getByRole('link', { name: 'Ask about ' + offer })).toHaveAttribute('href', `mailto:jb@jbresearchsolutions.com?subject=${encodeURIComponent(offer + ' inquiry')}`);
   }
@@ -38,9 +38,11 @@ for (const width of [320, 390, 1440]) {
   test(`case files stay readable and link to contact at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 840 });
     await page.goto('/');
-    await page.getByTestId('intro-section').getByRole('link', { name: 'See selected work' }).click();
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
+    if (width < 768) await nav.getByRole('button', { name: 'Open navigation menu' }).click();
+    await nav.getByRole('link', { name: 'Work', exact: true }).click();
     const selectedWork = page.getByTestId('selected-work-section');
-    await expect(selectedWork.getByRole('heading', { name: 'Evidence from the field' })).toBeInViewport();
+    await expect(selectedWork.getByRole('heading', { name: 'Evidence from the reference builds' })).toBeInViewport();
     for (const [tab, name, path, title] of [
       ['Agent-assisted SDLC', 'agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
       ['Architecture', 'architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
@@ -55,7 +57,7 @@ for (const width of [320, 390, 1440]) {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.getByRole('link', { name: path === 'architecture-reference' ? 'Discuss your project' : 'Discuss your release' }).click();
       await expect(page).toHaveURL(/#contact$/);
-      await expect(page.getByRole('heading', { name: 'Let’s talk about your next release.' })).toBeInViewport();
+      await expect(page.getByRole('heading', { name: 'Let’s design your pipeline.' })).toBeInViewport();
       await page.goto('/#work');
     }
   });
