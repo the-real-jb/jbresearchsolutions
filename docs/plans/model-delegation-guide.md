@@ -1,0 +1,49 @@
+# Model delegation guide page
+
+- Issue: pending (open one before the PR)
+- Branch: `feat/model-delegation-guide` from `origin/master` `708af7e`
+- Related: `feat/sdlc-pipeline-showcase` (homepage pivot). This page is a separate PR so the two don't share files; the homepage links to it after both merge.
+- Status: In progress — research (AGP-2) running
+
+## Spec
+
+### Visitor problem and desired outcome
+
+A team setting up agent delegation needs to decide which model each agent should run on. The page answers: which models each provider offers in Hermes Agent, what each is good at, which SDLC profile would use it, and, through worked documentation examples, why you would send one docs task to a cheap fast model and another to a frontier model.
+
+### Owner decisions (2026-12-15)
+
+- Owner asked for a dedicated page breaking down models and providers by strength, a full list of each provider's models, documentation-delegation examples, and example profile-to-model pairings. This clears model and provider names for this page.
+- Providers in scope (orchestrator decision, reversible): the five the owner runs: Anthropic, OpenAI Codex, GitHub Copilot, OpenCode Go, Google Gemini. A note links to the Hermes provider docs for the rest.
+- Profile pairings are presented as recommendations, not as a copy of the owner's private configuration. No private project name, paths, or account details.
+- No personal name on the page ("JB" if a person must be referenced).
+- Every strength claim comes from `docs/research/model-catalog.json` with a source. Benchmarks, prices or context sizes only when the vendor source states them; otherwise omit. Unverified rows are labelled "Hermes catalog only" in the UI, not given invented strengths.
+- Catalogs change. Show "Catalog checked: <date>, Hermes Agent <commit>" and note that availability depends on the account plan.
+
+### Route and structure
+
+Static page `public/guides/model-routing/index.html` (same pattern and stylesheets as `public/work/*`), added to `public/sitemap.xml` and the container smoke checks. Sections:
+
+1. H1 "Which model for which job" + lead: delegation lets each agent run on the model suited to its job; the right choice trades depth, speed, cost and independence.
+2. "How to choose" — four plain rules: match depth to blast radius; use the cheapest model that reliably passes for high-volume work; give the reviewer a different model family from the author; set a fallback from a different provider.
+3. "Profiles and the models they use" — table: profile, job, primary (model · provider), fallback (different provider), why.
+4. "Delegating documentation: worked examples" — 5–7 cards: task, send it to, alternative, why, what you give up.
+5. "Every model, by provider" — one table per provider (`data-testid="provider-<slug>"`): model id, tier, good at, tradeoff, typical profiles, source link. Account-dependent models marked.
+6. Footer: catalog date and Hermes commit, "Plan your pipeline" link to `/#contact`, back link to `/`.
+
+### Acceptance criteria
+
+- AC1: Page returns 200 at `/guides/model-routing/` in preview and in the container smoke check; listed in sitemap.
+- AC2: Every model in the research JSON for the five providers appears exactly once in its provider table; a test compares the rendered ids to the JSON.
+- AC3: Every "good at" claim has a source link or the "Hermes catalog only" label.
+- AC4: Tables are real `<table>` with captions and `scope` headers; usable at 390px without page-level horizontal overflow (tables scroll inside a labelled, focusable region); contrast test passes.
+- AC5: `npm run check:public` passes; no "James", "Bolding", private name or private paths in built output.
+- AC6: Full `npm run test:ci` passes on Node 22.
+
+## Plan
+
+- [ ] BA (AGP-2): verified catalog `docs/research/model-catalog.json` + summary.
+- [ ] Orchestrator: review research, resolve open questions with owner.
+- [ ] Coder: build page, tests, sitemap/smoke entries.
+- [ ] QA (different model family from coder): AC1–AC6, plus spot-check 10 claims against sources.
+- [ ] Owner: approve copy, merge.
