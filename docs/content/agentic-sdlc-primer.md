@@ -38,17 +38,19 @@ For the SDLC this means small, scoped jobs, evidence returned from each job, and
 
 A request becomes a release by passing through a fixed set of steps, and at the end a person decides.
 
-The best worked example is how this page was made. I wrote the request in chat. Here is what happened next.
+This conversation is the worked example for intake and delegation: I wrote the request in chat, and here is what happened next. The test-first and release steps come from a different project, a private full-stack trading platform built with the same team, where a wrong fill or a stale quote costs real money.
 
-1. **Intake.** I told the orchestrator, in plain language, what I wanted on the page.
+1. **Intake.** I told the orchestrator, in plain language, what I wanted.
 2. **Read and ask.** The orchestrator read the repository and its rules, then asked clarifying questions before writing anything.
-3. **Spec.** It wrote a specification with acceptance criteria (pass or fail statements, such as "every section opens with a one-sentence answer") and committed it, so the plan lives in the repository and not in chat.
+3. **Spec with binary acceptance criteria.** The analyst profile wrote a specification whose acceptance criteria are pass or fail statements, such as "every section opens with a one-sentence answer", and it was committed, so the plan lives in the repository and not in chat.
 4. **Decision point: which lane, which profile.** The orchestrator classified the request as trivial, routine, moderate, complex or critical. It then picked one of three lanes: *fast path* for small, reversible fixes, *standard* for ordinary features, *high-risk* for work that touches security, money or data. The lane decides which profiles join. A typo skips the architect. A payment change gets everyone.
-5. **Research.** Research and copy went to the analyst profile.
-6. **Build.** Implementation went to the coder profile, working in an isolated worktree.
-7. **Verify.** Checking went to a QA profile running on a model from a different family than the coder's, so the same blind spot is less likely to pass its own work.
-8. **Receipts.** Each profile's evidence (commands run, results, what was skipped) was recorded in the plan.
-9. **Owner gate.** The flow stopped. Nothing merges or ships until I approve.
+5. **Tests first, run to confirm they fail (red).** Tests are written from the acceptance criteria and run before any feature code exists. They must fail. A test that was never seen failing proves nothing.
+6. **Build until the tests pass (green).** The coder profile works in an isolated worktree until those tests pass.
+7. **Independent QA.** A QA profile on a model from a different family than the coder's validates the change against the criteria, including degraded paths such as a lost connection or a stale quote, so the same blind spot is less likely to pass its own work.
+8. **Owner approval.** The flow stops. Nothing is released until I approve.
+9. **Promotion through a staging branch.** Approved work merges to a staging integration branch first, then moves to production.
+
+In the trading platform, each plan records the red run and the green run as receipts, and a checkbox is ticked only when both are on record. The same habit tests the checking scripts themselves: run the checker against a scratch fixture, show it failing before the fix and passing after. Changes integrate on a staging branch that deploys to a staging environment, and only reviewed pull requests promote staging to production, after a full regression gate. The general technique has a name, [test-driven development](https://martinfowler.com/bliki/TestDrivenDevelopment.html): write a test, write the code until it passes, then tidy.
 
 The same pattern applies to an uploaded specification: parse, classify, delegate, collect evidence, stop at the gate.
 
@@ -120,11 +122,14 @@ Used well, agents make delivery more traceable and more repeatable; they do not 
 
 **Improvements you can inspect:**
 
+- **"Done" is defined before code exists.** Acceptance criteria and the tests derived from them come first, and the tests are seen failing before the build starts. A green run then means something.
 - **Requirements traceability.** Each acceptance criterion is a line in a spec, and each check points back to one.
-- **Independent verification.** The author and the verifier are different profiles, on different model families.
+- **Independent verification.** The author and the verifier are different profiles, on different model families. On the trading platform the agents that test the code are declared read-only: they report findings and never fix the code themselves.
 - **A written decision record.** Decisions land in the plan or pull request, not in a chat that disappears.
 - **Parallel work.** Research, build and documentation can run side by side in separate worktrees.
-- **Consistent release gates.** The same checklist runs for every change, regardless of who is tired.
+- **Consistent release gates.** The same checklist runs for every change, regardless of who is tired. On the trading platform, one policy script, pinned by its own tests, is called by git hooks, CI and agents alike, so all three enforce the same branch-protection, publishing and secret-scan rules.
+- **Merged-base builds.** The trading platform also builds the actual merged staging base, because two changes that each pass on their own can still break together.
+- **Off by default for anything that places orders.** Features that can spend money or place orders ship behind an operator-enabled flag that is off by default.
 - **Faster recovery from failed checks.** An agent can read the failing output, propose a bounded repair and rerun the affected tests, then escalate if it stays unclear.
 - **Documentation that stays current.** A docs profile updates guides in the same change as the code.
 

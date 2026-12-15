@@ -9,7 +9,7 @@
 
 ### Visitor problem and desired outcome
 
-A prospective client hears "agentic SDLC" and doesn't know what an agent is, why model choice matters, or what they would actually be buying. The primer explains the concepts in plain language, then walks through the delivery flow they would get, using the conversation that produced this page as the worked example: the owner describes a feature or uploads a spec; the orchestrating (default) profile parses it, classifies risk, and delegates to specialist profiles; each returns evidence; nothing ships without the owner.
+A prospective client hears "agentic SDLC" and doesn't know what an agent is, why model choice matters, or what they would actually be buying. The primer explains the concepts in plain language, then walks through the delivery flow they would get, using the conversation that produced this page as the worked example for intake and delegation, and a private full-stack trading platform (see `docs/research/reference-build-workflows.md`) for test-first and release examples: the owner describes a feature or uploads a spec; the orchestrating (default) profile parses it, classifies risk, and delegates to specialist profiles; each returns evidence; nothing ships without the owner.
 
 ### Owner request (2026-12-15)
 
@@ -39,7 +39,7 @@ Cover at least: what an agent is; what open-weight models are; how orchestration
 1. What an agent is
 2. Models: closed, open-weight, and why you mix them
 3. What an orchestration layer adds to the SDLC
-4. From request to release: how a feature moves through the team (worked example: this page's own creation; render as an ordered flow with the decision point "which lane, which profile")
+4. From request to release: how a feature moves through the team (worked examples: this conversation for intake and delegation; the trading platform for red/green receipts and staging promotion; render as an ordered flow with the decision point "which lane, which profile")
 5. A full agentic dev team (hypothetical: orchestrator, scout, analyst, architect, designer, coder, QA, security reviewer, docs, release manager; job, model tier, hands off, owner gate)
 6. SOUL.md: who the agent is
 7. AGENTS.md: the rules of the repository

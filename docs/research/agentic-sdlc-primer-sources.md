@@ -28,6 +28,7 @@ Status: DRAFT, checked 2026-12-15. "Checked: yes" means the URL was fetched this
 | 20 | Memory is bounded and injected at session start; skills are loaded on demand (progressive disclosure) | /docs/user-guide/features/memory ; /docs/user-guide/features/skills | yes |
 | 21 | Hermes is an open-source agent runtime | https://github.com/NousResearch/hermes-agent (MIT licence in the installed copy's README) | yes (checked against local install; no separate public docs sentence) |
 | 22 | Delegation supports a different (cheaper) model for subagents | /docs/user-guide/features/delegation (section "Model Override") | yes |
+| 23 | Test-driven development: write a test for the next bit of functionality, write the code until it passes, refactor (red, green, refactor); writing the test first gives self-testing code and forces thinking about the interface first | https://martinfowler.com/bliki/TestDrivenDevelopment.html (Martin Fowler, "Test Driven Development", 11 Dec 2023) | yes (fetched 2026-12-15) |
 
 ## Claims from the owner's private configuration (Evidence block in the plan)
 
@@ -39,7 +40,8 @@ These cannot be verified from public sources. They are published only as "an exa
 | Prune results over 8,000 chars once about 24k tokens accumulate | Plan evidence. Docs confirm 8000-char default for `proactive_prune_min_result_chars`; the 24k trigger is the owner's setting (docs default is off) | no (owner config) |
 | Skill index cut from about 81k to about 1.8k tokens | Plan evidence | no (owner measurement) |
 | Iteration cap 80, orchestrator turn cap 60, sandbox 50 tool calls | Plan evidence; delegation docs show these are configurable, and docs default for child iterations is unlimited | no (owner config) |
-| Loop guard: warn after 2 identical failures, stop after 4 | Plan evidence. The loop-guard feature is not described on the public docs pages I fetched (configuration, delegation). The local source defaults differ (block after 5), so 4 is the owner's setting | no |
+| Loop guard: warn after 2 identical failures, stop after 4 | Plan evidence. The loop-guard feature is not described on the public docs pages I fetched (configuration, delegation). The local source defaults differ (block after 5), so 4 is the owner's setting. Verified in the owner's config 2026-12-15 | yes (owner config) |
+| Bounded memory 3,200 chars notes / 1,375 chars profile (the copy cites only that memory is bounded) | Plan evidence | yes (owner config, verified 2026-12-15) |
 | Cache lifetime 5 minutes | Plan evidence; matches the docs' 5m tier | partly |
 | Model-tier examples (Opus 5.5, GLM 5.3 Flash, Sonnet 5.5, GPT-6.2 Sol) | `docs/research/model-catalog.json` `role_recommendations` in the sibling `model-guide` worktree (generated 2026-12-15). Names match its entries; that branch is not yet merged | yes (against the catalog) |
 | Request-to-release steps, lanes and profiles (section 4) | Owner brief and plan; the repo's CONTRIBUTING.md and AGENTS.md back the gates (separate reviewer, no self-approval, owner merges) | yes (repo files) |
@@ -59,6 +61,23 @@ These cannot be verified from public sources. They are published only as "an exa
 | First person voice | Approved by owner 2026-12-15 (closes open question 6 on voice) | yes |
 | New links: /guides/token-costs/, /guides/self-hosted/, /guides/guardrails/, /guides/pitfalls/, /guides/ | Pages in the series plan; they will 404 until the series merges | n/a |
 
+## Revision 2026-12-15 (test-first workflow, AGP-4-TDD)
+
+Reference-build claims cite `docs/research/reference-build-workflows.md` (sanitized recon of a private full-stack trading platform; orchestrator spot-checked the pointers; private paths, numbers and counts are left out on purpose). The copy calls the project "a private full-stack trading platform" and nothing more. The test-first sequence is not claimed for this website.
+
+| Claim in copy | Basis | Checked |
+| --- | --- | --- |
+| Section 4 steps: spec with binary acceptance criteria, tests first and run red, coder works in an isolated worktree until green, independent QA on a different model family including degraded paths, owner approval, promotion through a staging branch | Intake, spec, lane, worktree, QA and owner steps are the primer's own flow (owner brief); red/green, degraded-path QA and staging details cite reference-build-workflows.md §1, §4, §9 (owner evidence). "Different model family" stays a design choice (open question 2) | yes (owner evidence) |
+| Plans record the red run and the green run as receipts; a checkbox is ticked only when both are on record; the same pattern tests the checker scripts against a scratch fixture; a wrong fill or stale quote costs real money | reference-build-workflows.md §1 (owner evidence) | yes (owner evidence) |
+| Changes integrate on a staging branch that deploys to a staging environment; only reviewed pull requests promote staging to production after a full regression gate | reference-build-workflows.md §4 (owner evidence) | yes (owner evidence) |
+| Improvement: one policy script, pinned by its own tests, called by hooks, CI and agents; same branch-protection, publishing and secret-scan rules | reference-build-workflows.md §4 (owner evidence) | yes (owner evidence) |
+| Improvement: a build of the actual merged staging base catches two individually green changes that break together | reference-build-workflows.md §7 (owner evidence) | yes (owner evidence) |
+| Improvement: agents that test the code are declared read-only and never fix the code | reference-build-workflows.md §11 (owner evidence) | yes (owner evidence) |
+| Improvement: anything that can spend money or place orders ships behind an operator-enabled flag, off by default | reference-build-workflows.md §10 (owner evidence) | yes (owner evidence) |
+| "Done" is defined before code exists | General principle drawn from reference-build-workflows.md §1 and §2 (owner evidence) and the Fowler page (claim 23) | yes |
+
+Not claimed (Gaps in that file): a single adversarial test suite; a runtime policy script for the paper-trading default.
+
 ## Link checks (fetched 2026-12-15)
 
 All returned content: personality, context-files, skills, memory, fallback-providers, git-worktrees, configuration, configuring-models, delegation, profiles, developer-guide/context-compression-and-caching, https://agents.md/, the Anthropic agents, context-windows and prompt-caching pages, and the OSI open-weights page.
@@ -67,11 +86,14 @@ Note: the Anthropic caching and context-window docs now live under platform.clau
 
 ## Open questions
 
-1. Loop guardrail numbers (2 and 4) have no public docs page I could find. Keep as owner config, or drop that sentence?
-2. The orchestrator's lane names (fast path, standard, high-risk) and the classification labels come from the owner brief. Confirm these are the names to publish.
-3. Model names are tied to the unmerged model-guide catalog. Confirm names after that PR merges, and refresh at publish time.
-4. Is the "different model family" claim for QA fine to publish as a design choice (the catalog notes it is a judgment call, not a vendor claim)?
-5. "Subordinate to system, safety and project rules" is the owner's wording; Hermes docs do not state it in those words (claim 11).
-6. Section 4 uses first person ("I wrote the request in chat"). Confirm the owner is comfortable with this, and whether the page may say the orchestrator ran on a frontier model.
-7. FAQ answers on data privacy and ownership describe the intended engagement. They are not drawn from a contract or the homepage. Owner should confirm they match what is actually offered.
-8. Sibling pages `/guides/model-routing/` and `/#pipeline` are link targets that may not exist until the other PRs merge.
+Closed 2026-12-15 (owner):
+- Lane names (fast path, standard, high-risk) and the classification labels are approved for publishing.
+- First-person voice in section 4 is approved.
+- Loop guard 2 and 4 verified in the owner's config; memory limits 3,200 and 1,375 verified.
+
+Still open:
+1. Model names are tied to the unmerged model-guide catalog. Confirm names after that PR merges, and refresh at publish time.
+2. Is the "different model family" claim for QA fine to publish as a design choice (the catalog notes it is a judgment call, not a vendor claim)?
+3. "Subordinate to system, safety and project rules" is the owner's wording; Hermes docs do not state it in those words (claim 11).
+4. FAQ answers on data privacy and ownership describe the intended engagement. They are not drawn from a contract or the homepage. Owner should confirm they match what is actually offered.
+5. Sibling pages `/guides/model-routing/` and `/#pipeline` are link targets that may not exist until the other PRs merge.
