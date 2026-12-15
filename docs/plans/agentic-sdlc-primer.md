@@ -49,7 +49,7 @@ Cover at least: what an agent is; what open-weight models are; how orchestration
 
 ### Acceptance criteria
 
-- AC1: `/guides/agentic-sdlc/` returns 200 in preview and the container smoke check; in sitemap; one h1; sections 1–10 present with stable ids and `data-testid="primer-<id>"`.
+- AC1: `/guides/agentic-sdlc/` returns 200 in preview and the container smoke check; in sitemap; one h1; sections 1–10 present in order with stable anchor IDs. Under the owner rule (2026-12-15), tests locate static prose by anchor ID or heading; the primer does not use `data-testid`.
 - AC2: Every Hermes-specific claim links to a Hermes docs page (or agents.md) and the link target was checked to exist (record in the research file).
 - AC3: Copy reads at a general business level: no undefined acronym on first use; each section opens with a one-sentence plain answer.
 - AC4: No "James"/"Bolding", private project name, local paths, or private repository metrics in built output; `npm run check:public` passes.
@@ -63,3 +63,9 @@ Cover at least: what an agent is; what open-weight models are; how orchestration
 - [x] Coder: build static page, tests, sitemap/smoke entries (f84339b, 892b594; QA fixes dfe8847, 06aa71d, 69ad83d).
 - [x] QA (different model family from coder): AC1–AC6 plus fact spot-check. First pass @ f5764c0: AC1–AC6 pass with notes; 8 sources supported; minors fixed in dfe8847–69ad83d. Second pass @ 8ad3cba: pass with notes; iteration claims match the section 9 history; the public-artifact check extension weakens no rule and its new test fails on the old script and passes on the new one; 49 Playwright and 9 public-check tests passed. Minors fixed in b4522f9 (FAQ timing claim dropped; trial described precisely; setup-evolution.md added). Orchestrator re-run `npm run test:ci`: 49 passed.
 - [ ] Owner: approve DRAFT copy, merge. Owner approved the setup-history figures and copy on 2026-12-15. Merge last, after the homepage, model guide and guides series. Deferred: the artifact checker skips symlinked directories under guides/ (low risk).
+
+## Test IDs (owner rule 2026-12-15)
+
+- The owner's “When to add a test ID” rule in `.github/.agents/skills/playwright-cli/references/element-attributes.md` reserves `data-testid` for critical automated test paths whose components lack a reliable semantic locator. Removed 11 attributes from the primer; the tests use stable anchor IDs and headings while still checking section order, keyboard focus from the table of contents, and the iteration subsection's placement in section 4.
+- RED (test commit `d0a878d`): built-preview Chromium on port 4184 reported 5 passed, 1 failed. At `tests/guides/agentic-sdlc.spec.js:37`, `locator('[data-testid]')` expected 0 and received 11.
+- GREEN: `npm run test:ci` on Node 22.23.5 with the temporary port 4184 preview config passed all 50 Playwright tests (including all 6 primer cases) and all 9 public-check unit tests. The build and public artifact scan also passed (8 work files and 1 guide HTML file).
