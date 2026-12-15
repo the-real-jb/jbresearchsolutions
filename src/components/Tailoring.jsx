@@ -18,7 +18,7 @@ const columns = [
 
 export default function Tailoring() {
   return (
-    <section id="tailoring" data-testid="tailoring-section" className="journal-section tailoring-section" aria-labelledby="tailoring-title">
+    <section id="tailoring" className="journal-section tailoring-section" aria-labelledby="tailoring-title">
       <div className="journal-shell">
         <h2 id="tailoring-title">Reusable core, tailored to your business.</h2>
         <div className="tailoring-columns">
