@@ -90,6 +90,7 @@ Anchors in `main > section` order: `hero`, `pipeline`, `tailoring`, `record`, `w
   - [x] QA minor: apply the owner-approved homepage title to `<title>`, `og:title` and `twitter:title`. Commit `27b034d`.
   - [x] QA minor: announce lane changes through a visually hidden polite live region. Playwright verifies keyboard updates and absence in the noscript fallback. Commit `b939fa4`.
   - Fix verification at `b939fa4`: `npm run test:ci` on Node 22.23.5 passed (47 Chromium + 8 artifact unit tests, 0 failed, 0 skipped); `check:public` passed (8 files).
+- [x] QA re-check (claude-sonnet) @ 6d96031: title tags and live region verified on all three lanes; noscript clean; AC1–AC7 regression pass; `npm run test:ci` 47 Playwright passed, 0 failed, 0 skipped; no defects.
 - [ ] Owner: approve remaining DRAFT copy and merge.
 
 ## Handoff
