@@ -10,13 +10,23 @@
 - Non-goals and public/privacy constraints:
 - Decisions and any blocking questions:
 - Acceptance criteria: list observable outcomes, including an error or keyboard path where relevant.
+  Each criterion maps to one check named in the Plan.
 
 ## Plan
 
-- [ ] Confirm the base SHA and reproduce the gap where applicable.
-- [ ] List ordered changes, paths, and who owns each slice.
-- [ ] For each criterion, name the check command or manual steps and expected result.
+Mark each task `[ ]` until its GREEN receipt is filled in. Docs-only or copy-only tasks write "No RED needed: <reason>".
+
+- [ ] Confirm the base SHA and run the current suite once to know the baseline: `<command>` -> `<result>`.
+- [ ] **T1: <criterion in one line>**
+  - Check: `<file or test name>`; command: `<exact command>`
+  - RED: `<failing assertion, one line>` (not an import, syntax or timeout error)
+  - Change: `<paths>`, owner `<who>`
+  - GREEN: `<command>` -> `<pass line>`; wider run `npm run test:ci` -> `<result>`; SHA `<sha>`
+- [ ] **T2: ...** (repeat per acceptance criterion)
+- [ ] Public release check done on outgoing commits and generated output.
 - [ ] Record independent review, unresolved risks, and first unmet criterion.
+
+Receipts are sanitized: commands and one-line outcomes only.
 
 ## Handoff
 
