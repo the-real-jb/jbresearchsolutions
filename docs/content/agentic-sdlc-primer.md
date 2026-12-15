@@ -18,7 +18,7 @@ A model is the trained AI engine behind an agent, and you do not have to use one
 
 Most well-known models are *closed*: you reach them through a vendor's service and cannot download them. An *open-weight* model is one whose trained parameters (the "weights") are published, so you or a hosting provider can run it. The Open Source Initiative [explains the difference](https://opensource.org/ai/open-weights): open weights are not the same as fully open source AI, because the training data and code are usually not included.
 
-Why mix them? Jobs differ. Reading a repository to answer "where is this function used?" is cheap work. Designing a change that touches billing is not. Using a small, fast model for the first and a frontier model for the second costs less than using the biggest model for both. Open-weight models are often a good fit for the cheap, high-volume jobs, and some run on infrastructure you control.
+Why mix them? Jobs differ. Reading a repository to answer "where is this function used?" is cheap work. Designing a change that touches billing is not. Using a small, fast model for the first and a frontier model (one of the most capable models available) for the second costs less than using the biggest model for both. Open-weight models are often a good fit for the cheap, high-volume jobs, and some run on infrastructure you control.
 
 Providers also fail, throttle or retire models. A setup that [names fallback providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers) in order keeps work moving when the first choice is unavailable. The [model routing guide](/guides/model-routing/) lists current models by job.
 
@@ -30,7 +30,7 @@ I use [Hermes Agent](https://hermes-agent.nousresearch.com/docs), an open-source
 
 - **Profiles.** Each agent is a [separate profile](https://hermes-agent.nousresearch.com/docs/user-guide/profiles) with its own model, settings, persona file, memory and skills. A quality assurance (QA) agent and a coding agent do not share a head.
 - **Delegation.** The orchestrating agent can [hand a task to a subagent](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation). The subagent starts with a fresh conversation, and only its final summary returns to the orchestrator.
-- **Worktrees.** A [git worktree](https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees) is a second checkout of the same repository. Giving each writing agent its own means parallel work does not collide.
+- **Worktrees.** Git tracks changes to files over time. A [git worktree](https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees) is a second checkout of the same repository. Giving each writing agent its own means parallel work does not collide.
 
 For the SDLC this means small, scoped jobs, evidence returned from each job, and parallel work where tasks do not depend on each other.
 
@@ -38,19 +38,24 @@ For the SDLC this means small, scoped jobs, evidence returned from each job, and
 
 A request becomes a release by passing through a fixed set of steps, and at the end a person decides.
 
-This conversation is the worked example for intake and delegation: I wrote the request in chat, and here is what happened next. The test-first and release steps come from a different project, a private full-stack trading platform built with the same team, where a wrong fill or a stale quote costs real money.
+This conversation shows how I requested this primer and how the work was assigned. A private full-stack trading platform, where a wrong fill or a stale quote costs real money, shows the test-first and release steps.
+
+### This primer: from request to delegation
 
 1. **Intake.** I told the orchestrator, in plain language, what I wanted.
 2. **Read and ask.** The orchestrator read the repository and its rules, then asked clarifying questions before writing anything.
 3. **Spec with binary acceptance criteria.** The analyst profile wrote a specification whose acceptance criteria are pass or fail statements, such as "every section opens with a one-sentence answer", and it was committed, so the plan lives in the repository and not in chat.
 4. **Decision point: which lane, which profile.** The orchestrator classified the request as trivial, routine, moderate, complex or critical. It then picked one of three lanes: *fast path* for small, reversible fixes, *standard* for ordinary features, *high-risk* for work that touches security, money or data. The lane decides which profiles join. A typo skips the architect. A payment change gets everyone.
+
+### The trading platform: from first test to release
+
 5. **Tests first, run to confirm they fail (red).** Tests are written from the acceptance criteria and run before any feature code exists. They must fail. A test that was never seen failing proves nothing.
 6. **Build until the tests pass (green).** The coder profile works in an isolated worktree until those tests pass.
 7. **Independent QA.** A QA profile on a model from a different family than the coder's validates the change against the criteria, including degraded paths such as a lost connection or a stale quote, so the same blind spot is less likely to pass its own work.
 8. **Owner approval.** The flow stops. Nothing is released until I approve.
 9. **Promotion through a staging branch.** Approved work merges to a staging integration branch first, then moves to production.
 
-In the trading platform, each plan records the red run and the green run as receipts, and a checkbox is ticked only when both are on record. The same habit tests the checking scripts themselves: run the checker against a scratch fixture, show it failing before the fix and passing after. Changes integrate on a staging branch that deploys to a staging environment, and only reviewed pull requests promote staging to production, after a full regression gate. The general technique has a name, [test-driven development](https://martinfowler.com/bliki/TestDrivenDevelopment.html): write a test, write the code until it passes, then tidy.
+In the trading platform, each plan records the red run and the green run as receipts, and a checkbox is ticked only when both are on record. The same habit tests the checking scripts themselves: run the checker against a scratch fixture, show it failing before the fix and passing after. Changes integrate on a staging branch that deploys to a staging environment. Only reviewed pull requests (proposals to merge code changes) move staging to production, and only after the full regression gate (tests that must pass to show existing behavior still works). The general technique has a name, [test-driven development](https://martinfowler.com/bliki/TestDrivenDevelopment.html): write a test, write the code until it passes, then tidy.
 
 The same pattern applies to an uploaded specification: parse, classify, delegate, collect evidence, stop at the gate.
 
@@ -127,7 +132,7 @@ Used well, agents make delivery more traceable and more repeatable; they do not 
 - **Independent verification.** The author and the verifier are different profiles, on different model families. On the trading platform the agents that test the code are declared read-only: they report findings and never fix the code themselves.
 - **A written decision record.** Decisions land in the plan or pull request, not in a chat that disappears.
 - **Parallel work.** Research, build and documentation can run side by side in separate worktrees.
-- **Consistent release gates.** The same checklist runs for every change, regardless of who is tired. On the trading platform, one policy script, pinned by its own tests, is called by git hooks, CI and agents alike, so all three enforce the same branch-protection, publishing and secret-scan rules.
+- **Consistent release gates.** The same checklist runs for every change, regardless of who is tired. On the trading platform, one policy script, pinned by its own tests, is called by git hooks, continuous integration (CI) and agents alike, so all three enforce the same branch-protection, publishing and secret-scan rules.
 - **Merged-base builds.** The trading platform also builds the actual merged staging base, because two changes that each pass on their own can still break together.
 - **Off by default for anything that places orders.** Features that can spend money or place orders ship behind an operator-enabled flag that is off by default.
 - **Faster recovery from failed checks.** An agent can read the failing output, propose a bounded repair and rerun the affected tests, then escalate if it stays unclear.
@@ -155,7 +160,7 @@ Methods, with an example configuration (December 2026):
 - **Prompt caching.** Providers charge less for a repeated prompt prefix that is [cached](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching) for a short time. The example uses a five-minute lifetime.
 - **Small handoffs.** Agents pass a short state file and file paths, not chat transcripts. Subagents return summaries, so their long tool output never enters the orchestrator's window.
 - **Memory and skills kept small.** Hermes keeps [bounded memory](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory) and loads [skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) only when relevant. In the example, the skill list in the system prompt fell from about 81,000 tokens to about 1,800 by setting aside unused skills.
-- **Hard limits.** Each subagent has an iteration cap (80 in the example), the orchestrator has a turn cap (60), and a script sandbox is capped at 50 tool calls per run. Loop guards warn after two identical failures and stop after four.
+- **Hard limits.** My configuration caps [subagent iterations at 80 and orchestrator turns at 60](https://hermes-agent.nousresearch.com/docs/user-guide/configuration#iteration-budget) and [sandbox tool calls at 50 per run](https://hermes-agent.nousresearch.com/docs/user-guide/configuration#code-execution); its [loop guard](https://hermes-agent.nousresearch.com/docs/user-guide/configuration#tool-loop-guardrails) warns after two identical failures and blocks that repeated call after four.
 - **Lanes by blast radius.** Small fixes use the fast path and do not pay for an architect.
 
 None of this promises a specific saving. It keeps the work proportionate.
@@ -179,7 +184,7 @@ That is where JB Research Solutions helps: keeping a client's pipeline current i
 
 ## 10. FAQ
 
-Short answer: agents work on your code under rules you set, a person approves every release, and the assessment settles the details below.
+Short answer: agents work on your code under rules you set, and a person approves every release. The Pipeline Assessment is a fixed-scope review of one team's SDLC and one repository; it takes about two weeks and ends in a written pipeline blueprint.
 
 **Does my code or data go to a model vendor?**
 Agents send the text they are working on to the model provider you choose. Which providers, and what stays off limits, is set in the assessment, along with a repository check for secrets and personal data before any agent touches it. Contracts and non-disclosure agreements (NDAs) are available where needed.
