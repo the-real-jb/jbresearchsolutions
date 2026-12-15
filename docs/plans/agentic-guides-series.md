@@ -42,6 +42,15 @@ The primer's section 9 stays as a short summary and links to `/guides/token-cost
 - [ ] BA AGP-6: copy for pitfalls + guardrails, with sources.
 - [ ] BA AGP-7: copy for self-hosted + token costs, with sources; includes setup evolution timeline from the owner's sanitized config history.
 - [ ] Orchestrator: review copy for evidence and privacy.
-- [ ] Coder: build hub + four pages, tests, sitemap/smoke.
-- [ ] QA (different model family): AC1–AC7 plus fact spot-check.
+- [x] Coder: build hub + four pages, tests, sitemap/smoke.
+- [x] QA (different model family): AC1–AC7 plus fact spot-check.
 - [ ] Owner: approve DRAFT copy, merge.
+
+## Verification receipts
+
+- Build (AGP-9, coder gpt): d1d7f05, fda224f. Coder: `npm run test:ci` 53 passed; release image 200 for five routes; 45 external citations returned 200.
+- QA (claude-sonnet) @ fda224f: AC1–AC7 pass with notes; 20 citations fact-checked, all supported; two majors (receipts over-attributed to the trading platform; three-cycle escalation unsourced) and minors (unverified owner claims, wording, jargon, gate openers).
+- Orchestrator verified the flagged owner settings in `docs/research/owner-config-verification.md` (3322225 and 442e97b).
+- Fix: 442e97b (coder edits recovered from its interrupted run, sources added by the orchestrator). Orchestrator run: `npm run test:ci` 53 passed, 0 failed, 0 skipped; forbidden-string grep of public/guides and dist/guides clean.
+- QA re-check (claude-sonnet) @ 442e97b, run interrupted after its checks: own `npm run test:ci` 53 passed; both majors and all listed minors resolved with file:line evidence (attribution, three-cycle escalation, owner claims, lane/scout claims, "four different models", "in my experience" phrasing, skills example figure, 3.6 cross-reference, jargon at first use, gate openers). The gpt-oss link label and the forbidden-string grep were confirmed by the orchestrator.
+- Open owner decision: pitfall 2.4 ("in my experience, pilots stall in security review or procurement"), keep or cut.
