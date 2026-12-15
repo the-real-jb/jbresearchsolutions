@@ -32,6 +32,8 @@ check() {
 check / 200 'id="root"'
 check /work/architecture-reference/ 200 'From a tangled web to a clean architecture'
 check /work/architecture-reference/explorer/ 200 'Public walkthrough'
+check /guides/model-routing/ 200 'Which model for which job'
 check /robots.txt 200 'Sitemap:'
 check /sitemap.xml 200 '/work/architecture-reference/explorer/'
+check /sitemap.xml 200 '/guides/model-routing/'
 check /jbr-intentionally-missing-route 404

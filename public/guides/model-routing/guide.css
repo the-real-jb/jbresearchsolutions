@@ -1,0 +1,38 @@
+.model-guide main { width: min(76rem, calc(100% - clamp(2rem, 8vw, 7rem))); }
+.model-guide :is(h1, .lead, section > p, .lifecycle-steps) { max-width: var(--measure-body); }
+.model-guide .lead { max-width: var(--measure-lead); }
+.model-guide h1 { max-width: 18ch; text-wrap: wrap; }
+.guide-nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); border-block: 1px solid var(--separator); }
+.guide-nav .journal-link { padding-inline: .2rem; }
+.guide-provider { margin-block: var(--space-6); }
+.guide-provider h3, .guide-example h3 { font-size: var(--text-display-3); line-height: var(--lh-display-3); margin: 0 0 var(--space-3); }
+.guide-table-region {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-input);
+  background: var(--surface-1);
+}
+.guide-table-region table { width: 100%; min-width: 54rem; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+.guide-table-region caption { padding: .75rem 1rem; text-align: left; color: var(--text-2); }
+.guide-table-region :is(th, td) { padding: .75rem 1rem; text-align: left; vertical-align: top; border-top: 1px solid var(--separator); }
+.guide-table-region :is(thead, th[scope="rowgroup"]) { background: var(--surface-2); }
+.guide-table-region tbody tr:target { background: var(--surface-3); }
+.guide-table-region tbody td { color: var(--text-2); }
+.guide-table-region tbody th { min-width: 10rem; }
+.model-guide code { font: var(--text-sm)/var(--lh-sm) var(--font-code); overflow-wrap: anywhere; }
+.guide-detail { display: block; margin-top: .35rem; color: var(--text-2); font-size: var(--text-sm); }
+.guide-scroll-hint { margin-bottom: var(--space-2); }
+@media (min-width: 60rem) { .guide-scroll-hint { display: none; } }
+.guide-catalog-only { color: var(--status-unverified); }
+.guide-sources { margin: 0; padding: 0; list-style: none; }
+.guide-sources li + li { margin-top: var(--space-2); }
+.guide-sources a { overflow-wrap: anywhere; }
+.guide-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); gap: var(--space-4); }
+.guide-example { padding: var(--space-5); background: var(--surface-1); border-top: 2px solid var(--accent); }
+.guide-example dl { margin: 0; }
+.guide-example dt { margin-top: var(--space-3); font-weight: var(--weight-body-strong); }
+.guide-example dd { margin: 0; color: var(--text-2); }
+.guide-footer { margin-top: var(--space-7); padding-top: var(--space-4); border-top: 1px solid var(--separator); }
+.guide-footer p { color: var(--text-2); }
+.guide-footer .journal-actions { border-top: 0; padding-top: 0; }

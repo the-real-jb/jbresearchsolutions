@@ -33,3 +33,43 @@ test('Field Instrument palette meets WCAG contrast thresholds', async ({ page })
     expect.soft(contrast, `${a} on ${b}: ${contrast.toFixed(2)}:1`).toBeGreaterThanOrEqual(threshold);
   }
 });
+
+test('model routing guide text and links meet WCAG contrast thresholds', async ({ page }) => {
+  await page.goto('/guides/model-routing/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Which model for which job');
+  const checks = await page.evaluate(() => {
+    const groups = {
+      'body text': 'body, main :is(.lead, section > p, .lifecycle-steps li, .guide-example dd)',
+      'table text': 'table :is(caption, th, td, .guide-detail, .guide-catalog-only)',
+      links: 'body a',
+    };
+    return Object.entries(groups).map(([group, selector]) => {
+      const pairs = new Map();
+      for (const node of document.querySelectorAll(selector)) {
+        if (!node.getClientRects().length) continue;
+        const foreground = getComputedStyle(node).color;
+        // Transparent table cells and links show the nearest painted surface.
+        let surface = node;
+        while (surface && getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') {
+          surface = surface.parentElement;
+        }
+        if (!surface) throw new Error(`No painted background for ${group}: ${node.tagName}`);
+        const background = getComputedStyle(surface).backgroundColor;
+        pairs.set(`${foreground}/${background}`, [foreground, background]);
+      }
+      return [group, [...pairs.values()]];
+    });
+  });
+  const toHex = color => {
+    const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
+    if (!rgb) throw new Error(`Expected opaque computed RGB color, received ${color}`);
+    return `#${rgb.slice(1).map(channel => Number(channel).toString(16).padStart(2, '0')).join('')}`;
+  };
+  for (const [group, pairs] of checks) {
+    expect(pairs.length, group).toBeGreaterThan(0);
+    for (const [foreground, background] of pairs) {
+      const contrast = ratio(luminance(toHex(foreground)), luminance(toHex(background)));
+      expect.soft(contrast, `${group}, ${foreground} on ${background}: ${contrast.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
