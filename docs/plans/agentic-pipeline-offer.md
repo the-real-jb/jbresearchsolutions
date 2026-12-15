@@ -96,3 +96,9 @@ Anchors in `main > section` order: `hero`, `pipeline`, `tailoring`, `record`, `w
 ## Handoff
 
 Base 708af7e. Implementation `f944ecf`; QA minor fixes through `b939fa4`; independent re-check passed at `6d96031`. PR #34 is open (closes #32). Remaining gate: owner copy approval and merge. Merge before the model guide (#35), the guides series and the explainer. Follow-up: refresh `public/work/agentic-sdlc/` to the tailored-pipeline framing; link the guides from the homepage once all guide PRs merge.
+
+## Test IDs (owner rule 2026-12-15)
+
+- RED (`023d827`, built preview on port 4181): 2 expected Playwright failures. `getByTestId('contact-us-form')`: `element(s) not found`. The desktop/mobile allowlist diff was missing `contact-us-form` and showed unexpected `record-section` and `tailoring-section`.
+- GREEN (`npm run test:ci`, Node 22.23.5, built preview on port 4181): 49 Chromium and 8 artifact unit tests passed, 0 failed or skipped. `check:public` passed (8 files).
+- Added `contact-us-form` to the form. Removed `tailoring-section` and `record-section`; their tests now locate named regions. Existing master IDs are unchanged.
