@@ -2,7 +2,7 @@
 
 - Issue: #32
 - Branch: `feat/sdlc-pipeline-showcase` from `origin/master` `708af7e`
-- Status: In progress
+- Status: In review (PR #34); awaiting owner merge
 
 ## Spec
 
@@ -95,4 +95,4 @@ Anchors in `main > section` order: `hero`, `pipeline`, `tailoring`, `record`, `w
 
 ## Handoff
 
-Base 708af7e. Implementation `f944ecf`; QA minor fixes through `b939fa4`. Not pushed; no PR yet. Next: independently verify the fixes and, when authorized, open the PR listing the remaining new copy as DRAFT. Follow-up: refresh `public/work/agentic-sdlc/` to the tailored-pipeline framing; link the model guide (`feat/model-delegation-guide`) from the homepage once both merge.
+Base 708af7e. Implementation `f944ecf`; QA minor fixes through `b939fa4`; independent re-check passed at `6d96031`. PR #34 is open (closes #32). Remaining gate: owner copy approval and merge. Merge before the model guide (#35), the guides series and the explainer. Follow-up: refresh `public/work/agentic-sdlc/` to the tailored-pipeline framing; link the guides from the homepage once all guide PRs merge.
