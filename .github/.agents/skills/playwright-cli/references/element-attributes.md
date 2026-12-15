@@ -31,10 +31,10 @@ Do not add a test ID to every component, section or heading. Static prose sectio
 
 Use a short, descriptive kebab-case name for what the component is, for example `contact-us-form`. Existing IDs keep their names unless a contract change is agreed.
 
-- When creating a feature-level UI component for an automated flow, put a stable, descriptive kebab-case `data-testid` on its rendered boundary. Use Playwright's default `getByTestId()` to scope the flow, including iframe entry with `contentFrame()` where needed.
-- Prefer roles, accessible names and labels for actions and user-facing assertions inside the boundary. Add targeted IDs for ambiguous repeated elements or controls that lack a reliable semantic locator; don't decorate every DOM node or replace accessibility semantics. Keep selectors independent of styling and DOM order.
+- Put a stable, descriptive kebab-case `data-testid` on a feature-level component's rendered boundary only if it is on a critical path automated UI tests must exercise and is hard to locate by role, accessible name, label or heading. Use Playwright's `getByTestId()` to scope the flow, including iframe entry with `contentFrame()` where needed.
+- Prefer roles, accessible names and labels for actions and user-facing assertions inside the boundary. Apply the same two conditions to repeated elements and controls. A test ID does not replace accessibility semantics. Keep selectors independent of styling and DOM order.
 - IDs are public HTML. Use feature names or public slugs, never private identifiers, copied user data, translated text or array indices. Keep IDs unique in scope and update affected tests in the same PR if a contract changes.
-- Reviewers check that new testable boundaries have an ID and that a Playwright test uses it to prove visible behavior, not just presence. Run the affected spec against the production build; the existing PR smoke runs the full built-preview suite.
+- Reviewers check that each new test ID meets both conditions and that a Playwright test uses it to prove visible behavior, not just presence. Run the affected spec against the production build; the existing PR smoke runs the full built-preview suite.
 
 When the snapshot doesn't show an element's `id`, `class`, `data-*` attributes, or other DOM properties, use `eval` to inspect them.
 
