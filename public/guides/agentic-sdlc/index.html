@@ -72,18 +72,19 @@
     <section id="request-to-release" data-testid="primer-request-to-release" aria-labelledby="request-to-release-title" tabindex="-1">
       <h2 id="request-to-release-title">4. From request to release: how a feature moves through the team</h2>
       <p>A request becomes a release by passing through a fixed set of steps, and at the end a person decides.</p>
-      <p>The best worked example is how this page was made. I wrote the request in chat. Here is what happened next.</p>
+      <p>This conversation is the worked example for intake and delegation: I wrote the request in chat, and here is what happened next. The test-first and release steps come from a different project, a private full-stack trading platform built with the same team, where a wrong fill or a stale quote costs real money.</p>
       <ol class="lifecycle-steps">
-        <li><strong>Intake.</strong> I told the orchestrator, in plain language, what I wanted on the page.</li>
+        <li><strong>Intake.</strong> I told the orchestrator, in plain language, what I wanted.</li>
         <li><strong>Read and ask.</strong> The orchestrator read the repository and its rules, then asked clarifying questions before writing anything.</li>
-        <li><strong>Spec.</strong> It wrote a specification with acceptance criteria (pass or fail statements, such as "every section opens with a one-sentence answer") and committed it, so the plan lives in the repository and not in chat.</li>
+        <li><strong>Spec with binary acceptance criteria.</strong> The analyst profile wrote a specification whose acceptance criteria are pass or fail statements, such as "every section opens with a one-sentence answer", and it was committed, so the plan lives in the repository and not in chat.</li>
         <li class="primer-decision"><strong>Decision point: which lane, which profile.</strong> The orchestrator classified the request as trivial, routine, moderate, complex or critical. It then picked one of three lanes: <em>fast path</em> for small, reversible fixes, <em>standard</em> for ordinary features, <em>high-risk</em> for work that touches security, money or data. The lane decides which profiles join. A typo skips the architect. A payment change gets everyone.</li>
-        <li><strong>Research.</strong> Research and copy went to the analyst profile.</li>
-        <li><strong>Build.</strong> Implementation went to the coder profile, working in an isolated worktree.</li>
-        <li><strong>Verify.</strong> Checking went to a QA profile running on a model from a different family than the coder's, so the same blind spot is less likely to pass its own work.</li>
-        <li><strong>Receipts.</strong> Each profile's evidence (commands run, results, what was skipped) was recorded in the plan.</li>
-        <li><strong>Owner gate.</strong> The flow stopped. Nothing merges or ships until I approve.</li>
+        <li><strong>Tests first, run to confirm they fail (red).</strong> Tests are written from the acceptance criteria and run before any feature code exists. They must fail. A test that was never seen failing proves nothing.</li>
+        <li><strong>Build until the tests pass (green).</strong> The coder profile works in an isolated worktree until those tests pass.</li>
+        <li><strong>Independent QA.</strong> A QA profile on a model from a different family than the coder's validates the change against the criteria, including degraded paths such as a lost connection or a stale quote, so the same blind spot is less likely to pass its own work.</li>
+        <li><strong>Owner approval.</strong> The flow stops. Nothing is released until I approve.</li>
+        <li><strong>Promotion through a staging branch.</strong> Approved work merges to a staging integration branch first, then moves to production.</li>
       </ol>
+      <p>In the trading platform, each plan records the red run and the green run as receipts, and a checkbox is ticked only when both are on record. The same habit tests the checking scripts themselves: run the checker against a scratch fixture, show it failing before the fix and passing after. Changes integrate on a staging branch that deploys to a staging environment, and only reviewed pull requests promote staging to production, after a full regression gate. The general technique has a name, <a href="https://martinfowler.com/bliki/TestDrivenDevelopment.html" rel="noopener">test-driven development</a>: write a test, write the code until it passes, then tidy.</p>
       <p>The same pattern applies to an uploaded specification: parse, classify, delegate, collect evidence, stop at the gate.</p>
     </section>
 
@@ -154,11 +155,14 @@ You verify. You do not fix.
       <p>Used well, agents make delivery more traceable and more repeatable; they do not replace the owner's judgment.</p>
       <h3>Improvements you can inspect:</h3>
       <ul>
+        <li><strong>"Done" is defined before code exists.</strong> Acceptance criteria and the tests derived from them come first, and the tests are seen failing before the build starts. A green run then means something.</li>
         <li><strong>Requirements traceability.</strong> Each acceptance criterion is a line in a spec, and each check points back to one.</li>
-        <li><strong>Independent verification.</strong> The author and the verifier are different profiles, on different model families.</li>
+        <li><strong>Independent verification.</strong> The author and the verifier are different profiles, on different model families. On the trading platform the agents that test the code are declared read-only: they report findings and never fix the code themselves.</li>
         <li><strong>A written decision record.</strong> Decisions land in the plan or pull request, not in a chat that disappears.</li>
         <li><strong>Parallel work.</strong> Research, build and documentation can run side by side in separate worktrees.</li>
-        <li><strong>Consistent release gates.</strong> The same checklist runs for every change, regardless of who is tired.</li>
+        <li><strong>Consistent release gates.</strong> The same checklist runs for every change, regardless of who is tired. On the trading platform, one policy script, pinned by its own tests, is called by git hooks, CI and agents alike, so all three enforce the same branch-protection, publishing and secret-scan rules.</li>
+        <li><strong>Merged-base builds.</strong> The trading platform also builds the actual merged staging base, because two changes that each pass on their own can still break together.</li>
+        <li><strong>Off by default for anything that places orders.</strong> Features that can spend money or place orders ship behind an operator-enabled flag that is off by default.</li>
         <li><strong>Faster recovery from failed checks.</strong> An agent can read the failing output, propose a bounded repair and rerun the affected tests, then escalate if it stays unclear.</li>
         <li><strong>Documentation that stays current.</strong> A docs profile updates guides in the same change as the code.</li>
       </ul>
