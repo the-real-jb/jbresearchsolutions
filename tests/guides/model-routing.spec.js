@@ -15,19 +15,40 @@ test('the guide is served, listed in the sitemap, and links to contact and home'
   expect(await sitemap.text()).toContain(`<loc>https://jbresearchsolutions.com${path}</loc>`);
   await expect(page.getByRole('link', { name: 'Plan your pipeline' })).toHaveAttribute('href', '/#contact');
   await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+  const sections = page.getByRole('navigation', { name: 'Guide sections' });
+  await sections.getByRole('link', { name: 'Provider catalogs' }).press('Enter');
+  const providers = page.locator('#providers');
+  await expect(providers).toBeFocused();
+  await expect(providers.getByRole('heading', { level: 2 })).toBeInViewport();
+  await providers.getByRole('link', { name: 'Anthropic', exact: true }).press('Enter');
+  const anthropic = page.locator('#anthropic');
+  await expect(anthropic).toBeFocused();
+  await expect(anthropic.getByRole('heading', { level: 3 })).toBeInViewport();
 });
 
 test('all catalog IDs appear once per provider, with evidence or a catalog-only label', async ({ page }) => {
   await page.goto(path);
   await expect(page.getByTestId(/^provider-/)).toHaveCount(Object.keys(modelsByProvider).length);
+  const priceLabel = `Vendor list price, ${catalog.generated}`;
   for (const [provider, models] of Object.entries(modelsByProvider)) {
-    const rows = await page.getByTestId(`provider-${provider}`).locator('tbody tr').evaluateAll(nodes => nodes.map(row => ({
+    const table = page.getByTestId(`provider-${provider}`);
+    const groups = table.locator(':scope > tbody');
+    const retiring = models.filter(model => model.superseded === true);
+    await expect(groups).toHaveCount(retiring.length ? 2 : 1);
+    if (retiring.length) {
+      await expect(groups.last()).toHaveAccessibleName('Superseded or retiring');
+      await expect(groups.last().locator('tr').first().locator('th[scope="rowgroup"]')).toHaveText('Superseded or retiring');
+      await expect(groups.last().locator('th[scope="row"] code')).toHaveText(retiring.map(model => model.id));
+    }
+    const rows = await table.locator('tbody tr:not(:has(> th[scope="rowgroup"]))').evaluateAll(nodes => nodes.map(row => ({
       id: row.querySelector('th[scope="row"] code')?.textContent,
       tier: row.cells[1]?.textContent,
       goodAt: row.cells[2]?.textContent,
+      tradeoff: row.cells[3]?.textContent,
+      cellText: Array.from(row.cells, cell => cell.textContent),
       hasAccountLabel: row.cells[0]?.textContent.includes('Account-discovered'),
       hasSources: row.cells[5]?.querySelectorAll('a[href]').length > 0,
-      sourceUrls: Array.from(row.querySelectorAll('a[href]'), link => link.getAttribute('href')),
+      sources: Array.from(row.querySelectorAll('a[href]'), link => ({ url: link.href, label: link.textContent.trim() })),
       cellCount: row.cells.length,
     })));
     expect(rows.map(row => row.id).sort(), provider).toEqual(models.map(model => model.id).sort());
@@ -38,14 +59,27 @@ test('all catalog IDs appear once per provider, with evidence or a catalog-only 
       expect(row.hasAccountLabel, name).toBe(model.hermes_listing === 'account-discovered');
       if (model.confidence === 'verified-vendor') {
         expect(row.hasSources, name).toBe(true);
-        expect(row.sourceUrls, name).toEqual([...new Set(model.sources.filter(source => /^https?:\/\//.test(source)))].map(source => new URL(source).href));
-        if (!model.strengths) expect(row.goodAt, name).toMatch(/^Not documented/);
+        expect(row.sources.map(source => source.url), name).toEqual([...new Set(model.sources.filter(source => /^https?:\/\//.test(source)))].map(source => new URL(source).href));
+        for (const { label, url } of row.sources) {
+          expect(label, url).toMatch(/\S/);
+          expect(label, url).not.toBe(new URL(url).hostname);
+          expect(label, url).not.toMatch(/\(\d+\)$/);
+        }
+        expect(new Set(row.sources.map(source => source.label)).size, name).toBe(row.sources.length);
+        if (!model.strengths) expect(row.goodAt, name).toMatch(/^No vendor strength statement; see tradeoff and sources/);
+        if (!model.weaknesses) expect(row.tradeoff, name).toMatch(/^No vendor tradeoff statement/);
+        for (const cellText of row.cellText) expect(cellText.split(priceLabel).length - 1, name).toBeLessThanOrEqual(1);
       } else {
         expect(row.cellCount, name).toBe(3);
         expect(row.goodAt, name).toBe('Hermes catalog only');
-        expect(row.sourceUrls, name).toEqual([]);
+        expect(row.sources, name).toEqual([]);
       }
     }
+  }
+  const opus = page.locator('#model-anthropic-claude-opus-5-5 td').nth(2);
+  await expect(opus).toContainText(priceLabel);
+  for (const label of ['Anthropic models overview', 'GitHub Copilot model comparison', 'OpenCode Go docs']) {
+    await expect(page.getByRole('link', { name: label, exact: true }).first()).toBeAttached();
   }
 });
 
@@ -55,6 +89,12 @@ test('the guide includes the catalog profile recommendations and worked document
   await expect(page.getByTestId('model-guide-doc-examples').getByRole('heading', { level: 3 })).toHaveText(
     catalog.documentation_delegation_examples.map(example => example.task),
   );
+  const hydrogen = page.locator('#model-gemini-gemini-4-hydrogen');
+  const apiReference = page.getByRole('article').filter({ has: page.getByRole('heading', { name: /Regenerate an API reference/ }) });
+  for (const section of [hydrogen, apiReference]) {
+    await expect(section).toContainText('move up to Neon or Carbon');
+    await expect(section).not.toContainText(/escalate to Neon/i);
+  }
 });
 
 for (const width of [390, 1440]) {
@@ -70,7 +110,7 @@ for (const width of [390, 1440]) {
       const region = page.getByRole('region', { name: await caption.textContent(), exact: true });
       await expect(region.getByRole('table')).toHaveCount(1);
       await expect(region).toHaveAttribute('tabindex', '0');
-      await expect(table.locator('thead th:not([scope="col"]), tbody th:not([scope="row"])')).toHaveCount(0);
+      await expect(table.locator('thead th:not([scope="col"]), tbody th:not([scope="row"], [scope="rowgroup"])')).toHaveCount(0);
       if (width === 390) {
         const hintId = await region.getAttribute('aria-describedby');
         await expect(page.locator(`[id="${hintId}"]`)).toBeVisible();
