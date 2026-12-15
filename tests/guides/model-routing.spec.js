@@ -114,6 +114,24 @@ test('the guide includes the catalog profile recommendations and worked document
   }
 });
 
+test('documentation examples link to their catalog sources', async ({ page }) => {
+  await page.goto(path);
+  const documentation = page.locator('#documentation');
+  for (const example of catalog.documentation_delegation_examples.filter(example => example.sources?.length)) {
+    const card = documentation.getByRole('article').filter({
+      has: page.getByRole('heading', { name: example.task, level: 3, exact: true }),
+    });
+    await expect(card).toHaveCount(1);
+    for (const source of example.sources) {
+      const url = new URL(source).href;
+      const link = card.getByRole('link').and(card.locator(`[href=${JSON.stringify(url)}]`));
+      await expect(link, `${example.task}: ${url}`).toHaveAccessibleName(/\S/);
+      await expect(link).toHaveAttribute('rel', 'noopener');
+      await expect(link).not.toHaveAttribute('target', /.*/);
+    }
+  }
+});
+
 for (const width of [390, 1440]) {
   test(`tables are labelled, keyboard-scrollable when needed, and contained at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 840 });
