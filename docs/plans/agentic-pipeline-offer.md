@@ -8,7 +8,7 @@
 
 ### Visitor problem and desired outcome
 
-A team lead or CTO wants AI agents to do real work across their delivery process without losing control of quality, cost, or release safety. Within one screen they should understand that James Bolding sells a reusable multi-agent SDLC pipeline, orchestrated with Hermes Agent, that he tailors to their stack, domain, risk and release rules. The private trading platform is the reference build that proves it works, not the product.
+A team lead or CTO wants AI agents to do real work across their delivery process without losing control of quality, cost, or release safety. Within one screen they should understand that JB Research Solutions sells a reusable multi-agent SDLC pipeline, orchestrated with Hermes Agent, that he tailors to their stack, domain, risk and release rules. The private trading platform is the reference build that proves it works, not the product.
 
 ### Positioning (owner decision, 2026-12-15)
 
@@ -16,6 +16,7 @@ A team lead or CTO wants AI agents to do real work across their delivery process
 - The pipeline is reusable: a fixed core, plus a layer tailored to each client.
 - Refer to the private repository only as "a private full-stack trading platform". Never its name, repository links, paths, or identifiers. The hashed-name tripwire stays.
 - Not cleared for publication: specific model or provider names, counts of PRs, commits, plans or logs, named internal artifacts or scripts, persona text. Describe these generically: model strengths ("a frontier reasoning model", "a fast low-cost model", "a code-specialized model", "a different model family from the coder"), artifact kinds ("an active-work dashboard", "a docs-sync agent").
+- Owner name (2026-12-15): no personal name anywhere on the public pages. When a person must be referred to, use "JB". Remove "James Bolding" from the hero, the About heading, and the agentic-sdlc case page meta description.
 - All new copy below is DRAFT for owner approval and must be listed as such in the PR.
 
 ### Evidence behind the draft claims (private, verified 2026-12-15)
@@ -29,7 +30,7 @@ A team lead or CTO wants AI agents to do real work across their delivery process
 
 ### Scope
 
-Homepage only (`src/`, `public/journal.css`, `index.html` meta, `scripts/render-static-work.mjs`, `tests/`). Out of scope: static case pages under `public/work/` (follow-up), backend, Docker, nginx.
+Homepage only (`src/`, `public/journal.css`, `index.html` meta, `scripts/render-static-work.mjs`, `tests/`). Out of scope: static case pages under `public/work/` (follow-up), except removing the personal name from `public/work/agentic-sdlc/index.html`, backend, Docker, nginx.
 
 ### Section order and draft copy
 
@@ -37,7 +38,7 @@ Anchors in `main > section` order: `hero`, `pipeline`, `tailoring`, `record`, `w
 
 1. `hero` (`data-testid="intro-section"`, one h1)
    - H1: "An agentic SDLC pipeline, tailored to your team."
-   - Deck: "I’m James Bolding, a software quality engineer in Greenville, South Carolina. I build multi-agent delivery pipelines on Hermes Agent: analyst, architect, coder and QA agents, each running on the model suited to its job, with independent checks and a written record at every step. Then I adapt the pipeline to your stack, your risks and your release rules."
+   - Deck: "I’m a software quality engineer in Greenville, South Carolina. I build multi-agent delivery pipelines on Hermes Agent: analyst, architect, coder and QA agents, each running on the model suited to its job, with independent checks and a written record at every step. Then I adapt the pipeline to your stack, your risks and your release rules."
    - Primary CTA (`.journal-button`, the only one in the intro, keeps the magnetic behavior): "Plan your pipeline" → `#contact` (mailto when non-interactive).
    - Secondary: "See how it works" → `#pipeline`.
    - Interactive instrument: replace the QA offer box with an illustrative delegation trace in mono (`data-testid="delegation-trace"`), caption "Illustrative trace, not a captured run." Rows: task `fix(api): stale quote after reconnect` · lane `standard`; scout · fast model · file:line map; analyst · balanced model · 4 acceptance criteria; coder · code model · branch + tests; QA · second model family · 4 of 4 met, 1 skip recorded; owner · merge gate. Keep the existing SignalTrace below it.
@@ -65,7 +66,7 @@ Anchors in `main > section` order: `hero`, `pipeline`, `tailoring`, `record`, `w
    - Pipeline Build — problem: "You’re ready to run agents on real work." You get: "The pipeline installed and tailored on one repository: agent profiles, model routing, handoff templates, policy checks, and one feature taken end to end as a pilot." Scope: "One repository and a working staging environment."
    - Release QA Sprint — keep current copy (independent check for a release).
    - Services line: "I also take on Playwright and CI automation, AI coding-agent evaluation, k6 load testing, AWS testing and ongoing pipeline tuning." + "Ask about other work".
-8. `about` — second paragraph: "On a private full-stack trading platform, I run delivery through Hermes Agent with scout, analyst, architect, coder and QA profiles, each on a model chosen for its job. That platform is the reference build for the pipeline I tailor for clients."
+8. `about` — heading: "JB, founder and quality engineer". Second paragraph: "On a private full-stack trading platform, I run delivery through Hermes Agent with scout, analyst, architect, coder and QA profiles, each on a model chosen for its job. That platform is the reference build for the pipeline I tailor for clients."
 9. `contact` — heading "Let’s design your pipeline."
 10. `index.html` meta/og/twitter description: "A reusable multi-agent SDLC pipeline on Hermes Agent, tailored to your team: specialized analyst, architect, coder and QA agents with independent checks. Based in Greenville, SC."
 
@@ -76,7 +77,7 @@ Anchors in `main > section` order: `hero`, `pipeline`, `tailoring`, `record`, `w
 - AC3: The lane selector is operable by keyboard (Tab to group, arrow keys change lane); selecting Fast path marks scout, analyst and architect inactive with the visible "Skipped in this lane" label; High-risk marks all five active; Standard marks scout and architect skipped.
 - AC4: The no-JS fallback (noscript in built `dist/index.html`) contains the hero copy and all five pipeline stations.
 - AC5: No horizontal overflow at 390px; reduced motion disables any added transitions; contrast test still passes; new components carry `data-testid` exercised in a behavioral test.
-- AC6: `npm run check:public` passes; no model or provider names, private name, private paths or metrics appear in built output (inspect manually; the tripwire is not a full scan).
+- AC6: `npm run check:public` passes; the string "James" or "Bolding" appears nowhere in built `dist/` output; no model or provider names, private name, private paths or metrics appear in built output (inspect manually; the tripwire is not a full scan).
 - AC7: Full `npm run test:ci` passes on Node 22 with tests updated for the new copy and order; no test deleted without a replacement covering the same behavior.
 
 ## Plan
