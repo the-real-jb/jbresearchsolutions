@@ -1,7 +1,7 @@
 # Workflow carryover from the reference trading platform
 
-- Issue: #N (to be linked by the orchestrator)
-- Status: Proposed. Draft for owner approval; nothing here is adopted yet.
+- Issue: #38
+- Status: Adopted items applied in this PR (owner-approved 2026-12-15); deferred items listed in Handoff.
 
 ## Spec
 
