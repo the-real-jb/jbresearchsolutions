@@ -41,7 +41,7 @@
       </ol>
     </nav>
 
-    <section id="what-is-an-agent" data-testid="primer-what-is-an-agent" aria-labelledby="what-is-an-agent-title" tabindex="-1">
+    <section id="what-is-an-agent" aria-labelledby="what-is-an-agent-title" tabindex="-1">
       <h2 id="what-is-an-agent-title">1. What an agent is</h2>
       <p>An agent is an artificial intelligence (AI) model that decides its own next steps and uses tools, such as a code editor or a test runner, to finish a task.</p>
       <p>A chatbot answers a question. An agent is given a goal, looks at a codebase, runs commands, reads the results and tries again. Anthropic's engineering team draws the line this way: <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">workflows</a> run the model through code paths you wrote in advance, while agents let the model direct its own process and tool use.</p>
@@ -49,7 +49,7 @@
       <p>Software development life cycle (SDLC) is the term for the whole chain: plan, build, test, review, release, maintain. "Agentic SDLC" means agents take defined jobs in that chain, under rules a human sets.</p>
     </section>
 
-    <section id="models" data-testid="primer-models" aria-labelledby="models-title" tabindex="-1">
+    <section id="models" aria-labelledby="models-title" tabindex="-1">
       <h2 id="models-title">2. Models: closed, open-weight, and why you mix them</h2>
       <p>A model is the trained AI engine behind an agent, and you do not have to use one model for everything.</p>
       <p>Most well-known models are <em>closed</em>: you reach them through a vendor's service and cannot download them. An <em>open-weight</em> model is one whose trained parameters (the "weights") are published, so you or a hosting provider can run it. The Open Source Initiative <a href="https://opensource.org/ai/open-weights" rel="noopener">explains the difference</a>: open weights are not the same as fully open source AI, because the training data and code are usually not included.</p>
@@ -57,7 +57,7 @@
       <p>Providers also fail, throttle or retire models. A setup that <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers" rel="noopener">names fallback providers</a> in order keeps work moving when the first choice is unavailable. The <a href="/guides/model-routing/">model routing guide</a> lists current models by job.</p>
     </section>
 
-    <section id="orchestration" data-testid="primer-orchestration" aria-labelledby="orchestration-title" tabindex="-1">
+    <section id="orchestration" aria-labelledby="orchestration-title" tabindex="-1">
       <h2 id="orchestration-title">3. What an orchestration layer adds to the SDLC</h2>
       <p>An orchestration layer is the software that assigns work to agents, gives each the right context and collects what they return, so one agent is not doing everything in one long conversation.</p>
       <p>I use <a href="https://hermes-agent.nousresearch.com/docs" rel="noopener">Hermes Agent</a>, an open-source agent runtime. Three of its features do most of the work:</p>
@@ -69,7 +69,7 @@
       <p>For the SDLC this means small, scoped jobs, evidence returned from each job, and parallel work where tasks do not depend on each other. The pipeline is set up once and then refined continuously, as <a href="#iterate-on-the-process">section 4</a> explains.</p>
     </section>
 
-    <section id="request-to-release" data-testid="primer-request-to-release" aria-labelledby="request-to-release-title" tabindex="-1">
+    <section id="request-to-release" aria-labelledby="request-to-release-title" tabindex="-1">
       <h2 id="request-to-release-title">4. From request to release: how a feature moves through the team</h2>
       <p>A request becomes a release by passing through a fixed set of steps, and at the end a person decides.</p>
       <p>This conversation shows how I requested this primer and how the work was assigned. A private full-stack trading platform, where a wrong fill or a stale quote costs real money, shows the test-first and release steps.</p>
@@ -90,7 +90,7 @@
       </ol>
       <p>In the trading platform, each plan records the red run and the green run as receipts, and a checkbox is ticked only when both are on record. The same habit tests the checking scripts themselves: run the checker against a scratch fixture, show it failing before the fix and passing after. Changes integrate on a staging branch that deploys to a staging environment. Only reviewed pull requests (proposals to merge code changes) move staging to production, and only after the full regression gate (tests that must pass to show existing behavior still works). The general technique has a name, <a href="https://martinfowler.com/bliki/TestDrivenDevelopment.html" rel="noopener">test-driven development</a>: write a test, write the code until it passes, then tidy.</p>
       <p>The same pattern applies to an uploaded specification: parse, classify, delegate, collect evidence, stop at the gate.</p>
-      <h3 id="iterate-on-the-process" data-testid="primer-iterate">Iterate on the process, not just the code</h3>
+      <h3 id="iterate-on-the-process">Iterate on the process, not just the code</h3>
       <p>The pipeline itself is tuned after every few features, and small tweaks are expected.</p>
       <ul>
         <li>Review what each feature cost and where agents stalled or got stuck.</li>
@@ -101,7 +101,7 @@
       <p>My own setup shows it: one agent became five specialist profiles, the turn cap went from 150 to 60, the loop hard stop was switched on, compression moved to per-model thresholds, and a trial of a model-map backend with a 250-iteration cap was dropped. The dates are in the <a href="#token-costs">setup history in section 9</a>.</p>
     </section>
 
-    <section id="dev-team" data-testid="primer-dev-team" aria-labelledby="dev-team-title" tabindex="-1">
+    <section id="dev-team" aria-labelledby="dev-team-title" tabindex="-1">
       <h2 id="dev-team-title">5. A full agentic dev team</h2>
       <p>A full team gives each stage of delivery its own agent, with a model matched to the job and a human gate at the end.</p>
       <p>This is a hypothetical team, not a claim that every project needs ten profiles. Most teams start with three or four. Model names are examples from the <a href="/guides/model-routing/">model catalog</a> as of December 2026 and will change.</p>
@@ -129,7 +129,7 @@
       <p>The common rule: no profile approves its own work, and a person owns merge and release.</p>
     </section>
 
-    <section id="soul-md" data-testid="primer-soul-md" aria-labelledby="soul-md-title" tabindex="-1">
+    <section id="soul-md" aria-labelledby="soul-md-title" tabindex="-1">
       <h2 id="soul-md-title">6. SOUL.md: who the agent is</h2>
       <p>A SOUL.md file is the short document that tells one agent who it is and how it should behave, every session.</p>
       <p>In Hermes, <code>SOUL.md</code> is the agent's <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/personality" rel="noopener">primary identity</a>. It sits first in the system prompt and belongs to one profile, so a QA agent can be skeptical and a documentation agent can be plain-spoken. It is subordinate to the system, safety and project rules.</p>
@@ -147,7 +147,7 @@ You verify. You do not fix.
 - Short sentences. No praise. No hedging that hides a failure.</code></pre>
     </section>
 
-    <section id="agents-md" data-testid="primer-agents-md" aria-labelledby="agents-md-title" tabindex="-1">
+    <section id="agents-md" aria-labelledby="agents-md-title" tabindex="-1">
       <h2 id="agents-md-title">7. AGENTS.md: the rules of the repository</h2>
       <p>AGENTS.md is a plain text file in your repository that tells any coding agent how to work there.</p>
       <p>The <a href="https://agents.md/" rel="noopener">agents.md</a> project describes it as a "README for agents": the build steps, test commands and conventions that would clutter a human README. It is plain Markdown with no required fields and is read by many tools. Hermes loads it as <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files" rel="noopener">project context</a>, and subagents working in that repository get the same file.</p>
@@ -163,7 +163,7 @@ You verify. You do not fix.
       <p>Keep it current. A stale instruction file is worse than none.</p>
     </section>
 
-    <section id="improvements" data-testid="primer-improvements" aria-labelledby="improvements-title" tabindex="-1">
+    <section id="improvements" aria-labelledby="improvements-title" tabindex="-1">
       <h2 id="improvements-title">8. What an agentic team improves, and what it does not</h2>
       <p>Used well, agents make delivery more traceable and more repeatable; they do not replace the owner's judgment.</p>
       <h3>Improvements you can inspect:</h3>
@@ -189,7 +189,7 @@ You verify. You do not fix.
       </ul>
     </section>
 
-    <section id="token-costs" data-testid="primer-token-costs" aria-labelledby="token-costs-title" tabindex="-1">
+    <section id="token-costs" aria-labelledby="token-costs-title" tabindex="-1">
       <h2 id="token-costs-title">9. Keeping token costs down without starving the work</h2>
       <p>You control cost by sending each model only what it needs and using expensive models only where they pay off.</p>
       <p>A <em>token</em> is the unit a model reads and bills by, roughly a short piece of a word. A <em>context window</em> is the model's working memory for one conversation: everything it can see at once, including its own replies. Anthropic <a href="https://docs.anthropic.com/en/docs/build-with-claude/context-windows" rel="noopener">notes</a> that more context is not automatically better, because accuracy and recall can degrade as the window fills. So trimming context saves money and protects quality.</p>
@@ -221,7 +221,7 @@ You verify. You do not fix.
       <p>That is where JB Research Solutions helps: keeping a client's pipeline current in an ecosystem that changes month to month.</p>
     </section>
 
-    <section id="faq" data-testid="primer-faq" aria-labelledby="faq-title" tabindex="-1">
+    <section id="faq" aria-labelledby="faq-title" tabindex="-1">
       <h2 id="faq-title">10. FAQ</h2>
       <p>Short answer: agents work on your code under rules you set, and a person approves every release. The Pipeline Assessment is a fixed-scope review of one team's SDLC and one repository; it takes about two weeks and ends in a written pipeline blueprint.</p>
       <h3>Does my code or data go to a model vendor?</h3>
