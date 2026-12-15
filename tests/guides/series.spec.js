@@ -1,0 +1,109 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+
+const sectionsByGuide = {
+  pitfalls: [
+    'what-this-page-covers', 'pitfalls-for-enterprises', 'pitfalls-for-small-businesses',
+    'pitfalls-for-both', 'the-ecosystem-changes-month-to-month', 'how-i-help',
+  ],
+  guardrails: [
+    'what-a-runaway-is-and-why-gates-matter', 'cost-and-iteration-caps', 'loop-guards',
+    'tool-call-limits', 'approval-prompts-and-unattended-mode-blocks', 'isolated-worktrees',
+    'least-privilege-tools-and-credentials', 'read-only-verifiers', 'tests-before-code',
+    'independent-qa-on-a-different-model-family', 'risk-labels-drive-review-strictness',
+    'off-by-default-flags', 'owner-gates', 'one-policy-three-enforcers', 'work-in-progress-limits',
+    'escalation-after-three-failed-correction-cycles', 'context-compression-and-fallback-providers',
+    'human-readable-receipts', 'how-my-limits-changed', 'how-i-help',
+  ],
+  'self-hosted': [
+    'the-workflow-does-not-belong-to-a-provider', 'three-ways-to-source-models',
+    'building-a-fully-self-hosted-team', 'what-you-give-up', 'a-staged-path', 'how-i-help',
+  ],
+  'token-costs': [
+    'tokens-and-context', 'what-fills-the-context-on-every-turn', 'why-add-ons-cost-tokens-even-when-unused',
+    'how-i-keep-the-standing-cost-down', 'how-my-setup-changed-over-time', 'an-audit-checklist-you-can-run',
+    'how-i-help',
+  ],
+};
+const hubSlugs = ['agentic-sdlc', 'model-routing', ...Object.keys(sectionsByGuide)];
+const forbidden = /\b(?:James|Bolding)\b|gametime|\/Users\/|\.hermes|hermes_cli|alpaca|coolify|\bDRAFT\b/i;
+
+async function openGuide(page, path) {
+  const response = await page.goto(path);
+  expect(response.status()).toBe(200);
+  expect(forbidden.test(await response.text()), `${path} must not contain forbidden copy`).toBe(false);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.getByText('Last reviewed: December 2026', { exact: true })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://jbresearchsolutions.com${path}`);
+}
+
+test('guides hub lists all six guides with descriptions at 390px', async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGuide(page, '/guides/');
+  const hub = page.getByTestId('guides-hub');
+  await expect(hub.getByRole('listitem')).toHaveCount(hubSlugs.length);
+  for (const slug of hubSlugs) {
+    const card = hub.getByTestId(`guide-card-${slug}`);
+    await expect(card.getByRole('link')).toHaveAttribute('href', `/guides/${slug}/`);
+    await expect(card.locator('p')).toHaveText(/\S/);
+  }
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.status()).toBe(200);
+  const xml = await sitemap.text();
+  for (const path of ['/guides/', ...Object.keys(sectionsByGuide).map(slug => `/guides/${slug}/`)]) {
+    expect(xml).toContain(`<loc>https://jbresearchsolutions.com${path}</loc>`);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+for (const [slug, sectionIds] of Object.entries(sectionsByGuide)) {
+  test(`${slug} has keyboard navigation, cited links and its contact action`, async ({ page }) => {
+    await openGuide(page, `/guides/${slug}/`);
+    const sections = page.locator('article > section');
+    await expect(sections).toHaveCount(sectionIds.length);
+    const tocLinks = page.getByRole('navigation', { name: 'On this page' }).getByRole('link');
+    await expect(tocLinks).toHaveCount(sectionIds.length);
+    for (const [index, id] of sectionIds.entries()) {
+      const section = page.getByTestId(`guide-${slug}-${id}`);
+      await expect(sections.nth(index)).toHaveAttribute('data-testid', `guide-${slug}-${id}`);
+      await expect(section).toHaveAttribute('id', id);
+      const link = tocLinks.nth(index);
+      await expect(link).toHaveAttribute('href', `#${id}`);
+      await link.press('Enter');
+      await expect(section).toBeFocused();
+      await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
+    }
+    await expect(page.getByTestId(`guide-${slug}-how-i-help`).getByRole('link', { name: 'Plan your pipeline' })).toHaveAttribute('href', '/#contact');
+    await expect(page.getByRole('link', { name: 'All guides' })).toHaveAttribute('href', '/guides/');
+    await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
+
+    const sources = readFileSync(new URL(`../../docs/research/${slug}-sources.md`, import.meta.url), 'utf8');
+    const urls = new Set(sources.match(/https?:\/\/[^\s|)]+/g));
+    const externalLinks = await page.locator('a[href]').evaluateAll(links => links
+      .filter(link => link.origin !== location.origin && /^https?:$/.test(link.protocol))
+      .map(link => ({ href: link.getAttribute('href'), noopener: link.relList.contains('noopener') })));
+    expect(externalLinks.length).toBeGreaterThan(0);
+    for (const { href, noopener } of externalLinks) {
+      expect(urls.has(href), `${href} must be recorded in ${slug}-sources.md`).toBe(true);
+      expect(noopener, `${href} must set rel=noopener`).toBe(true);
+    }
+  });
+
+  test(`${slug} fits 390px and any wide table scrolls by keyboard`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openGuide(page, `/guides/${slug}/`);
+    const tables = page.getByRole('table');
+    await expect(tables).toHaveCount(['self-hosted', 'token-costs'].includes(slug) ? 1 : 0);
+    for (const table of await tables.all()) {
+      const region = page.getByRole('region', { name: /scroll horizontally/i }).filter({ has: table });
+      await expect(region).toHaveCount(1);
+      await expect(region).toHaveAttribute('tabindex', '0');
+      await expect(table.locator('caption')).toHaveText(/\S/);
+      expect(await table.locator('th:not([scope])').count()).toBe(0);
+      await region.press('ArrowRight');
+      await expect(region).toBeFocused();
+      await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
+}

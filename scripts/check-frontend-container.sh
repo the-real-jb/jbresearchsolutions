@@ -32,6 +32,11 @@ check() {
 check / 200 'id="root"'
 check /work/architecture-reference/ 200 'From a tangled web to a clean architecture'
 check /work/architecture-reference/explorer/ 200 'Public walkthrough'
+check /guides/ 200 'data-testid="guides-hub"'
+check /guides/pitfalls/ 200 'data-testid="guide-pitfalls-how-i-help"'
+check /guides/guardrails/ 200 'data-testid="guide-guardrails-how-i-help"'
+check /guides/self-hosted/ 200 'data-testid="guide-self-hosted-how-i-help"'
+check /guides/token-costs/ 200 'data-testid="guide-token-costs-how-i-help"'
 check /robots.txt 200 'Sitemap:'
 check /sitemap.xml 200 '/work/architecture-reference/explorer/'
 check /jbr-intentionally-missing-route 404

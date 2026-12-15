@@ -11,6 +11,11 @@ const routes = new Map([
   ['/', 'id="root"'],
   ['/work/architecture-reference/', 'From a tangled web to a clean architecture'],
   ['/work/architecture-reference/explorer/', 'Public walkthrough'],
+  ['/guides/', 'data-testid="guides-hub"'],
+  ['/guides/pitfalls/', 'data-testid="guide-pitfalls-how-i-help"'],
+  ['/guides/guardrails/', 'data-testid="guide-guardrails-how-i-help"'],
+  ['/guides/self-hosted/', 'data-testid="guide-self-hosted-how-i-help"'],
+  ['/guides/token-costs/', 'data-testid="guide-token-costs-how-i-help"'],
   ['/robots.txt', 'Sitemap:'],
   ['/sitemap.xml', '/work/architecture-reference/explorer/'],
 ]);
