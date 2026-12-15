@@ -18,6 +18,18 @@ Name test IDs `<feature>-<element>`, using lowercase kebab-case for both parts. 
 | Architecture explorer iframe | `architecture-explorer-frame` |
 | Architecture explorer static comparison | `architecture-explorer-fallback` |
 | Contact submit control, if needed | `contact-submit` |
+| Contact form | `contact-us-form` |
+
+### When to add a test ID (owner rule, 2026-12-15)
+
+Add a `data-testid` only when both are true:
+
+1. The component is on a critical path that automated UI tests must exercise: contacting JB (the contact form and its submit result), the primary call to action, interactive controls whose state tests drive (selectors, toggles, tabs, embedded frames), and the boundaries those flows scope into.
+2. It is hard to find reliably by role, accessible name, label or heading: repeated items with the same role, illustrations and widgets without a semantic name, iframes, and regions whose heading text is likely to change.
+
+Do not add a test ID to every component, section or heading. Static prose sections, headings, tables with captions, links and buttons with clear accessible names are located by role and name instead. When a page already offers a stable `id` for an in-page anchor, tests may use it rather than adding a test ID.
+
+Use a short, descriptive kebab-case name for what the component is, for example `contact-us-form`. Existing IDs keep their names unless a contract change is agreed.
 
 - When creating a feature-level UI component for an automated flow, put a stable, descriptive kebab-case `data-testid` on its rendered boundary. Use Playwright's default `getByTestId()` to scope the flow, including iframe entry with `contentFrame()` where needed.
 - Prefer roles, accessible names and labels for actions and user-facing assertions inside the boundary. Add targeted IDs for ambiguous repeated elements or controls that lack a reliable semantic locator; don't decorate every DOM node or replace accessibility semantics. Keep selectors independent of styling and DOM order.
