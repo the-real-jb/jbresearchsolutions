@@ -1,9 +1,9 @@
 # Agentic guides series: risks, self-hosting, guardrails, token costs
 
-- Issue: pending (open one before the PR)
+- Issue: #36
 - Branch: `feat/agentic-guides-series` from `origin/master` `708af7e`
 - Related, unmerged: `feat/sdlc-pipeline-showcase` (homepage), `feat/model-delegation-guide` (`/guides/model-routing/`), `feat/agentic-sdlc-primer` (`/guides/agentic-sdlc/`). Cross-links between pages are expected to 404 until all merge; a follow-up PR adds homepage links.
-- Status: In progress — copy research (AGP-6, AGP-7)
+- Status: In review; independent QA passed; merge after the homepage (#34) and model guide (#35)
 
 ## Owner decisions (2026-12-15)
 
