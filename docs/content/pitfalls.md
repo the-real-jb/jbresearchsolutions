@@ -41,7 +41,7 @@ Enterprises usually fail on control and governance, because there are many peopl
 
 ### 2.5 Standing tool and plugin sprawl
 
-- **What it looks like.** Every session starts with dozens of tools and skills attached, and runs slowly and expensively.
+- **What it looks like.** Every session starts with dozens of tools and skills attached, so it runs slowly and uses more tokens (the units of text a model reads or writes and providers bill for).
 - **Why it happens.** Each addition is cheap. Hermes Agent's documentation notes that tool definitions [can consume a substantial fraction of the context window on every turn](https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search), even when only a few are relevant.
 - **How to avoid it.** Attach only what a role needs and load the rest on demand.
 - **How I help.** In my own setup in August 2026, setting aside about 1,350 unused skills cut the skill index in the system prompt from about 81,000 to about 1,800 tokens. I audit your stack the same way.
@@ -49,7 +49,7 @@ Enterprises usually fail on control and governance, because there are many peopl
 ### 2.6 Locked to one model or vendor
 
 - **What it looks like.** Your workflow depends on one provider's model, and an outage, price change or retirement stops delivery.
-- **How to avoid it.** Keep the workflow separate from the model. Hermes Agent supports [ordered fallback providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers) so work continues if the first choice fails.
+- **How to avoid it.** Keep the workflow separate from the model. Hermes Agent supports [ordered fallback providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers) (backup services the agent tries in order when its first choice fails).
 - **How I help.** My workflow is not tied to my models or providers. On the trading platform, agent and skill definitions live in one canonical place, and a tested sync script projects them into each coding tool the team uses. See the [model routing guide](/guides/model-routing/).
 
 ## 3. Pitfalls for small businesses
@@ -68,12 +68,12 @@ Small businesses usually fail on ownership and cost, because there is no platfor
 - **What it looks like.** Agent output goes live unreviewed, or the owner reviews everything and becomes the bottleneck.
 - **Why it happens.** Small teams have no reviewer role.
 - **How to avoid it.** Name one person who approves merge and release. Let automated checks and a second agent handle the rest.
-- **How I help.** I set up owner gates for merge, deploy, secrets and scope, with a plain-language receipt for each. On the trading platform, only reviewed pull requests promote the staging branch to production, after a full regression run.
+- **How I help.** I set up owner gates for merge, deploy, secrets and scope, with a plain-language receipt for each. On the trading platform, only reviewed pull requests move changes from the staging branch, where changes are combined for testing, to production. That happens after a full regression run (a rerun of the full test suite to check that existing behavior still works).
 
 ### 3.3 Cost surprises
 
 - **What it looks like.** The monthly model bill is several times what you estimated.
-- **Why it happens.** Anthropic's engineering team reported that in its data [agents use about 4 times more tokens than chat, and multi-agent systems about 15 times more](https://www.anthropic.com/engineering/multi-agent-research-system). A token is the unit of text a model reads or writes, and providers bill by it.
+- **Why it happens.** Anthropic's engineering team reported that in its data [agents use about 4 times more tokens than chat, and multi-agent systems about 15 times more](https://www.anthropic.com/engineering/multi-agent-research-system).
 - **How to avoid it.** Set iteration caps, loop guards and a monthly budget before you scale. Use cheaper models for routine jobs.
 - **How I help.** I set caps and routing so spend is predictable. Delivery speed is bounded mainly by the token budget you are willing to spend. See the [guardrails guide](/guides/guardrails/).
 
@@ -96,7 +96,7 @@ Small businesses usually fail on ownership and cost, because there is no platfor
 ### 4.2 One giant agent doing everything
 
 - **What it looks like.** One long conversation plans, codes, tests and reviews.
-- **Why it happens.** It is the simplest setup. In my own setup in November 2026, one agent did everything. By December I used specialist profiles.
+- **Why it happens.** It is the simplest setup. In my own setup in November 2026, one agent did everything. By December I used specialist profiles, each a separate set of settings and tools for one role.
 - **How to avoid it.** Give each role its own profile, model and limits.
 - **How I help.** I set up the role split and route jobs to fitting models. On the trading platform the roles have hard boundaries: a read-only scout returns exact code facts, an analyst writes requirements, an architect owns design, an engineer implements approved plans and an independent verifier checks the result.
 
@@ -109,7 +109,7 @@ Small businesses usually fail on ownership and cost, because there is no platfor
 ### 4.4 Letting the agent write the tests after the code
 
 - **What it looks like.** The agent writes the change, then writes tests that pass, and "green" is reported as proof.
-- **Why it happens.** Tests written after the code tend to describe what the code does, not what it should do. Test-driven development reverses the order: [write a test, then code until it passes](https://martinfowler.com/bliki/TestDrivenDevelopment.html), as Martin Fowler summarizes Kent Beck's technique.
+- **Why it happens.** In my experience, tests written after the code tend to describe what the code does, not what it should do. Test-driven development reverses the order: [write a test, then code until it passes](https://martinfowler.com/bliki/TestDrivenDevelopment.html), as Martin Fowler summarizes Kent Beck's technique.
 - **How to avoid it.** Turn acceptance criteria into tests first, and confirm each fails before implementation starts. A test that was never seen failing proves nothing.
 - **How I help.** On the trading platform, almost every implementation plan pairs each change with a test written first and shown failing before the code exists. The plan records the failing run and the passing run. The same pattern tests the policy checkers themselves: run the checker on a scratch fixture, watch it fail, then fix it. Where a wrong fill costs money, this is not optional. I build that step into your pipeline.
 
@@ -138,7 +138,7 @@ Small businesses usually fail on ownership and cost, because there is no platfor
 
 Models, tools and defaults change faster than most teams can review them.
 
-In my own setup, the main orchestrating model changed four times in under a month, between November 20 and December 15, 2026: Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon and Claude Opus 5.5. Over the same period I cut the turn cap from 150 to 60 and turned on the loop hard stop. I expect to keep changing it.
+In my own setup, the orchestrator (the main agent that coordinates the work) ran on four different models in under a month: Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon and Claude Opus 5.5. I lowered the turn cap (the maximum number of model turns per task) from 150 to 60 on December 7, and it has stayed there since. I also enabled a loop hard stop, which blocks a tool call after it fails the same way too many times. I expect to keep tuning these settings.
 
 That is where JB Research Solutions helps. I follow the changes, test them against your acceptance checks, and report which matter. The workflow is customizable and not tied to my models or providers.
 

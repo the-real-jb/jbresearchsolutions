@@ -31,4 +31,5 @@
 - Hermes pruning-of-tool-output setting not found in public docs; described as owner setup only.
 - Anthropic 30 to 50 tool accuracy claim removed (not verified).
 - Hermes docs list skills index at about 3,000 tokens as an example; not a guaranteed figure.
-- Revision: reference-build-workflows.md now used. Open: confirm "file and line" and "expensive models read those lines instead of searching" (owner wording; the sanitized file says only "exact code facts").
+- Revision: reference-build-workflows.md now used. "File and line" facts: confirmed by the scout persona file (orchestrator check, 2026-12-15).
+- Revision after QA (2026-12-15): fast path skips the architect and high-risk work gets design plus full QA (my routing rules), and the scout runs on a small, fast model: verified in owner-config-verification.md. "Ran on four different models in under a month": setup-evolution.md. Skills index figure reworded to "the docs give about 3,000 tokens as an example".

@@ -12,15 +12,19 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 2. Cost and iteration caps
 
+Set a maximum number of turns so the agent cannot keep working indefinitely.
+
 **Prevents:** an agent working in circles and spending tokens (the units of text a model reads and writes, which providers bill) until the budget is gone.
 
 **How it works.** The agent runtime counts model turns and stops at a limit. In Hermes Agent, the open-source runtime I use, [`agent.max_turns` and `delegation.max_iterations`](https://hermes-agent.nousresearch.com/docs/user-guide/configuration) are unlimited by default, so a cap is a choice you make.
 
-**My setting.** Turn cap 60 for the orchestrating agent and 80 iterations per subagent.
+**My setting.** The orchestrating agent (the main agent that coordinates the work) has had a 60-turn cap since December 7. Each delegated agent has an 80-iteration cap.
 
 **Per client.** I size caps to the job type and your token budget. Delivery speed is bounded mainly by that budget, not by calendar time.
 
 ## 3. Loop guards
+
+Block a tool call when it keeps failing the same way.
 
 **Prevents:** an agent repeating the same failing action again and again.
 
@@ -32,6 +36,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 4. Tool-call limits
 
+Limit how many times a script or model turn can call tools.
+
 **Prevents:** a single script or turn making hundreds of calls to search, delegate or write.
 
 **How it works.** Hermes Agent limits [tool calls per script run](https://hermes-agent.nousresearch.com/docs/user-guide/features/code-execution), with an error returned when the limit is hit. It also sets [per-turn ceilings on web searches and subagent spawns](https://hermes-agent.nousresearch.com/docs/user-guide/configuration).
@@ -42,15 +48,19 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 5. Approval prompts and unattended-mode blocks
 
+Ask a person to approve dangerous commands, and block those commands outright when nobody is watching.
+
 **Prevents:** a destructive command, or a merge or publish, running with nobody watching.
 
 **How it works.** Hermes Agent checks commands against a list of dangerous patterns and asks a person to approve ([approval modes](https://hermes-agent.nousresearch.com/docs/user-guide/security)). For turns that Hermes starts by itself, such as scheduled jobs, it can refuse those commands outright. It also refuses remote repository writes in such turns, including `gh pr merge`, release creation and pushes to the main branch. A fixed hardline list of catastrophic commands is blocked in every mode.
 
-**My setting.** Unattended turns block dangerous commands and GitHub writes.
+**My setting.** Unattended turns block dangerous commands and GitHub writes. I always block force pushes, branch deletion, direct pushes to protected branches, pull request merges, hard resets and forced cleans.
 
 **Per client.** I add your own deny patterns, for example force pushes or production database commands.
 
 ## 6. Isolated worktrees
+
+Give each agent its own working copy of the code.
 
 **Prevents:** parallel agents overwriting each other's files, or half-finished work landing in the main branch.
 
@@ -62,6 +72,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 7. Least-privilege tools and credentials
 
+Give each agent only the tools and access it needs for its job.
+
 **Prevents:** an agent with a wrong idea having the power to act on it everywhere.
 
 **How it works.** OWASP's guidance is to [minimize extensions, their functionality and their permissions](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/). In Hermes Agent each agent is a [separate profile](https://hermes-agent.nousresearch.com/docs/user-guide/profiles) with its own settings, memory and skills, so a reviewer profile need not hold what a coder profile holds.
@@ -71,6 +83,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 **Per client.** I scope credentials to read-only where possible, and keep production secrets out of agent reach.
 
 ## 8. Read-only verifiers
+
+Let testers inspect the code and run checks, but not edit what they are testing.
 
 **Prevents:** a tester quietly fixing what it was meant to report, so the failure never shows.
 
@@ -82,6 +96,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 9. Tests before code (red, then green)
 
+Write a test, see it fail, then write the code that makes it pass.
+
 **Prevents:** an agent declaring "done" without evidence, and tests written to match whatever the code happens to do.
 
 **How it works.** Test-driven development (TDD) means writing a test first, then the code that makes it pass. Martin Fowler's [summary](https://martinfowler.com/bliki/TestDrivenDevelopment.html) of the technique, developed by Kent Beck, is: write a test, write the code until it passes, then refactor. Here the acceptance criteria become tests first. Each test must fail before implementation starts (red), which proves it tests something. The coder agent then works until they pass (green). QA validates independently, and the owner releases.
@@ -91,6 +107,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 **Per client.** I translate your acceptance criteria into tests first, and set which areas must follow red-then-green.
 
 ## 10. Independent QA on a different model family
+
+Have a separate agent check the work, ideally using a model from a different vendor.
 
 **Prevents:** an agent grading its own work, and one model's blind spots passing unnoticed.
 
@@ -102,6 +120,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 11. Risk labels drive review strictness
 
+Require more checks for changes that can do more harm.
+
 **Prevents:** treating a typo fix and an order-placement change with the same level of review.
 
 **How it works.** Every change carries a risk level, and the level decides how strict review and testing are.
@@ -111,6 +131,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 **Per client.** I define the levels from your own blast radius, such as payments or customer data, and what each level requires.
 
 ## 12. Off-by-default flags for anything that spends money or places orders
+
+Keep costly actions and order placement disabled until a person turns them on.
 
 **Prevents:** an agent or a test run spending money or placing a real order by accident.
 
@@ -122,15 +144,19 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 13. Owner gates for merge, deploy, secrets and scope
 
+Require a named person to approve releases, changes to secrets and changes to the scope of work.
+
 **Prevents:** an agent shipping, changing credentials, or quietly widening the job.
 
-**How it works.** A short list of actions that always stop for a named person. Agents decide small, reversible things inside the agreed scope and stop at the list.
+**How it works.** A short list of actions always requires approval from a named person. Under this website’s rules, agents decide small, reversible things inside the agreed scope and stop at the list.
 
-**My setting.** On the trading platform, changes integrate on a staging branch that deploys to a staging environment. Only reviewed pull requests promote staging to production, after a full regression run. No agent approves its own release.
+**My setting.** On the trading platform, changes come together on a staging branch that deploys to a test environment before release. Only reviewed pull requests move changes from staging to production, after a full regression run (a rerun of the full test suite to check that existing behavior still works). Under this website’s rules, no agent approves its own release.
 
 **Per client.** You name the owner and the list. A common list is merge, deploy, secrets, data deletion and any scope change.
 
 ## 14. One policy, three enforcers (hooks, CI, agents)
+
+Run the same checks on developers’ machines, in automated builds and inside agents.
 
 **Prevents:** a rule that only works if every agent remembers it, or that differs between a laptop and the pipeline.
 
@@ -142,6 +168,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 15. Work-in-progress limits
 
+Limit how many projects can be active at once.
+
 **Prevents:** too many efforts in flight, with agents resuming stale plans or starting competing ones.
 
 **How it works.** A cap on active efforts, with everything else parked behind a written gate for resuming.
@@ -151,6 +179,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 **Per client.** I set the limit to your review capacity.
 
 ## 16. Escalation after three failed correction cycles
+
+Stop after three failed attempts to fix the same problem and show a person what happened.
 
 **Prevents:** an agent retrying a hard problem forever, or forcing a green result.
 
@@ -162,6 +192,8 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 17. Context compression and fallback providers
 
+Summarize old messages in long sessions and switch to a backup service if the first one fails.
+
 **Prevents:** a long session degrading or a provider outage halting work.
 
 **How it works.** The runtime [compresses older conversation](https://hermes-agent.nousresearch.com/docs/user-guide/configuration) when it reaches a share of the model's context window, and can switch to [ordered fallback providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers) if the first fails.
@@ -172,11 +204,13 @@ The gates below limit all three. For each I give what it prevents, how it works,
 
 ## 18. Human-readable receipts
 
+Write down what ran and what happened so someone else can check the work.
+
 **Prevents:** work that cannot be audited because nobody can tell what ran.
 
-**How it works.** Every change records the commit, the commands run, the outcomes and any skipped checks, in plain text next to the pull request.
+**How it works.** A receipt is a written record of the checks that ran and what they showed.
 
-**My setting.** The red and green runs from gate 9 are the receipts for each plan step, and the same record sits in every pull request, tied to the reviewed commit. Reports from the QA runs are timestamped. A skipped local check does not waive a release gate.
+**My setting.** In my own repositories, as required by this website’s public rules, every change records the commit, the commands run, the outcomes and any skipped checks. A skipped local check does not waive a release gate. On the private trading platform, the receipts are the red and green runs recorded in implementation plans (see gate 9) and the timestamped QA reports.
 
 **Per client.** I adapt the receipt to what your auditors or customers ask for.
 

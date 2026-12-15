@@ -33,7 +33,7 @@ Ten things share the window, and some of them are there before you type a word.
 7. **Add-ons.** *MCP* (Model Context Protocol) servers, plugins and extensions that bring more tools, each with its own definitions.
 8. **Conversation history.** Everything said and done so far in the session.
 9. **Tool output.** File contents, command results and search results the agent has pulled in.
-10. **Subagent results.** What delegated helpers send back.
+10. **Subagent results.** What subagents, the helpers the main agent delegates tasks to, send back.
 
 Items 1 to 7 are the *standing cost*: they are present on every turn whether or not the current task uses them. Items 8 to 10 grow as work proceeds.
 
@@ -45,12 +45,12 @@ The vendors say this plainly. OpenAI's function-calling guide [states](https://p
 
 Each kind of add-on adds in its own way:
 
-- **Skills.** Hermes uses [progressive disclosure](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills): the model first sees only names and descriptions (the docs put the default list at about 3,000 tokens), and loads a skill's full text only when needed. The index is the standing cost; the body is paid once, on use. A large library makes the index itself large.
+- **Skills.** Hermes uses [progressive disclosure](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills): the model first sees only names and descriptions (the docs give about 3,000 tokens as an example), and loads a skill's full text only when needed. The index is the standing cost; the body is paid once, on use. A large library makes the index itself large.
 - **MCP servers.** Each server adds a set of tool definitions. The Hermes [Tool Search page](https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search) says that with many MCP servers or non-core plugin tools attached, their schemas "can consume a substantial fraction of the context window on every turn", even when few are relevant.
 - **Plugins.** A plugin that registers tools adds those tools to the same list. Hermes treats non-core plugin tools like MCP tools for deferral.
 - **Other add-ons.** Anything that injects text into the prompt adds to the standing cost by its length.
 
-One more fact: switching models mid-session [resets the prompt cache](https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models), so the next message re-reads everything at the full input price.
+A prompt cache stores the start of a prompt so the provider can reuse it on later turns. Switching models mid-session [resets the prompt cache](https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models), so the next message re-reads everything at the full input price.
 
 ## 4. How I keep the standing cost down
 
@@ -70,17 +70,17 @@ I cut cost by making the standing part small and sending each model only what it
 
 **Cheap auxiliary models.** Summaries, approvals, session titles and image reading go to small models through Hermes's [separate slots](https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models). In my setup, that is Claude Haiku 5.5 for summaries, Claude Sonnet 5.5 for images, Haiku via Copilot for approvals and MiniMax M3 for titles.
 
-**Summaries only from subagents.** A delegated helper works in its own context, and per the [delegation documentation](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation) only its final summary enters the parent's context. Its long file reads and logs never reach the orchestrator.
+**Summaries only from subagents.** A delegated helper works in its own context, and per the [delegation documentation](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation) only its final summary enters the parent's context. Its long file reads and logs never reach the orchestrator, the main agent that coordinates the work.
 
 **Route by job.** A fast, low-cost model does read-only reconnaissance. Balanced models write requirements and verify. A frontier model orchestrates and designs. See my [model routing guide](/guides/model-routing/).
 
-**Risk labels by blast radius.** A small fix takes the fast lane and does not pay for an architect. On a private full-stack trading platform, every change carries a risk level from low to critical, and the level sets review strictness. Code that can place orders gets design and independent review. A classifier script routes documentation-only changes separately from code, and it counts agent-instruction files as code, so they never pass as documentation.
+**Risk labels by blast radius.** In my routing rules, a small fix takes the fast lane and skips the architect. High-risk changes, such as changes to order placement, get an architect’s design and a full independent quality assurance (QA) review. On a private full-stack trading platform, every change carries a risk level from low to critical, and the level sets review strictness. A classifier script routes documentation-only changes separately from code, and it counts agent-instruction files as code, so they never pass as documentation.
 
-**Scout facts instead of searching.** On the same platform, a read-only scout on a small, fast model returns exact file and line facts, so the expensive models read those lines and do not search the repository themselves.
+**Scout facts instead of searching.** In my setup, a read-only scout on a small, fast model returns exact code facts. That lets more expensive models start with those findings rather than searching from scratch.
 
 **Tests first.** The workflow is test-driven: acceptance criteria become failing tests (red), the coder works until they pass (green), QA validates, and the owner releases. On the trading platform, almost every implementation plan records the failing run and the passing run. A failing test is a cheap, unambiguous stop condition, which avoids wasted loops of an agent deciding whether it is done.
 
-**Hard limits.** In my setup, each subagent has an iteration cap of 80, the orchestrator has a turn cap of 60, and a script run is limited to 50 tool calls. These keep a confused agent from spending tokens in a loop.
+**Hard limits.** In my setup, each subagent has an iteration cap of 80, the orchestrator has had a turn cap of 60 since December 7, and a script run is limited to 50 tool calls. The turn cap is the maximum number of model turns per task. A loop hard stop blocks a tool call after it fails the same way too many times.
 
 ## 5. How my setup changed over time
 
@@ -89,13 +89,13 @@ My configuration is an example, not a recommendation, and it keeps changing. The
 | When | What changed |
 | --- | --- |
 | Aug 2026 | Skill cleanup: about 1,350 unused skills set aside; skill index fell from about 81,000 to about 1,800 tokens |
-| Nov 20, 2026 | One agent did everything; orchestrator Gemini 4 Carbon with four fallbacks; turn cap 150; compression at 30% of the window; free-tier models for approvals and titles |
+| Nov 20, 2026 | One agent did everything; orchestrator Gemini 4 Carbon with four fallbacks (backup models tried in order if the first choice fails); turn cap 150; compression at 30% of the window; free-tier models for approvals and titles |
 | Dec 1, 2026 | Orchestrator GPT-6.2 Sol; four specialist profiles (analyst, architect, coder, QA); compression at 50%; prune bulky output after about 24,000 tokens; small paid models for housekeeping |
 | Dec 7, 2026 | Orchestrator Gemini 4 Neon; turn cap cut from 150 to 60; loop hard stop turned on |
 | Dec 10, 2026 | Trial of a model-map backend with a 250-iteration cap; not kept |
 | Dec 15, 2026 | Orchestrator Claude Opus 5.5; five profiles (scout added) with isolated git worktrees; 80-iteration cap per subagent; per-model compression thresholds; 5-minute prompt cache; bounded memory |
 
-In short: one large agent became specialists with tighter caps in about four weeks, the orchestrating model changed four times in under a month, free-tier housekeeping models gave way to paid small ones, and compression moved to per-model thresholds. I am not claiming each change saved a set amount.
+In short: one large agent became specialists with tighter caps in about four weeks, the orchestrator ran on four different models in under a month, free-tier housekeeping models gave way to paid small ones, and compression moved to per-model thresholds. I am not claiming each change saved a set amount.
 
 The point for you: the right settings today will not be the right settings in three months. Models, prices and framework features move monthly, and tuning is ongoing work. That is where JB Research Solutions helps.
 

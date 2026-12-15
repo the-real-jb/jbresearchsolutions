@@ -58,7 +58,7 @@
         <li><strong>Add-ons.</strong> <em>MCP</em> (Model Context Protocol) servers, plugins and extensions that bring more tools, each with its own definitions.</li>
         <li><strong>Conversation history.</strong> Everything said and done so far in the session.</li>
         <li><strong>Tool output.</strong> File contents, command results and search results the agent has pulled in.</li>
-        <li><strong>Subagent results.</strong> What delegated helpers send back.</li>
+        <li><strong>Subagent results.</strong> What subagents, the helpers the main agent delegates tasks to, send back.</li>
       </ol>
       <p>Items 1 to 7 are the <em>standing cost</em>: they are present on every turn whether or not the current task uses them. Items 8 to 10 grow as work proceeds.</p>
     </section>
@@ -69,12 +69,12 @@
       <p>The vendors say this plainly. OpenAI's function-calling guide <a href="https://platform.openai.com/docs/guides/function-calling" rel="noopener">states</a> that function definitions are injected into the system message, so they "count against the model's context limit and are billed as input tokens", and suggests limiting how many are loaded up front. Anthropic's <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" rel="noopener">tool use documentation</a> likewise counts input tokens "including in the <code>tools</code> parameter", and its <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" rel="noopener">tool search documentation</a> gives an example: a typical multi-server setup (GitHub, Slack, Sentry, Grafana and Splunk) can consume about 55,000 tokens in definitions before the model does any work.</p>
       <p>Each kind of add-on adds in its own way:</p>
       <ul>
-        <li><strong>Skills.</strong> Hermes uses <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills" rel="noopener">progressive disclosure</a>: the model first sees only names and descriptions (the docs put the default list at about 3,000 tokens), and loads a skill's full text only when needed. The index is the standing cost; the body is paid once, on use. A large library makes the index itself large.</li>
+        <li><strong>Skills.</strong> Hermes uses <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills" rel="noopener">progressive disclosure</a>: the model first sees only names and descriptions (the docs give about 3,000 tokens as an example), and loads a skill's full text only when needed. The index is the standing cost; the body is paid once, on use. A large library makes the index itself large.</li>
         <li><strong>MCP servers.</strong> Each server adds a set of tool definitions. The Hermes <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search" rel="noopener">Tool Search page</a> says that with many MCP servers or non-core plugin tools attached, their schemas "can consume a substantial fraction of the context window on every turn", even when few are relevant.</li>
         <li><strong>Plugins.</strong> A plugin that registers tools adds those tools to the same list. Hermes treats non-core plugin tools like MCP tools for deferral.</li>
         <li><strong>Other add-ons.</strong> Anything that injects text into the prompt adds to the standing cost by its length.</li>
       </ul>
-      <p>One more fact: switching models mid-session <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models" rel="noopener">resets the prompt cache</a>, so the next message re-reads everything at the full input price.</p>
+      <p>A prompt cache stores the start of a prompt so the provider can reuse it on later turns. Switching models mid-session <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models" rel="noopener">resets the prompt cache</a>, so the next message re-reads everything at the full input price.</p>
     </section>
 
     <section id="how-i-keep-the-standing-cost-down" data-testid="guide-token-costs-how-i-keep-the-standing-cost-down" aria-labelledby="how-i-keep-the-standing-cost-down-title" tabindex="-1">
@@ -87,12 +87,12 @@
       <p><strong>Prune bulky tool output.</strong> Long command dumps and file reads are pruned once they pile up, with a pointer so the full text can be read again. In my setup, pruning begins after about 24,000 tokens of tool output.</p>
       <p><strong>Prompt caching.</strong> Providers charge less for a repeated prompt prefix. Anthropic's <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" rel="noopener">default cache lifetime</a> is 5 minutes, with a 1-hour option at extra cost; OpenAI's <a href="https://platform.openai.com/docs/guides/prompt-caching" rel="noopener">in-memory retention</a> typically lasts about 5 to 10 minutes of inactivity. My setup assumes a 5-minute cache, so I keep the standing prefix identical from turn to turn and avoid mid-session model switches.</p>
       <p><strong>Cheap auxiliary models.</strong> Summaries, approvals, session titles and image reading go to small models through Hermes's <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models" rel="noopener">separate slots</a>. In my setup, that is Claude Haiku 5.5 for summaries, Claude Sonnet 5.5 for images, Haiku via Copilot for approvals and MiniMax M3 for titles.</p>
-      <p><strong>Summaries only from subagents.</strong> A delegated helper works in its own context, and per the <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation" rel="noopener">delegation documentation</a> only its final summary enters the parent's context. Its long file reads and logs never reach the orchestrator.</p>
+      <p><strong>Summaries only from subagents.</strong> A delegated helper works in its own context, and per the <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation" rel="noopener">delegation documentation</a> only its final summary enters the parent's context. Its long file reads and logs never reach the orchestrator, the main agent that coordinates the work.</p>
       <p><strong>Route by job.</strong> A fast, low-cost model does read-only reconnaissance. Balanced models write requirements and verify. A frontier model orchestrates and designs. See my <a href="/guides/model-routing/">model routing guide</a>.</p>
-      <p><strong>Risk labels by blast radius.</strong> A small fix takes the fast lane and does not pay for an architect. On a private full-stack trading platform, every change carries a risk level from low to critical, and the level sets review strictness. Code that can place orders gets design and independent review. A classifier script routes documentation-only changes separately from code, and it counts agent-instruction files as code, so they never pass as documentation.</p>
-      <p><strong>Scout facts instead of searching.</strong> On the same platform, a read-only scout on a small, fast model returns exact file and line facts, so the expensive models read those lines and do not search the repository themselves.</p>
-      <p><strong>Tests first.</strong> The workflow is test-driven: acceptance criteria become failing tests (red), the coder works until they pass (green), quality assurance (QA) validates, and the owner releases. On the trading platform, almost every implementation plan records the failing run and the passing run. A failing test is a cheap, unambiguous stop condition, which avoids wasted loops of an agent deciding whether it is done.</p>
-      <p><strong>Hard limits.</strong> In my setup, each subagent has an iteration cap of 80, the orchestrator has a turn cap of 60, and a script run is limited to 50 tool calls. These keep a confused agent from spending tokens in a loop.</p>
+      <p><strong>Risk labels by blast radius.</strong> In my routing rules, a small fix takes the fast lane and skips the architect. High-risk changes, such as changes to order placement, get an architect’s design and a full independent quality assurance (QA) review. On a private full-stack trading platform, every change carries a risk level from low to critical, and the level sets review strictness. A classifier script routes documentation-only changes separately from code, and it counts agent-instruction files as code, so they never pass as documentation.</p>
+      <p><strong>Scout facts instead of searching.</strong> In my setup, a read-only scout on a small, fast model returns exact code facts. That lets more expensive models start with those findings rather than searching from scratch.</p>
+      <p><strong>Tests first.</strong> The workflow is test-driven: acceptance criteria become failing tests (red), the coder works until they pass (green), QA validates, and the owner releases. On the trading platform, almost every implementation plan records the failing run and the passing run. A failing test is a cheap, unambiguous stop condition, which avoids wasted loops of an agent deciding whether it is done.</p>
+      <p><strong>Hard limits.</strong> In my setup, each subagent has an iteration cap of 80, the orchestrator has had a turn cap of 60 since December 7, and a script run is limited to 50 tool calls. The turn cap is the maximum number of model turns per task. A loop hard stop blocks a tool call after it fails the same way too many times.</p>
     </section>
 
     <section id="how-my-setup-changed-over-time" data-testid="guide-token-costs-how-my-setup-changed-over-time" aria-labelledby="how-my-setup-changed-over-time-title" tabindex="-1">
@@ -105,7 +105,7 @@
           <thead><tr><th scope="col">When</th> <th scope="col">What changed</th></tr></thead>
           <tbody>
             <tr><th scope="row">Aug 2026</th><td>Skill cleanup: about 1,350 unused skills set aside; skill index fell from about 81,000 to about 1,800 tokens</td></tr>
-            <tr><th scope="row">Nov 20, 2026</th><td>One agent did everything; orchestrator Gemini 4 Carbon with four fallbacks; turn cap 150; compression at 30% of the window; free-tier models for approvals and titles</td></tr>
+            <tr><th scope="row">Nov 20, 2026</th><td>One agent did everything; orchestrator Gemini 4 Carbon with four fallbacks (backup models tried in order if the first choice fails); turn cap 150; compression at 30% of the window; free-tier models for approvals and titles</td></tr>
             <tr><th scope="row">Dec 1, 2026</th><td>Orchestrator GPT-6.2 Sol; four specialist profiles (analyst, architect, coder, QA); compression at 50%; prune bulky output after about 24,000 tokens; small paid models for housekeeping</td></tr>
             <tr><th scope="row">Dec 7, 2026</th><td>Orchestrator Gemini 4 Neon; turn cap cut from 150 to 60; loop hard stop turned on</td></tr>
             <tr><th scope="row">Dec 10, 2026</th><td>Trial of a model-map backend with a 250-iteration cap; not kept</td></tr>
@@ -113,7 +113,7 @@
           </tbody>
         </table>
       </div>
-      <p>In short: one large agent became specialists with tighter caps in about four weeks, the orchestrating model changed four times in under a month, free-tier housekeeping models gave way to paid small ones, and compression moved to per-model thresholds. I am not claiming each change saved a set amount.</p>
+      <p>In short: one large agent became specialists with tighter caps in about four weeks, the orchestrator ran on four different models in under a month, free-tier housekeeping models gave way to paid small ones, and compression moved to per-model thresholds. I am not claiming each change saved a set amount.</p>
       <p>The point for you: the right settings today will not be the right settings in three months. Models, prices and framework features move monthly, and tuning is ongoing work. That is where JB Research Solutions helps.</p>
     </section>
 

@@ -44,3 +44,4 @@ Checked 2026-12-15 by fetching each URL and reading the passage. "Owner" means t
 - Pitfall 3.1 and 3.2 are observational; DORA supports only the workflow-over-tools point.
 - No small-business adoption survey figure found; none quoted.
 - No named source for vendor lock-in prevalence or cost-surprise frequency.
+- Revision after QA (2026-12-15): pitfall 2.4 (pilot stalls) and 4.4 (after-the-fact tests mirror the code) are phrased "in my experience" as owner views; 2.4 awaits owner confirmation. The failing-test step is verified (owner-config-verification.md) and published only as "almost every implementation plan". "Ran on four different models in under a month": setup-evolution.md.

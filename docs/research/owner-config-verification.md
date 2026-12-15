@@ -12,6 +12,7 @@ Private evidence checked by the orchestrator, for the open questions raised by t
 | Five specialist profiles today; four on Dec 1 | Yes | Current config lists scout, ba, architect, coder, qa; the Dec 1 backup lists four of those names. |
 | Orchestrator turn cap is 60 today (since Dec 7) | Yes | Current config `agent.max_turns: 60`. |
 | Scout runs on a small, fast model | Yes | Scout profile default is a "Flash" open-weight model (18B active parameters per its model card). |
+| Scout returns exact file and line facts so other agents don't spend turns searching | Yes | Scout persona file: its job is to give the other profiles exact file:line facts "instead of burning turns grepping". |
 | Escalate after three failed correction cycles | Yes | The orchestrator's persona file (SOUL.md) sets a limit of three unsuccessful autonomous correction cycles for the same defect before escalation. |
 | Routing lanes: fast path skips the architect; high-risk work (order execution, broker streaming, schema, auth) gets architect design and full QA | Yes | Orchestrator persona file defines the three lanes; the fast path is scout (optional), coder, targeted QA. |
 | Hard-denied commands: force pushes, branch deletion, direct pushes to the protected branches, merging a pull request, hard reset, forced clean | Yes | Owner config `approvals.deny` list. |

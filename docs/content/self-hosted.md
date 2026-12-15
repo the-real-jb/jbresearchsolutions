@@ -17,15 +17,15 @@ An agentic dev team is a set of AI agents with defined jobs, and the jobs matter
 
 The roles, the gates and the handoffs are the product; the models are replaceable parts.
 
-In an agentic team, a *role* is a job such as scout, analyst, architect, coder, QA reviewer or docs writer. A *gate* is a check that must pass before work moves on, for example independent review before a merge. A *handoff* is the short written package one role passes to the next. None of these depend on a vendor. A model is just the engine in the seat.
+In an agentic team, a *role* is a job such as scout, analyst, architect, coder, quality assurance (QA) reviewer or docs writer. A *gate* is a check that must pass before work moves on, for example independent review before a merge. A *handoff* is the short written package one role passes to the next. None of these depend on a vendor. A model is just the engine in the seat.
 
-In my own setup the main orchestrating model changed four times in under a month (Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon, then Claude Opus 5.5), while the specialist roles, gates and handoff format stayed in place. On a private full-stack trading platform, the same pattern applies. A read-only scout returns exact code facts, an analyst writes testable requirements, an architect owns design, an engineer implements approved plans and an independent verifier must show evidence. Each change carries a risk label, and acceptance criteria become failing tests before the code exists. None of that cares which model sits in a seat. The picks on my [model routing guide](/guides/model-routing/) are what I use today. They are examples, not requirements.
+In my own setup, the orchestrator (the main agent that coordinates the work) ran on four different models in under a month (Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon, then Claude Opus 5.5), while the specialist roles, gates and handoff format stayed in place. On a private full-stack trading platform, the same pattern applies. A read-only scout returns exact code facts, an analyst writes testable requirements, an architect owns design, an engineer implements approved plans and an independent verifier must show evidence. Each change carries a risk label, and acceptance criteria become failing tests before the code exists. None of that cares which model sits in a seat. The picks on my [model routing guide](/guides/model-routing/) are what I use today. They are examples, not requirements.
 
 ## 2. Three ways to source models
 
 Choose by what your data, budget and staff allow, not by what is fashionable.
 
-**Hosted APIs.** You call a vendor's service over the internet and pay per token. A *token* is the unit a model reads and bills by, roughly a short piece of a word. This is the fastest way to start and gives access to the strongest closed models. The cost is that prompts and code leave your network, and prices and model lineups change on the vendor's schedule.
+**Hosted application programming interfaces (APIs).** You call a vendor's service over the internet and pay per token. A *token* is the unit a model reads and bills by, roughly a short piece of a word. This is the fastest way to start and gives access to the strongest closed models. The cost is that prompts and code leave your network, and prices and model lineups change on the vendor's schedule.
 
 **Mixed.** Some roles run on hosted models and others run on models you control. A common split is to keep high-volume, low-risk jobs (reading a repository, drafting documentation, summarizing) on cheaper or self-hosted models, and to send the hardest design work to a frontier model. Hermes, the open-source agent framework I use, lets each role have its own model and an ordered list of fallbacks, as its [provider documentation](https://hermes-agent.nousresearch.com/docs/integrations/providers) describes.
 
@@ -39,12 +39,12 @@ A self-hosted team needs three things: capable open-weight models, a server that
 
 Match model size to the cost of a mistake in each role, and treat the lists below as candidates to test, not a ranking.
 
-The table uses facts from each model's published card. "Active" parameters are the share used per token in a mixture-of-experts (MoE) design, where only part of the model runs at a time.
+A GPU is a graphics processing unit, used here to run models. The table uses facts from each model's published card. "Active" parameters are the share used per token in a mixture-of-experts (MoE) design, where only part of the model runs at a time. A dense model uses all its parameters for each token.
 
 | Tier | Candidates (source card) | Facts from the card | Fits these roles |
 | --- | --- | --- | --- |
 | Small | gpt-oss-20b ([card](https://huggingface.co/openai/gpt-oss-120b)) | runs within 16 GB of memory, Apache 2.0 license (same card) | Scout, housekeeping, first-pass docs |
-| Mid, single machine | Qwen3.8-27B ([card](https://huggingface.co/Qwen/Qwen3.8-27B)); gpt-oss-120b ([card](https://huggingface.co/openai/gpt-oss-120b)) | 27B dense, 262,144-token native context; 117B total and 5.1B active, fits one 80 GB GPU | Analyst, docs, QA, simpler coding |
+| Mid, single machine | Qwen3.8-27B ([card](https://huggingface.co/Qwen/Qwen3.8-27B)); gpt-oss-120b ([gpt-oss card (covers both sizes)](https://huggingface.co/openai/gpt-oss-120b)) | 27B dense, 262,144-token native context; 117B total and 5.1B active, fits one 80 GB GPU | Analyst, docs, QA, simpler coding |
 | Large, multi-GPU server | GLM-5.3-Flash ([card](https://huggingface.co/zai-org/GLM-5.3-Flash)); DeepSeek-V4-Flash ([card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash)); MiniMax-M3 ([card](https://huggingface.co/MiniMaxAI/MiniMax-M3)) | 320B total and 18B active; 284B and 13B, MIT license; about 428B and 23B, 1M-token context | Coder, QA, analyst |
 | Frontier-class open weights | DeepSeek-V4-Pro ([card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro)); Kimi K3.1 Pro ([card](https://huggingface.co/moonshotai/Kimi-K3.1-Pro)) | 1.6T total and 49B active, MIT license; 2.8T total and 104B active | Architect, hardest coding |
 
@@ -55,7 +55,7 @@ Two cautions. The largest models need a multi-GPU server, which many small teams
 An inference server loads a model and answers requests over a network interface; four are widely used.
 
 - **vLLM** is aimed at GPU servers and high throughput. Its [tool-calling documentation](https://docs.vllm.ai/en/latest/features/tool_calling/) covers the chat completion interface used by agents.
-- **llama.cpp's `llama-server`** runs quantized models on a wide range of hardware, including modest machines. Its [function-calling guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/function-calling.md) covers the settings agents need, and its [server documentation](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) describes the OpenAI-compatible interface.
+- **llama.cpp's `llama-server`** runs quantized models (which store their numbers at lower precision to use less memory) on a wide range of hardware, including modest machines. Its [function-calling guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/function-calling.md) covers the settings agents need, and its [server documentation](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) describes the OpenAI-compatible interface.
 - **SGLang** is a serving engine for GPU clusters. Its [documentation](https://docs.sglang.ai/basic_usage/openai_api_completions.html) lists OpenAI-compatible endpoints and a [tool parser](https://docs.sglang.ai/advanced_features/tool_parser.html).
 - **Ollama** is the simplest way to start on one machine. Its [OpenAI compatibility page](https://docs.ollama.com/api/openai-compatibility) shows how to point standard clients at a local address.
 
@@ -67,7 +67,7 @@ Hermes treats a self-hosted server as one more provider, defined by a base addre
 
 The Hermes documentation has a section on [custom and self-hosted providers](https://hermes-agent.nousresearch.com/docs/integrations/providers) with notes for Ollama and vLLM. Its [model configuration page](https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models) shows that the main model setting holds a provider, a default model, a base address and an API mode. Its [local models page](https://hermes-agent.nousresearch.com/docs/user-guide/local-models) says a custom endpoint can also point at an OpenAI-compatible server for full manual control.
 
-Each role (profile) can have its own model, so the scout can use a small local server while the architect uses a larger one. Auxiliary jobs have separate slots too (see section 3.5).
+Each role (profile) can have its own model, so the scout can use a small local server while the architect uses a larger one. Auxiliary jobs have separate slots too (see [section 3.6](#36-keep-housekeeping-on-small-local-models)).
 
 ### 3.4 Tool-calling requirements
 
@@ -75,7 +75,7 @@ An agent that cannot call tools reliably is a chatbot, so check tool calling bef
 
 Agents work by having the model emit structured tool calls, such as "read this file". Servers do not do this automatically:
 
-- vLLM [requires](https://docs.vllm.ai/en/latest/features/tool_calling/) two flags together, `--enable-auto-tool-choice` and `--tool-call-parser`, and the parser must match the model family.
+- vLLM [requires](https://docs.vllm.ai/en/latest/features/tool_calling/) two flags together for automatic tool choice, `--enable-auto-tool-choice` and `--tool-call-parser`, and the parser must match the model family.
 - `llama-server` supports function calling [when started with `--jinja`](https://github.com/ggml-org/llama.cpp/blob/master/docs/function-calling.md).
 - SGLang selects a [tool call parser](https://docs.sglang.ai/advanced_features/tool_parser.html) per model family.
 - Ollama documents [tool calling](https://docs.ollama.com/capabilities/tool-calling) for models that support it.
@@ -119,7 +119,7 @@ Move one role at a time, and only when the measurements say it is safe.
 6. **Repeat.** Analyst and QA next, then coder. Keep the architect hosted longest, or permanently.
 7. **Review monthly.** Models change; retest.
 
-Delivery speed is bounded mainly by the token budget you are willing to spend, not by the calendar. Contracts and NDAs are available where needed.
+Delivery speed is bounded mainly by the token budget you are willing to spend, not by the calendar. Contracts and nondisclosure agreements (NDAs) are available where needed.
 
 ## 6. How I help
 
