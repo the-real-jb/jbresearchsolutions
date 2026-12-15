@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import Pipeline from '@/components/Pipeline';
+import Tailoring from '@/components/Tailoring';
+import PipelineRecord from '@/components/PipelineRecord';
 import DetanglingProgress from '@/components/DetanglingProgress';
 import ExplorerDemo from '@/components/ExplorerDemo';
 import Offers from '@/components/Offers';
@@ -21,6 +24,9 @@ export default function App() {
       <Header />
       <main id="main-content" tabIndex={-1}>
         <Hero />
+        <Pipeline />
+        <Tailoring />
+        <PipelineRecord />
         <WorkSample />
         <DetanglingProgress>
           <ExplorerDemo />
