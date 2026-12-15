@@ -1,0 +1,63 @@
+# Agentic SDLC primer: sources and claim checks
+
+Status: DRAFT, checked 2026-12-15. "Checked: yes" means the URL was fetched this session and the page text supports the claim. Hermes docs base: https://hermes-agent.nousresearch.com/docs
+
+## Claims from public sources
+
+| # | Claim in copy | Source URL | Checked |
+| --- | --- | --- | --- |
+| 1 | Workflows run LLMs through predefined code paths; agents let the LLM direct its own process and tool use | https://www.anthropic.com/engineering/building-effective-agents | yes (page carries a note that tooling has changed since Dec 2024; the definition still stands) |
+| 2 | Open weights = published trained parameters; not the same as open-source AI because training data and code are usually not included | https://opensource.org/ai/open-weights | yes |
+| 3 | Hermes profile = separate home with own config, SOUL.md, memory, skills, sessions | /docs/user-guide/profiles | yes |
+| 4 | Subagent starts a fresh conversation; only final summary returns to parent | /docs/user-guide/features/delegation | yes |
+| 5 | Subagents embed the workspace AGENTS.md as project context; SOUL.md excluded | /docs/user-guide/features/delegation and /docs/user-guide/features/context-files | yes |
+| 6 | Worktrees give each agent its own checkout for parallel work | /docs/user-guide/git-worktrees | yes |
+| 7 | Delegation can run children in isolated worktrees (config option exists) | /docs/user-guide/features/delegation (section "Worktree Isolation") | yes |
+| 8 | Ordered fallback providers keep a session running when a provider fails | /docs/user-guide/features/fallback-providers | yes |
+| 9 | SOUL.md is the primary identity, slot 1 of the system prompt; belongs to one instance; not for repo conventions or file paths | /docs/user-guide/features/personality | yes |
+| 10 | SOUL.md guides the model but does not enforce a workspace boundary | /docs/user-guide/profiles | yes |
+| 11 | "Subordinate to system, safety and project rules" | Owner brief and the Hermes system prompt; the docs say SOUL.md is the identity layer with tool guidance and context files built on top | partly (docs do not use the word "subordinate"; wording is the owner's framing) |
+| 12 | AGENTS.md is a "README for agents", plain Markdown, no required fields, used across many agents | https://agents.md/ | yes |
+| 13 | Hermes loads AGENTS.md as project context (git root to working directory chain) | /docs/user-guide/features/context-files | yes |
+| 14 | Context window = model's working memory; more context is not automatically better; accuracy and recall can degrade as it fills | https://docs.anthropic.com/en/docs/build-with-claude/context-windows | yes |
+| 15 | Prompt caching reduces cost and latency for repeated prefixes; 5-minute default lifetime, 1-hour option | https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching | yes |
+| 16 | Hermes caches the prompt prefix (Anthropic strategy) and its TTL is configurable ("5m", "1h", auto) | /docs/developer-guide/context-compression-and-caching and /docs/user-guide/configuration | yes (public page lists the config key; the 5m figure is the owner's setting) |
+| 17 | Hermes auxiliary model slots exist for compression, vision, approval, titles | /docs/user-guide/configuring-models | yes |
+| 18 | Compression is on by default, triggers at a fraction of the window (default 0.50), per-model thresholds supported, summary model configurable under `auxiliary` | /docs/developer-guide/context-compression-and-caching | yes |
+| 19 | Proactive prune of oversized old tool results, with size and reclaim thresholds, never calls a model | /docs/user-guide/configuration (compression section; fetched page text matched the `proactive_prune_*` keys) | yes |
+| 20 | Memory is bounded and injected at session start; skills are loaded on demand (progressive disclosure) | /docs/user-guide/features/memory ; /docs/user-guide/features/skills | yes |
+| 21 | Hermes is an open-source agent runtime | https://github.com/NousResearch/hermes-agent (MIT licence in the installed copy's README) | yes (checked against local install; no separate public docs sentence) |
+| 22 | Delegation supports a different (cheaper) model for subagents | /docs/user-guide/features/delegation (section "Model Override") | yes |
+
+## Claims from the owner's private configuration (Evidence block in the plan)
+
+These cannot be verified from public sources. They are published only as "an example configuration (December 2026)", per the plan.
+
+| Claim in copy | Basis | Checked |
+| --- | --- | --- |
+| Compression starts at 50% by default, lower for expensive models; keeps first 3 and last 16 messages | Plan evidence block. Public docs show defaults of 0.50 and `protect_last_n: 20`; 16 and the per-model values are the owner's own settings | no (owner config) |
+| Prune results over 8,000 chars once about 24k tokens accumulate | Plan evidence. Docs confirm 8000-char default for `proactive_prune_min_result_chars`; the 24k trigger is the owner's setting (docs default is off) | no (owner config) |
+| Skill index cut from about 81k to about 1.8k tokens | Plan evidence | no (owner measurement) |
+| Iteration cap 80, orchestrator turn cap 60, sandbox 50 tool calls | Plan evidence; delegation docs show these are configurable, and docs default for child iterations is unlimited | no (owner config) |
+| Loop guard: warn after 2 identical failures, stop after 4 | Plan evidence. The loop-guard feature is not described on the public docs pages I fetched (configuration, delegation). The local source defaults differ (block after 5), so 4 is the owner's setting | no |
+| Cache lifetime 5 minutes | Plan evidence; matches the docs' 5m tier | partly |
+| Model-tier examples (Opus 5.5, GLM 5.3 Flash, Sonnet 5.5, GPT-6.2 Sol) | `docs/research/model-catalog.json` `role_recommendations` in the sibling `model-guide` worktree (generated 2026-12-15). Names match its entries; that branch is not yet merged | yes (against the catalog) |
+| Request-to-release steps, lanes and profiles (section 4) | Owner brief and plan; the repo's CONTRIBUTING.md and AGENTS.md back the gates (separate reviewer, no self-approval, owner merges) | yes (repo files) |
+| Lines in the AGENTS.md section | Paraphrased from this repository's public AGENTS.md and CONTRIBUTING.md | yes |
+
+## Link checks (fetched 2026-12-15)
+
+All returned content: personality, context-files, skills, memory, fallback-providers, git-worktrees, configuration, configuring-models, delegation, profiles, developer-guide/context-compression-and-caching, https://agents.md/, the Anthropic agents, context-windows and prompt-caching pages, and the OSI open-weights page.
+Does not exist: /docs/user-guide/features/context-compression (404). The copy links the developer-guide page instead.
+Note: the Anthropic caching and context-window docs now live under platform.claude.com; docs.anthropic.com URLs resolved at fetch time.
+
+## Open questions
+
+1. Loop guardrail numbers (2 and 4) have no public docs page I could find. Keep as owner config, or drop that sentence?
+2. The orchestrator's lane names (fast path, standard, high-risk) and the classification labels come from the owner brief. Confirm these are the names to publish.
+3. Model names are tied to the unmerged model-guide catalog. Confirm names after that PR merges, and refresh at publish time.
+4. Is the "different model family" claim for QA fine to publish as a design choice (the catalog notes it is a judgment call, not a vendor claim)?
+5. "Subordinate to system, safety and project rules" is the owner's wording; Hermes docs do not state it in those words (claim 11).
+6. Section 4 uses first person ("I wrote the request in chat"). Confirm the owner is comfortable with this, and whether the page may say the orchestrator ran on a frontier model.
+7. FAQ answers on data privacy and ownership describe the intended engagement. They are not drawn from a contract or the homepage. Owner should confirm they match what is actually offered.
+8. Sibling pages `/guides/model-routing/` and `/#pipeline` are link targets that may not exist until the other PRs merge.
