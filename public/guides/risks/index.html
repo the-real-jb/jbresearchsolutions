@@ -91,7 +91,7 @@
       <ul>
         <li><strong>The risk.</strong> A change or outage at your only provider can bring delivery to a halt.</li>
         <li><strong>How it shows up.</strong> An outage, price change or model retirement stops delivery.</li>
-        <li><strong>Why it happens.</strong> The workflow depends on one provider's model and has no fallback.</li>
+        <li><strong>Why it happens.</strong> The workflow depends on one provider's model with no fallback set up.</li>
         <li><strong>How to reduce it.</strong> Keep the workflow separate from the model. Hermes Agent supports <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers" rel="noopener">ordered fallback providers</a> (backup services the agent tries in order when its first choice fails).</li>
         <li><strong>How I help.</strong> My workflow is not tied to my models or providers. On the trading platform, agent and skill definitions live in one canonical place, and a tested sync script projects them into each coding tool the team uses. See the <a href="/guides/model-routing/">model routing guide</a>.</li>
       </ul>
@@ -157,7 +157,7 @@
       <ul>
         <li><strong>The risk.</strong> Replacing a model without testing it can make your results less predictable.</li>
         <li><strong>How it shows up.</strong> The team switches models at every announcement, and results move unpredictably.</li>
-        <li><strong>Why it happens.</strong> The team switches before checking the new model against its own acceptance criteria.</li>
+        <li><strong>Why it happens.</strong> In my experience, teams switch before checking the new model against their own acceptance criteria.</li>
         <li><strong>How to reduce it.</strong> Test a candidate against your own acceptance checks before switching.</li>
         <li><strong>How I help.</strong> I run the evaluation so changes are measured.</li>
       </ul>

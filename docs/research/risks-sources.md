@@ -44,4 +44,5 @@ Checked 2026-12-15 by fetching each URL and reading the passage. "Owner" means t
 - Risks 3.1 and 3.2 are observational; DORA supports only the workflow-over-tools point.
 - No small-business adoption survey figure found; none quoted.
 - No named source for vendor lock-in prevalence or cost-surprise frequency.
+- Risks reframe QA (2026-12-15): 2.6 "Why it happens" states the condition (no fallback set up) rather than asserting it about the reader; 4.3 "Why it happens" is an owner view, phrased "in my experience".
 - Revision after QA (2026-12-15): risk 2.4 (pilot stalls) and 4.4 (after-the-fact tests mirror the code) are phrased "in my experience" as owner views. The failing-test step is verified (owner-config-verification.md) and published only as "almost every implementation plan". "Ran on four different models in under a month": setup-evolution.md.

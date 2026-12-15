@@ -58,7 +58,7 @@ For enterprises, focus on control and governance: define how agents fit into exi
 
 - **The risk.** A change or outage at your only provider can bring delivery to a halt.
 - **How it shows up.** An outage, price change or model retirement stops delivery.
-- **Why it happens.** The workflow depends on one provider's model and has no fallback.
+- **Why it happens.** The workflow depends on one provider's model with no fallback set up.
 - **How to reduce it.** Keep the workflow separate from the model. Hermes Agent supports [ordered fallback providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers) (backup services the agent tries in order when its first choice fails).
 - **How I help.** My workflow is not tied to my models or providers. On the trading platform, agent and skill definitions live in one canonical place, and a tested sync script projects them into each coding tool the team uses. See the [model routing guide](/guides/model-routing/).
 
@@ -122,7 +122,7 @@ Teams of any size can manage these risks by making success criteria, tests and l
 
 - **The risk.** Replacing a model without testing it can make your results less predictable.
 - **How it shows up.** The team switches models at every announcement, and results move unpredictably.
-- **Why it happens.** The team switches before checking the new model against its own acceptance criteria.
+- **Why it happens.** In my experience, teams switch before checking the new model against their own acceptance criteria.
 - **How to reduce it.** Test a candidate against your own acceptance checks before switching.
 - **How I help.** I run the evaluation so changes are measured.
 
