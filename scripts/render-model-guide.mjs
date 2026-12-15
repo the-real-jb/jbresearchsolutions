@@ -1,0 +1,204 @@
+import { readFile, writeFile } from 'node:fs/promises';
+
+const catalog = JSON.parse(await readFile(new URL('../docs/research/model-catalog.json', import.meta.url), 'utf8'));
+const output = new URL('../public/guides/model-routing/index.html', import.meta.url);
+const { models, generated, hermes_source, role_recommendations: roles,
+  documentation_delegation_examples: examples } = catalog;
+
+const providers = {
+  anthropic: 'Anthropic',
+  'openai-codex': 'OpenAI Codex',
+  copilot: 'GitHub Copilot',
+  'opencode-go': 'OpenCode Go',
+  gemini: 'Google Gemini',
+};
+const jobs = {
+  orchestrator: 'Route tasks and coordinate handoffs.',
+  scout: 'Find relevant files and evidence.',
+  'analyst/BA': 'Turn findings into requirements.',
+  architect: 'Compare designs and plan changes.',
+  coder: 'Implement and test scoped changes.',
+  qa: 'Independently check behavior and evidence.',
+  docs: 'Write and maintain documentation.',
+};
+
+const escape = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
+const priceLabel = `Vendor list price, ${escape(generated)}`;
+const prose = text => escape(text) + (/\$\d|\b\d+(?:\.\d+)?x (?:output|Haiku)|\b\d+% less on typical workloads/.test(text)
+  ? ` <small class="guide-detail">(${priceLabel})</small>` : '');
+const rowId = (provider, id) => `model-${provider}-${id}`;
+const findModel = ({ provider, model }) => {
+  const row = models.find(item => item.provider === provider && item.id === model);
+  if (!row) throw new Error(`Catalog pairing missing: ${provider}/${model}`);
+  return row;
+};
+const accountLabel = row => row.hermes_listing === 'account-discovered'
+  ? '<small class="guide-detail">Account-discovered</small>' : '';
+const pairing = choice => {
+  const row = findModel(choice);
+  return `<a href="#${escape(rowId(row.provider, row.id))}"><code>${escape(row.id)}</code></a> · ${escape(providers[row.provider])}${accountLabel(row)}`;
+};
+
+function table(label, testId, headers, rows) {
+  return `<div class="guide-table-region" role="region" tabindex="0" aria-label="${escape(label)}">
+        <table data-testid="${escape(testId)}">
+          <caption>${escape(label)}</caption>
+          <thead><tr>${headers.map(header => `<th scope="col">${escape(header)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${rows.join('\n            ')}
+          </tbody>
+        </table>
+      </div>`;
+}
+
+function recommendedProfiles(row) {
+  const exact = roles.filter(role => [role.primary, role.fallback].some(choice => findModel(choice) === row));
+  const byTier = roles.filter(role => [role.primary, role.fallback].some(choice => findModel(choice).tier === row.tier));
+  // Coding specialists have no exact tier match in the profile pairings.
+  const matches = exact.length ? exact : row.tier === 'code-specialized' ? roles.filter(role => role.role === 'coder') : byTier;
+  return matches.length ? escape(matches.map(role => role.role).join(', ')) : 'No default recommendation';
+}
+
+function sources(row) {
+  const urls = [...new Set(row.sources)].flatMap(source => {
+    const url = URL.parse(source);
+    return url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? [url] : [];
+  });
+  if (!urls.length) throw new Error(`No public source for ${row.provider}/${row.id}`);
+  return `<ul class="guide-sources">${urls.map((url, index) => {
+    const duplicateHost = urls.some((other, otherIndex) => otherIndex !== index && other.hostname === url.hostname);
+    return `<li><a href="${escape(url.href)}">${escape(url.hostname)}${duplicateHost ? ` (${index + 1})` : ''}</a></li>`;
+  }).join('')}</ul>`;
+}
+
+function modelRow(row) {
+  const first = `<tr id="${escape(rowId(row.provider, row.id))}"><th scope="row"><code>${escape(row.id)}</code>${accountLabel(row)}</th><td>${escape(row.tier)}</td>`;
+  if (['hermes-source-only', 'unverified'].includes(row.confidence)) {
+    return `${first}<td colspan="4"><span class="guide-catalog-only">Hermes catalog only</span></td></tr>`;
+  }
+  if (row.confidence !== 'verified-vendor') throw new Error(`Unexpected model confidence: ${row.confidence}`);
+
+  // Omit the numeric speed comparison without losing the catalog's qualitative claim.
+  const strength = row.strengths?.replace(/; 30%\+ faster and up to 30% cheaper than Sonnet 5 for most work\./, '.');
+  const context = row.context_window ? `<small class="guide-detail">Context: ${escape(row.context_window)}</small>` : '';
+  const price = row.pricing_usd_per_mtok_in_out?.match(/^(?:from )?\d+(?:\.\d+)? \/ \d+(?:\.\d+)?\b/)?.[0];
+  const priceDetail = price ? `<small class="guide-detail">${priceLabel}: ${escape(price)} USD per million input / output tokens</small>` : '';
+  return `${first}<td>${strength ? prose(strength) : 'Not documented'}${context}</td><td>${prose(row.weaknesses)}${priceDetail}</td><td>${recommendedProfiles(row)}</td><td>${sources(row)}</td></tr>`;
+}
+
+const profiles = table('Recommended profile pairings', 'model-guide-profiles',
+  ['Profile', 'Job', 'Primary', 'Fallback', 'Why'], roles.map(role => {
+    if (!jobs[role.role] || role.primary.provider === role.fallback.provider) {
+      throw new Error(`Profile needs a job and a cross-provider fallback: ${role.role}`);
+    }
+    return `<tr><th scope="row">${escape(role.role)}</th><td>${escape(jobs[role.role])}</td><td>${pairing(role.primary)}</td><td>${pairing(role.fallback)}</td><td>${prose(role.rationale)}</td></tr>`;
+  }));
+
+const cards = examples.map(example => `<article class="guide-example">
+          <h3>${escape(example.task)}</h3>
+          <dl>
+            <dt>Send it to</dt><dd>${pairing(example.recommended)}</dd>
+            <dt>Alternative</dt><dd>${pairing(example.alternative)}</dd>
+            <dt>Why</dt><dd>${prose(example.why)}</dd>
+            <dt>What you give up</dt><dd>${prose(example.give_up)}</dd>
+          </dl>
+        </article>`).join('\n        ');
+
+const providerSections = Object.entries(providers).map(([slug, name]) => `<section id="${slug}" class="guide-provider">
+        <h3>${name}</h3>
+        ${table(`${name} model catalog`, `provider-${slug}`, ['Model ID', 'Tier', 'Good at', 'Tradeoff', 'Typical profiles (recommendation)', 'Source'],
+    models.filter(model => model.provider === slug).map(modelRow))}
+      </section>`).join('\n      ');
+
+const html = `<!doctype html>
+<!-- Generated by scripts/render-model-guide.mjs. Do not edit directly. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12140f">
+  <meta name="color-scheme" content="dark">
+  <link rel="preload" href="/fonts/display-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <title>Which model for which job | JB Research Solutions</title>
+  <meta name="description" content="Choose models for Hermes Agent profiles, see worked documentation examples, and compare the model catalogs of five providers.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/guides/model-routing/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <link rel="stylesheet" href="/guides/model-routing/guide.css">
+</head>
+<body class="case-page model-guide">
+  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">Home</a></nav></header>
+  <main>
+    <h1>Which model for which job</h1>
+    <p class="lead">Delegation lets each agent run on the model suited to its job. The right choice trades depth, speed, cost, and independence.</p>
+    <nav class="guide-nav" aria-label="Guide sections">
+      <a class="journal-link" href="#choose">How to choose</a>
+      <a class="journal-link" href="#profiles">Profiles</a>
+      <a class="journal-link" href="#documentation">Documentation examples</a>
+      <a class="journal-link" href="#providers">Provider catalogs</a>
+    </nav>
+
+    <section id="choose">
+      <h2>How to choose</h2>
+      <ul class="lifecycle-steps">
+        <li>Match depth to blast radius. Use more reasoning when a mistake would be costly or hard to undo.</li>
+        <li>For high-volume work, use the cheapest model that reliably passes your checks.</li>
+        <li>Give the reviewer a different model family from the author.</li>
+        <li>Set a fallback from a different provider.</li>
+      </ul>
+    </section>
+
+    <section id="profiles">
+      <h2>Profiles and the models they use</h2>
+      <p>These are recommendations, not a live configuration. Start here and test each pairing on your own work.</p>
+      <p class="guide-detail">On narrow screens, scroll the tables sideways. You can also focus a table region and use the arrow keys.</p>
+      ${profiles}
+    </section>
+
+    <section id="documentation" data-testid="model-guide-doc-examples">
+      <h2>Delegating documentation: worked examples</h2>
+      <div class="guide-examples">
+        ${cards}
+      </div>
+    </section>
+
+    <section id="providers">
+      <h2>Every model, by provider</h2>
+      <p>Availability depends on your account plan. Hermes discovers the GitHub Copilot and Google Gemini lists live; both can vary by account and Hermes version. OpenCode Go's live list can be wider than its static list. Codex entries marked “Account-discovered” depend on what Codex reports for your account.</p>
+      <p>“Hermes catalog only” means this guide makes no vendor-verified strength claim for that entry. Typical profiles are suggestions based on the pairings above and model tier. List prices can change. See the <a href="https://hermes-agent.nousresearch.com/docs">Hermes Agent docs</a> for other providers.</p>
+      <nav class="guide-nav" aria-label="Provider catalogs">
+        ${Object.entries(providers).map(([slug, name]) => `<a class="journal-link" href="#${slug}">${name}</a>`).join('\n        ')}
+      </nav>
+      ${providerSections}
+    </section>
+
+    <footer class="guide-footer">
+      <p>Catalog checked: <time datetime="${escape(generated)}">${escape(generated)}</time>, Hermes Agent <code>${escape(hermes_source.commit)}</code></p>
+      <p>Model lists from Hermes Agent source, commit ${escape(hermes_source.commit)}</p>
+      <div class="journal-actions">
+        <a class="journal-button" href="/#contact">Plan your pipeline</a>
+        <a class="journal-link" href="/">Back to home</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
+`;
+
+if (process.argv.includes('--check')) {
+  const current = await readFile(output, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  if (current !== html) {
+    console.error('Model guide is stale or missing. Run node scripts/render-model-guide.mjs.');
+    process.exitCode = 1;
+  } else {
+    console.log('Model guide matches the catalog.');
+  }
+} else {
+  await writeFile(output, html);
+}
