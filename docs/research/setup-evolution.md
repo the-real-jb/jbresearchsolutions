@@ -13,7 +13,7 @@ Source: the owner's Hermes `config.yaml` and its dated backups, read 2026-12-15 
 
 Lessons visible in the history (owner experience):
 - Started as one large agent with generous limits; moved to specialists with tighter caps within about four weeks. (The reasons are the owner's to state; do not invent them.)
-- The orchestrator model changed four times in under a month (Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon, Claude Opus 5.5).
+- The orchestrator ran on four different models in under a month (Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon, Claude Opus 5.5).
 - Free-tier models were used for housekeeping at first, then replaced by paid small models.
 - Loop hard stops went from off to on; turn cap went from 150 to 60; an experiment with a 250-iteration cap was dropped.
 - Compression moved from one global threshold to per-model thresholds.
