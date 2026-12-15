@@ -60,6 +60,10 @@ Full rationale per row is in the JSON.
 5. OpenCode Go: serving context windows are not published on the docs page. Z.ai's 1M figures are for Z.ai's own API.
 6. Unverified opencode-go ids with no capability source: qwen4-max (only a third-party Alibaba launch report), hy4, hy4-flash, step-5, longcat-2.5, and the muse-spark, beam, iceman, subq and muse-ember contributor/free ids. Contributor tiers may allow training on prompts; read OpenCode privacy terms.
 7. minimax-m3.1-flash, qwen3.8-max and qwen3.8-flash lack a vendor page; legacy Gemini slugs (3.5, 3.6, 3.7, 3.1 lite, 2.5) have models.dev status only.
-8. Anthropic retirement dates for the legacy Claude ids (Opus/Sonnet 4.x) were not checked against the deprecations page.
+8. Anthropic lifecycle status was checked against the deprecations page on 2026-12-15: Opus 4.5 is deprecated; Opus 4, Sonnet 4 and Sonnet 4.5 are retired. Opus 4.7, Opus 4.6 and Sonnet 5 are still listed as Active, so they carry no `superseded` flag. The Sonnet 5 weakness text (superseded by Sonnet 5.5) was not re-confirmed.
 9. The unreviewed draft `LlmModelGuide.untracked.jsx` was not used; no benchmark numbers appear in this catalog.
 10. Prices are vendor list prices on 2026-12-15 and change; Gemini 4 pricing doubled on 2026-12-01 per the Hermes pricing table, and the Google page figures used here are the current ones.
+11. deepseek-v4-pro keeps tier `legacy`, but DeepSeek's Change Log says V4 Pro API service continues after 2026-09-14, contradicting the earlier phase-out news. Its tier needs review.
+12. Copilot rows: strengths were re-verified in a browser against GitHub's model-comparison page. Weaknesses GitHub does not state (superseded, older generation, tier comparisons) were cleared.
+13. `superseded: true` is set only where a vendor marks the model (Anthropic deprecations or migration guidance, Google migration target, DeepSeek retirement).
+14. OpenCode Go 0-day retention and the 5-hour (20%) and weekly (50%) limits are cited to https://opencode.ai/docs/go; OpenCode says limits may change.
