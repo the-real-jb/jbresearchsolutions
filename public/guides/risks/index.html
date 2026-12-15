@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12140f">
+  <meta name="color-scheme" content="dark">
+  <link rel="preload" href="/fonts/display-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <title>Risks of adopting agentic development, and how to manage them | JB Research Solutions</title>
+  <meta name="description" content="Anticipate governance, ownership, testing and cost risks when adopting coding agents, and learn how to reduce them.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/guides/risks/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/guides/risks/">
+  <meta property="og:title" content="Risks of adopting agentic development, and how to manage them">
+  <meta property="og:description" content="Anticipate governance, ownership, testing and cost risks when adopting coding agents, and learn how to reduce them.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page guide-page">
+  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">JB Research Solutions</a></nav></header>
+  <main><article>
+    <h1>Risks of adopting agentic development, and how to manage them</h1>
+    <p class="lead">See which risks you can anticipate and what to put in place before you scale.</p>
+    <p class="case-context">Last reviewed: December 2026</p>
+    <nav class="guide-toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#what-this-page-covers">What this page covers</a></li>
+        <li><a href="#risks-for-enterprises">Risks for enterprises</a></li>
+        <li><a href="#risks-for-small-businesses">Risks for small businesses</a></li>
+        <li><a href="#risks-for-both">Risks for both</a></li>
+        <li><a href="#the-ecosystem-changes-month-to-month">The ecosystem changes month to month</a></li>
+        <li><a href="#how-i-help">How I help</a></li>
+      </ol>
+    </nav>
+
+    <section id="what-this-page-covers" aria-labelledby="what-this-page-covers-title" tabindex="-1">
+      <h2 id="what-this-page-covers-title">1. What this page covers</h2>
+      <p>When you adopt artificial intelligence (AI) coding agents, look for risks in the workflow around them, not just in the agents themselves. You can identify and manage these risks before you roll agents out.</p>
+      <p>An agent is an AI model that chooses its own next steps and uses tools, such as a code editor or a test runner, to finish a task. The 2025 report from DORA (DevOps Research and Assessment, a research program) found that AI <a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report" rel="noopener">"amplifies what's already there"</a>: strong teams get better, and struggling teams see their problems intensify. For each risk, I explain how to spot it, why it happens, what you can do to reduce it, and where I can help. "In my own setup" and "in my experience" mark my own observations, not industry statistics. Where I show a safeguard in practice, the example comes from a private full-stack trading platform I built with this workflow. It is a complicated system in which a wrong fill or a stale quote costs real money.</p>
+    </section>
+
+    <section id="risks-for-enterprises" aria-labelledby="risks-for-enterprises-title" tabindex="-1">
+      <h2 id="risks-for-enterprises-title">2. Risks for enterprises</h2>
+      <p>For enterprises, focus on control and governance: define how agents fit into existing roles, systems and rules.</p>
+      <h3 id="company-data-leaves-without-review">2.1 Sensitive data can leave without review</h3>
+      <ul>
+        <li><strong>The risk.</strong> An agent can expose company data or credentials before anyone reviews what it shares.</li>
+        <li><strong>How it shows up.</strong> Developers paste code, customer records or keys into prompts, or an agent commits a secret.</li>
+        <li><strong>Why it happens.</strong> Agents read whatever is in their working folder and send it to a model provider. The OWASP (Open Worldwide Application Security Project) list for AI applications names <a href="https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/" rel="noopener">sensitive information disclosure</a> as a risk class that includes security credentials and confidential business data.</li>
+        <li><strong>How to reduce it.</strong> Decide which data may go to which provider before rollout. Limit what the agent can read, and scan commits for secrets. OWASP recommends least privilege and restricting data sources.</li>
+        <li><strong>How I help.</strong> I map which provider each job may use, including self-hosted options, and set data rules first. On a private full-stack trading platform, one policy script applies the same secret-scan and publishing rules in git (version control) hooks, in CI (continuous integration, the automatic test run on every change) and in agents. Contracts and nondisclosure agreements (NDAs) are available where needed.</li>
+      </ul>
+      <h3 id="agents-hold-broad-permissions-or-production-credentials">2.2 Excess permissions allow unintended actions</h3>
+      <ul>
+        <li><strong>The risk.</strong> An agent can take actions in production that nobody approved.</li>
+        <li><strong>How it shows up.</strong> An agent can deploy, delete data, change secrets or place orders because it runs under a developer's account.</li>
+        <li><strong>Why it happens.</strong> It is the fastest way to get a demo working. OWASP calls the result <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" rel="noopener">Excessive Agency</a> and traces it to excessive functionality, permissions or autonomy.</li>
+        <li><strong>How to reduce it.</strong> Give each agent only the tools and credentials its job needs. Keep merge, deploy and secrets changes with a named person. Put anything that spends money behind a switch that is off by default.</li>
+        <li><strong>How I help.</strong> On the trading platform, anything that can spend money or place orders ships behind an operator-enabled flag that is off by default. Even a simulated paper order needs an explicit opt-in, and live trading is strictly opt-in. The <a href="/guides/guardrails/">guardrails guide</a> shows the pattern.</li>
+      </ul>
+      <h3 id="the-author-agent-approves-its-own-work">2.3 Self-review leaves changes unchecked</h3>
+      <ul>
+        <li><strong>The risk.</strong> An agent can report its own work as ready without an independent check.</li>
+        <li><strong>How it shows up.</strong> The same agent writes the change, reviews it and reports success.</li>
+        <li><strong>Why it happens.</strong> It is one conversation, so review looks free. But the Stack Overflow 2025 Developer Survey found <a href="https://survey.stackoverflow.co/2025/ai" rel="noopener">46% of developers actively distrust the accuracy of AI tools</a> and only 33% trust it, with experienced developers the most cautious.</li>
+        <li><strong>How to reduce it.</strong> Make review a separate job for a different agent, ideally a different model family, plus automated checks. A person approves release.</li>
+        <li><strong>How I help.</strong> On the trading platform, the agents that test the code are declared read-only. They report findings and never fix the code themselves, and a verifier must show evidence. I build the same split for you.</li>
+      </ul>
+      <h3 id="governance-arrives-after-the-pilot">2.4 A successful pilot can stall</h3>
+      <ul>
+        <li><strong>The risk.</strong> A pilot can work technically and still fail to get approval to roll out.</li>
+        <li><strong>How it shows up.</strong> In my experience, a pilot succeeds and then stalls in security review or procurement.</li>
+        <li><strong>Why it happens.</strong> Nobody wrote down what agents may do before the pilot.</li>
+        <li><strong>How to reduce it.</strong> Start from a risk framework. The US National Institute of Standards and Technology (NIST) published its voluntary <a href="https://www.nist.gov/itl/ai-risk-management-framework" rel="noopener">AI Risk Management Framework</a> in early 2023 for exactly this. Write down roles and approval points from day one.</li>
+        <li><strong>How I help.</strong> I produce the plain-English rules and receipts a reviewer asks for. On the trading platform, every change carries a risk label from low to critical, and the label sets how strict review is.</li>
+      </ul>
+      <h3 id="standing-tool-and-plugin-sprawl">2.5 Unused tools add cost to every turn</h3>
+      <ul>
+        <li><strong>The risk.</strong> Tools and skills attached by default can make sessions slower and use more tokens.</li>
+        <li><strong>How it shows up.</strong> Every session starts with dozens of tools and skills attached, so it runs slowly and uses more tokens (the units of text a model reads or writes and providers bill for).</li>
+        <li><strong>Why it happens.</strong> Each addition is cheap. Hermes Agent's documentation notes that tool definitions <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search" rel="noopener">can consume a substantial fraction of the context window on every turn</a>, even when only a few are relevant.</li>
+        <li><strong>How to reduce it.</strong> Attach only what a role needs and load the rest on demand.</li>
+        <li><strong>How I help.</strong> In my own setup in August 2026, setting aside about 1,350 unused skills cut the skill index in the system prompt from about 81,000 to about 1,800 tokens. I audit your stack the same way.</li>
+      </ul>
+      <h3 id="locked-to-one-model-or-vendor">2.6 Dependence on one provider can stop delivery</h3>
+      <ul>
+        <li><strong>The risk.</strong> A change or outage at your only provider can bring delivery to a halt.</li>
+        <li><strong>How it shows up.</strong> An outage, price change or model retirement stops delivery.</li>
+        <li><strong>Why it happens.</strong> The workflow depends on one provider's model with no fallback set up.</li>
+        <li><strong>How to reduce it.</strong> Keep the workflow separate from the model. Hermes Agent supports <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers" rel="noopener">ordered fallback providers</a> (backup services the agent tries in order when its first choice fails).</li>
+        <li><strong>How I help.</strong> My workflow is not tied to my models or providers. On the trading platform, agent and skill definitions live in one canonical place, and a tested sync script projects them into each coding tool the team uses. See the <a href="/guides/model-routing/">model routing guide</a>.</li>
+      </ul>
+    </section>
+
+    <section id="risks-for-small-businesses" aria-labelledby="risks-for-small-businesses-title" tabindex="-1">
+      <h2 id="risks-for-small-businesses-title">3. Risks for small businesses</h2>
+      <p>For small businesses without a platform team, focus on who approves work and how much it can cost.</p>
+      <h3 id="buying-seats-instead-of-a-workflow">3.1 Tool licences may not improve delivery</h3>
+      <ul>
+        <li><strong>The risk.</strong> You can pay for AI licences and see no improvement in delivery speed.</li>
+        <li><strong>How it shows up.</strong> Everyone gets an AI tool licence, and delivery speed does not change.</li>
+        <li><strong>Why it happens.</strong> Licences are easy to buy. DORA's 2025 finding is that the largest returns come <a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report" rel="noopener">from the quality of internal platforms, the clarity of workflows and the alignment of teams</a>, not from the tools alone.</li>
+        <li><strong>How to reduce it.</strong> Define the steps from request to release, then decide where an agent takes a job.</li>
+        <li><strong>How I help.</strong> I map your process and automate the steps that pay back first.</li>
+      </ul>
+      <h3 id="nobody-owns-the-gate">3.2 Unclear approval can delay or bypass review</h3>
+      <ul>
+        <li><strong>The risk.</strong> Work can go live unreviewed or wait for one person to review everything.</li>
+        <li><strong>How it shows up.</strong> Agent output goes live unreviewed, or the owner reviews everything and becomes the bottleneck.</li>
+        <li><strong>Why it happens.</strong> Small teams have no reviewer role.</li>
+        <li><strong>How to reduce it.</strong> Name one person who approves merge and release. Let automated checks and a second agent handle the rest.</li>
+        <li><strong>How I help.</strong> I set up owner gates for merge, deploy, secrets and scope, with a plain-language receipt for each. On the trading platform, only reviewed pull requests (proposed changes to the code) move changes from the staging branch, where changes are combined for testing, to production. That happens after a full regression run (a rerun of the full test suite to check that existing behavior still works).</li>
+      </ul>
+      <h3 id="cost-surprises">3.3 Model costs can exceed the budget</h3>
+      <ul>
+        <li><strong>The risk.</strong> Running agents can cost more than you planned to spend.</li>
+        <li><strong>How it shows up.</strong> The monthly model bill is several times what you estimated.</li>
+        <li><strong>Why it happens.</strong> Anthropic's engineering team reported that in its data <a href="https://www.anthropic.com/engineering/multi-agent-research-system" rel="noopener">agents use about 4 times more tokens than chat, and multi-agent systems about 15 times more</a>.</li>
+        <li><strong>How to reduce it.</strong> Set iteration caps, loop guards and a monthly budget before you scale. Use cheaper models for routine jobs.</li>
+        <li><strong>How I help.</strong> I set caps and routing so spend is predictable. Delivery speed is bounded mainly by the token budget you are willing to spend. See the <a href="/guides/guardrails/">guardrails guide</a>.</li>
+      </ul>
+      <h3 id="no-tests-so-green-means-nothing">3.4 Untested changes can give false confidence</h3>
+      <ul>
+        <li><strong>The risk.</strong> An agent can report success without automated evidence that its change works.</li>
+        <li><strong>How it shows up.</strong> The agent says it works, but nothing automated confirms it.</li>
+        <li><strong>Why it happens.</strong> Small codebases often have few tests. DORA's 2025 report says that without control systems such as <a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report" rel="noopener">strong automated testing, mature version control and fast feedback loops</a>, more change means more instability.</li>
+        <li><strong>How to reduce it.</strong> Add tests around the areas agents will touch first. Anthropic notes that <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">code is verifiable through automated tests</a>.</li>
+        <li><strong>How I help.</strong> I write acceptance checks first, then agents work against them. On the trading platform, a plan step is ticked only when a failing run and a passing run are both on record.</li>
+      </ul>
+    </section>
+
+    <section id="risks-for-both" aria-labelledby="risks-for-both-title" tabindex="-1">
+      <h2 id="risks-for-both-title">4. Risks for both</h2>
+      <p>Teams of any size can manage these risks by making success criteria, tests and limits explicit.</p>
+      <h3 id="no-acceptance-criteria">4.1 Vague requests make success hard to verify</h3>
+      <ul>
+        <li><strong>The risk.</strong> Without pass or fail criteria, no one can verify when the job is done.</li>
+        <li><strong>How it shows up.</strong> The request is a sentence, and no one can say when the agent is done.</li>
+        <li><strong>Why it happens.</strong> Agents sound confident, so a vague request feels enough.</li>
+        <li><strong>How to reduce it.</strong> Write pass or fail criteria first. Anthropic describes agents getting <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">ground truth from the environment at each step</a> and using stopping conditions.</li>
+        <li><strong>How I help.</strong> Every job I run starts from written criteria that a separate checker can test. On the trading platform, requirements are short documents with binary acceptance criteria, turned into dated, checkbox-tracked plans.</li>
+      </ul>
+      <h3 id="one-giant-agent-doing-everything">4.2 One agent can end up checking its own work</h3>
+      <ul>
+        <li><strong>The risk.</strong> When one agent does every job, it also reviews the work it wrote.</li>
+        <li><strong>How it shows up.</strong> One long conversation plans, codes, tests and reviews.</li>
+        <li><strong>Why it happens.</strong> It is the simplest setup. In my own setup in November 2026, one agent did everything. By December I used specialist profiles, each a separate set of settings and tools for one role.</li>
+        <li><strong>How to reduce it.</strong> Give each role its own profile, model and limits.</li>
+        <li><strong>How I help.</strong> I set up the role split and route jobs to fitting models. On the trading platform the roles have hard boundaries: a read-only scout returns exact code facts, an analyst writes requirements, an architect owns design, an engineer implements approved plans and an independent verifier checks the result.</li>
+      </ul>
+      <h3 id="chasing-every-new-model">4.3 Untested model switches can change results</h3>
+      <ul>
+        <li><strong>The risk.</strong> Replacing a model without testing it can make your results less predictable.</li>
+        <li><strong>How it shows up.</strong> The team switches models at every announcement, and results move unpredictably.</li>
+        <li><strong>Why it happens.</strong> In my experience, teams switch before checking the new model against their own acceptance criteria.</li>
+        <li><strong>How to reduce it.</strong> Test a candidate against your own acceptance checks before switching.</li>
+        <li><strong>How I help.</strong> I run the evaluation so changes are measured.</li>
+      </ul>
+      <h3 id="letting-the-agent-write-the-tests-after-the-code">4.4 Tests written after the code can miss the requirement</h3>
+      <ul>
+        <li><strong>The risk.</strong> Tests written after implementation can pass without checking what the change was supposed to do.</li>
+        <li><strong>How it shows up.</strong> The agent writes the change, then writes tests that pass, and "green" is reported as proof.</li>
+        <li><strong>Why it happens.</strong> In my experience, tests written after the code tend to describe what the code does, not what it should do. Test-driven development reverses the order: <a href="https://martinfowler.com/bliki/TestDrivenDevelopment.html" rel="noopener">write a test, then code until it passes</a>, as Martin Fowler summarizes Kent Beck's technique.</li>
+        <li><strong>How to reduce it.</strong> Turn acceptance criteria into tests first, and confirm each fails before implementation starts. A test that was never seen failing proves nothing.</li>
+        <li><strong>How I help.</strong> On the trading platform, almost every implementation plan pairs each change with a test written first and shown failing before the code exists. The plan records the failing run and the passing run. The same pattern tests the policy checkers themselves: run the checker on a scratch fixture, watch it fail, then fix it. Where a wrong fill costs money, this is not optional. I build that step into your pipeline.</li>
+      </ul>
+      <h3 id="docs-and-instructions-treated-as-harmless">4.5 Instruction changes can bypass checks</h3>
+      <ul>
+        <li><strong>The risk.</strong> A change that steers agent behaviour can skip the checks applied to code.</li>
+        <li><strong>How it shows up.</strong> A change to a documentation file or an agent instruction file skips the test gates because it is "only text".</li>
+        <li><strong>Why it happens.</strong> For agents, instruction files steer behaviour, so they act like code.</li>
+        <li><strong>How to reduce it.</strong> Decide with a script, not by judgment, whether a change is documentation-only.</li>
+        <li><strong>How I help.</strong> On the trading platform, one classifier script makes that call for every pull request, in CI and in agents. It treats agent-instruction files and generated diagrams as code.</li>
+      </ul>
+      <h3 id="two-green-changes-one-broken-release">4.6 Changes that pass alone can fail together</h3>
+      <ul>
+        <li><strong>The risk.</strong> Two changes can pass their own checks and still break the release when combined.</li>
+        <li><strong>How it shows up.</strong> Two pull requests each pass their tests, and the combined result fails.</li>
+        <li><strong>Why it happens.</strong> Each change is tested against the base it started from, not against the other.</li>
+        <li><strong>How to reduce it.</strong> Add a build of the real merged base to the per-change checks.</li>
+        <li><strong>How I help.</strong> On the trading platform, a separate build tests the actual merged staging base, because two individually green pull requests can still break together.</li>
+      </ul>
+      <h3 id="too-much-in-flight">4.7 Too much work can outpace review</h3>
+      <ul>
+        <li><strong>The risk.</strong> Starting more work than you can review can leave plans stale or competing.</li>
+        <li><strong>How it shows up.</strong> Many half-finished efforts, and agents resuming stale plans or starting competing ones.</li>
+        <li><strong>Why it happens.</strong> Agents make starting cheap, so work multiplies faster than review capacity.</li>
+        <li><strong>How to reduce it.</strong> Cap active work, park the rest with a written condition for resuming it, and audit plans for steps ticked without proof.</li>
+        <li><strong>How I help.</strong> On the trading platform, one dashboard allows at most two feature efforts at a time, and everything else is parked with an explicit gate. A periodic closeout audit archives stale plans with a written reason. New agents read the dashboard first.</li>
+      </ul>
+    </section>
+
+    <section id="the-ecosystem-changes-month-to-month" aria-labelledby="the-ecosystem-changes-month-to-month-title" tabindex="-1">
+      <h2 id="the-ecosystem-changes-month-to-month-title">5. The ecosystem changes month to month</h2>
+      <p>Models, tools and defaults change faster than most teams can review them.</p>
+      <p>In my own setup, the orchestrator (the main agent that coordinates the work) ran on four different models in under a month: Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon and Claude Opus 5.5. I lowered the turn cap (the maximum number of model turns per task) from 150 to 60 on December 7, and it has stayed there since. I also enabled a loop hard stop, which blocks a tool call after it fails the same way too many times. I expect to keep tuning these settings.</p>
+      <p>That is where JB Research Solutions helps. I follow the changes, test them against your acceptance checks, and report which matter. The workflow is customizable and not tied to my models or providers.</p>
+    </section>
+
+    <section id="how-i-help" aria-labelledby="how-i-help-title" tabindex="-1">
+      <h2 id="how-i-help-title">6. How I help</h2>
+      <p>I review your process and build a tested workflow that can change with your tools.</p>
+      <ul>
+        <li>Review your process and data rules, and set limits and owner gates before agents run.</li>
+        <li>Build the pipeline, tests first, and keep it current as models change.</li>
+      </ul>
+      <div class="journal-actions">
+        <a class="journal-button" href="/#contact">Plan your pipeline</a>
+        <a class="journal-link" href="/guides/">All guides</a>
+        <a class="journal-link" href="/">Home</a>
+      </div>
+    </section>
+  </article></main>
+</body>
+</html>

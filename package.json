@@ -12,7 +12,7 @@
         "test:e2e": "playwright test",
         "test:public-check": "node --test scripts/test-check-public-artifacts.mjs",
         "check:model-guide": "node scripts/render-model-guide.mjs --check",
-        "pretest:ci": "npm run check:model-guide && npm run test:public-check && npm run build && npm run check:public",
+        "pretest:ci": "npm run check:model-guide && npm run test:public-check && npm run test:container:script && npm run build && npm run check:public",
         "test:ci": "playwright test --config playwright.preview.config.js",
         "test:container:script": "node --test scripts/test-frontend-container-smoke.mjs",
         "test:container:routes": "bash scripts/check-frontend-container.sh",

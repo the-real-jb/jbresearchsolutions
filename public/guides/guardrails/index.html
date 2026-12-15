@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12140f">
+  <meta name="color-scheme" content="dark">
+  <link rel="preload" href="/fonts/display-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <title>Gates that stop runaway agents | JB Research Solutions</title>
+  <meta name="description" content="Put limits, independent checks and human approvals between an agent and costly mistakes.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/guides/guardrails/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/guides/guardrails/">
+  <meta property="og:title" content="Gates that stop runaway agents">
+  <meta property="og:description" content="Put limits, independent checks and human approvals between an agent and costly mistakes.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page guide-page">
+  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">JB Research Solutions</a></nav></header>
+  <main><article>
+    <h1>Gates that stop runaway agents</h1>
+    <p class="lead">Set limits on what coding agents can do, how long they can keep trying and when a person takes over.</p>
+    <p class="case-context">Last reviewed: December 2026</p>
+    <nav class="guide-toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#what-a-runaway-is-and-why-gates-matter">What a runaway is and why gates matter</a></li>
+        <li><a href="#cost-and-iteration-caps">Cost and iteration caps</a></li>
+        <li><a href="#loop-guards">Loop guards</a></li>
+        <li><a href="#tool-call-limits">Tool-call limits</a></li>
+        <li><a href="#approval-prompts-and-unattended-mode-blocks">Approval prompts and unattended-mode blocks</a></li>
+        <li><a href="#isolated-worktrees">Isolated worktrees</a></li>
+        <li><a href="#least-privilege-tools-and-credentials">Least-privilege tools and credentials</a></li>
+        <li><a href="#read-only-verifiers">Read-only verifiers</a></li>
+        <li><a href="#tests-before-code">Tests before code (red, then green)</a></li>
+        <li><a href="#independent-qa-on-a-different-model-family">Independent QA on a different model family</a></li>
+        <li><a href="#risk-labels-drive-review-strictness">Risk labels drive review strictness</a></li>
+        <li><a href="#off-by-default-flags">Off-by-default flags for anything that spends money or places orders</a></li>
+        <li><a href="#owner-gates">Owner gates for merge, deploy, secrets and scope</a></li>
+        <li><a href="#one-policy-three-enforcers">One policy, three enforcers (hooks, CI, agents)</a></li>
+        <li><a href="#work-in-progress-limits">Work-in-progress limits</a></li>
+        <li><a href="#escalation-after-three-failed-correction-cycles">Escalation after three failed correction cycles</a></li>
+        <li><a href="#context-compression-and-fallback-providers">Context compression and fallback providers</a></li>
+        <li><a href="#human-readable-receipts">Human-readable receipts</a></li>
+        <li><a href="#how-my-limits-changed">How my limits changed</a></li>
+        <li><a href="#how-i-help">How I help</a></li>
+      </ol>
+    </nav>
+
+    <section id="what-a-runaway-is-and-why-gates-matter" aria-labelledby="what-a-runaway-is-and-why-gates-matter-title" tabindex="-1">
+      <h2 id="what-a-runaway-is-and-why-gates-matter-title">1. What a runaway is and why gates matter</h2>
+      <p>A runaway agent is one that keeps acting after it should have stopped, and a gate is a rule outside the model that forces the stop.</p>
+      <p>An agent is an artificial intelligence (AI) model that picks its own next steps and uses tools to finish a task. Anthropic's engineering team warns that <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">the autonomous nature of agents means higher costs and the potential for compounding errors</a>, and notes it is common to include stopping conditions such as a maximum number of iterations. OWASP (Open Worldwide Application Security Project) names the underlying risk <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" rel="noopener">Excessive Agency</a>: damaging actions caused by excessive functionality, permissions or autonomy, whatever made the model misbehave.</p>
+      <p>The gates below limit all three. For each I give what it prevents, how it works, an example setting from my own setup, and how it is customized per client. The settings are examples. They are tuned to my work and I tune them to yours. Where I show a gate in action, the example comes from a private full-stack trading platform, a complicated system in which a wrong fill or a stale quote costs real money.</p>
+    </section>
+
+    <section id="cost-and-iteration-caps" aria-labelledby="cost-and-iteration-caps-title" tabindex="-1">
+      <h2 id="cost-and-iteration-caps-title">2. Cost and iteration caps</h2>
+      <p>Set a maximum number of turns so the agent cannot keep working indefinitely.</p>
+      <p><strong>Prevents:</strong> an agent working in circles and spending tokens (the units of text a model reads and writes, which providers bill) until the budget is gone.</p>
+      <p><strong>How it works.</strong> The agent runtime counts model turns and stops at a limit. In Hermes Agent, the open-source runtime I use, <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration" rel="noopener"><code>agent.max_turns</code> and <code>delegation.max_iterations</code></a> are unlimited by default, so a cap is a choice you make.</p>
+      <p><strong>My setting.</strong> The orchestrating agent (the main agent that coordinates the work) has had a 60-turn cap since December 7. Each delegated agent has an 80-iteration cap.</p>
+      <p><strong>Per client.</strong> I size caps to the job type and your token budget. Delivery speed is bounded mainly by that budget, not by calendar time.</p>
+    </section>
+
+    <section id="loop-guards" aria-labelledby="loop-guards-title" tabindex="-1">
+      <h2 id="loop-guards-title">3. Loop guards</h2>
+      <p>Block a tool call when it keeps failing the same way.</p>
+      <p><strong>Prevents:</strong> an agent repeating the same failing action again and again.</p>
+      <p><strong>How it works.</strong> The runtime watches tool calls. Hermes Agent <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration" rel="noopener">warns the model when it repeats an identical failing call, and stops running that call once a higher threshold is reached</a>.</p>
+      <p><strong>My setting.</strong> Warn after 2 identical failures, hard stop after 4.</p>
+      <p><strong>Per client.</strong> Thresholds are tuned to the tools in use. Polling tools legitimately repeat; build tools should not.</p>
+    </section>
+
+    <section id="tool-call-limits" aria-labelledby="tool-call-limits-title" tabindex="-1">
+      <h2 id="tool-call-limits-title">4. Tool-call limits</h2>
+      <p>Limit how many times a script or model turn can call tools.</p>
+      <p><strong>Prevents:</strong> a single script or turn making hundreds of calls to search, delegate or write.</p>
+      <p><strong>How it works.</strong> Hermes Agent limits <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/code-execution" rel="noopener">tool calls per script run</a>, with an error returned when the limit is hit. It also sets <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration" rel="noopener">per-turn ceilings on web searches and subagent spawns</a>.</p>
+      <p><strong>My setting.</strong> 50 tool calls per script run.</p>
+      <p><strong>Per client.</strong> I raise or lower the limit for batch jobs such as migrations, and keep it low for exploratory work.</p>
+    </section>
+
+    <section id="approval-prompts-and-unattended-mode-blocks" aria-labelledby="approval-prompts-and-unattended-mode-blocks-title" tabindex="-1">
+      <h2 id="approval-prompts-and-unattended-mode-blocks-title">5. Approval prompts and unattended-mode blocks</h2>
+      <p>Ask a person to approve dangerous commands, and block those commands outright when nobody is watching.</p>
+      <p><strong>Prevents:</strong> a destructive command, or a merge or publish, running with nobody watching.</p>
+      <p><strong>How it works.</strong> Hermes Agent checks commands against a list of dangerous patterns and asks a person to approve (<a href="https://hermes-agent.nousresearch.com/docs/user-guide/security" rel="noopener">approval modes</a>). For turns that Hermes starts by itself, such as scheduled jobs, it can refuse those commands outright. It also refuses remote repository writes in such turns, including <code>gh pr merge</code>, release creation and pushes to the main branch. A fixed hardline list of catastrophic commands is blocked in every mode.</p>
+      <p><strong>My setting.</strong> Unattended turns block dangerous commands and GitHub writes. I always block force pushes, branch deletion, direct pushes to protected branches, pull request merges, hard resets and forced cleans.</p>
+      <p><strong>Per client.</strong> I add your own deny patterns, for example force pushes or production database commands.</p>
+    </section>
+
+    <section id="isolated-worktrees" aria-labelledby="isolated-worktrees-title" tabindex="-1">
+      <h2 id="isolated-worktrees-title">6. Isolated worktrees</h2>
+      <p>Give each agent its own working copy of the code.</p>
+      <p><strong>Prevents:</strong> parallel agents overwriting each other's files, or half-finished work landing in the main branch.</p>
+      <p><strong>How it works.</strong> Git tracks changes to code. A git worktree is a second checkout of the same repository. <a href="https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees" rel="noopener">Giving each agent its own</a> keeps changes separate, so each can be reviewed alone.</p>
+      <p><strong>My setting.</strong> On a private full-stack trading platform, work happens on short-lived, purpose-prefixed branches in isolated worktrees, and each writing agent has its own.</p>
+      <p><strong>Per client.</strong> I match the branch naming and promotion rules to your repository and CI (continuous integration, the automatic test run on every change).</p>
+    </section>
+
+    <section id="least-privilege-tools-and-credentials" aria-labelledby="least-privilege-tools-and-credentials-title" tabindex="-1">
+      <h2 id="least-privilege-tools-and-credentials-title">7. Least-privilege tools and credentials</h2>
+      <p>Give each agent only the tools and access it needs for its job.</p>
+      <p><strong>Prevents:</strong> an agent with a wrong idea having the power to act on it everywhere.</p>
+      <p><strong>How it works.</strong> OWASP's guidance is to <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" rel="noopener">minimize extensions, their functionality and their permissions</a>. In Hermes Agent each agent is a <a href="https://hermes-agent.nousresearch.com/docs/user-guide/profiles" rel="noopener">separate profile</a> with its own settings, memory and skills, so a reviewer profile need not hold what a coder profile holds.</p>
+      <p><strong>My setting.</strong> Five profiles: scout, analyst, architect, coder and quality assurance (QA), each with its own model and tools. On the trading platform the roles have hard boundaries: the scout only reads, the analyst writes requirements, the architect owns design, the engineer implements approved plans.</p>
+      <p><strong>Per client.</strong> I scope credentials to read-only where possible, and keep production secrets out of agent reach.</p>
+    </section>
+
+    <section id="read-only-verifiers" aria-labelledby="read-only-verifiers-title" tabindex="-1">
+      <h2 id="read-only-verifiers-title">8. Read-only verifiers</h2>
+      <p>Let testers inspect the code and run checks, but not edit what they are testing.</p>
+      <p><strong>Prevents:</strong> a tester quietly fixing what it was meant to report, so the failure never shows.</p>
+      <p><strong>How it works.</strong> The agents that test and review are given no permission to change the code under test. They report findings and evidence. A different agent fixes.</p>
+      <p><strong>My setting.</strong> On the trading platform, the agents that test the code are declared read-only. They report findings and never fix the code themselves.</p>
+      <p><strong>Per client.</strong> I decide which roles are read-only and enforce it in their tool list, not only in their instructions.</p>
+    </section>
+
+    <section id="tests-before-code" aria-labelledby="tests-before-code-title" tabindex="-1">
+      <h2 id="tests-before-code-title">9. Tests before code (red, then green)</h2>
+      <p>Write a test, see it fail, then write the code that makes it pass.</p>
+      <p><strong>Prevents:</strong> an agent declaring "done" without evidence, and tests written to match whatever the code happens to do.</p>
+      <p><strong>How it works.</strong> Test-driven development (TDD) means writing a test first, then the code that makes it pass. Martin Fowler's <a href="https://martinfowler.com/bliki/TestDrivenDevelopment.html" rel="noopener">summary</a> of the technique, developed by Kent Beck, is: write a test, write the code until it passes, then refactor. Here the acceptance criteria become tests first. Each test must fail before implementation starts (red), which proves it tests something. The coder agent then works until they pass (green). QA validates independently, and the owner releases.</p>
+      <p><strong>My setting.</strong> On the trading platform, almost every implementation plan pairs each change with a test written first and shown failing before the code exists. The plan records the red run and the green run, and a checkbox is ticked only when both are on record. The same pattern tests the policy checkers themselves. In my own setup this is a gate, not a preference.</p>
+      <p><strong>Per client.</strong> I translate your acceptance criteria into tests first, and set which areas must follow red-then-green.</p>
+    </section>
+
+    <section id="independent-qa-on-a-different-model-family" aria-labelledby="independent-qa-on-a-different-model-family-title" tabindex="-1">
+      <h2 id="independent-qa-on-a-different-model-family-title">10. Independent QA on a different model family</h2>
+      <p>Have a separate agent check the work, ideally using a model from a different vendor.</p>
+      <p><strong>Prevents:</strong> an agent grading its own work, and one model's blind spots passing unnoticed.</p>
+      <p><strong>How it works.</strong> A separate QA agent checks the result against written acceptance criteria, ideally on a model from a different vendor than the one that wrote the code. Automated tests still run first. The Stack Overflow 2025 Developer Survey found <a href="https://survey.stackoverflow.co/2025/ai" rel="noopener">46% of developers actively distrust AI output accuracy</a>, which is why I treat agent self-approval as no approval.</p>
+      <p><strong>My setting.</strong> A dedicated QA profile, and no agent may approve its own release. On the trading platform the verifier must show evidence.</p>
+      <p><strong>Per client.</strong> I choose the QA model to differ from the builder, within your provider and data rules.</p>
+    </section>
+
+    <section id="risk-labels-drive-review-strictness" aria-labelledby="risk-labels-drive-review-strictness-title" tabindex="-1">
+      <h2 id="risk-labels-drive-review-strictness-title">11. Risk labels drive review strictness</h2>
+      <p>Require more checks for changes that can do more harm.</p>
+      <p><strong>Prevents:</strong> treating a typo fix and an order-placement change with the same level of review.</p>
+      <p><strong>How it works.</strong> Every change carries a risk level, and the level decides how strict review and testing are.</p>
+      <p><strong>My setting.</strong> On the trading platform, every pull request (a proposed change to the code) must carry a risk level from low to critical, plus type and area labels. A workflow fills in only missing labels, never overrides a human's label, and leaves one corrective comment until the metadata is right. Stricter gates apply to anything that can place orders.</p>
+      <p><strong>Per client.</strong> I define the levels from your own blast radius, such as payments or customer data, and what each level requires.</p>
+    </section>
+
+    <section id="off-by-default-flags" aria-labelledby="off-by-default-flags-title" tabindex="-1">
+      <h2 id="off-by-default-flags-title">12. Off-by-default flags for anything that spends money or places orders</h2>
+      <p>Keep costly actions and order placement disabled until a person turns them on.</p>
+      <p><strong>Prevents:</strong> an agent or a test run spending money or placing a real order by accident.</p>
+      <p><strong>How it works.</strong> Capabilities with real-world cost sit behind a flag that is off unless an operator turns it on.</p>
+      <p><strong>My setting.</strong> On the trading platform, order placement ships behind an operator-enabled flag that is off by default. The default test suite runs fully offline. Anything that touches a real provider, even a simulated paper order, needs an explicit opt-in flag, and live trading is strictly opt-in. Submissions pass structural validation, duplicate detection and account-readiness checks first.</p>
+      <p><strong>Per client.</strong> I list what spends money in your system, such as paid application programming interfaces (APIs), messages or purchases, and put each behind a flag.</p>
+    </section>
+
+    <section id="owner-gates" aria-labelledby="owner-gates-title" tabindex="-1">
+      <h2 id="owner-gates-title">13. Owner gates for merge, deploy, secrets and scope</h2>
+      <p>Require a named person to approve releases, changes to secrets and changes to the scope of work.</p>
+      <p><strong>Prevents:</strong> an agent shipping, changing credentials, or quietly widening the job.</p>
+      <p><strong>How it works.</strong> A short list of actions always requires approval from a named person. Under this website’s rules, agents decide small, reversible things inside the agreed scope and stop at the list.</p>
+      <p><strong>My setting.</strong> On the trading platform, changes come together on a staging branch that deploys to a test environment before release. Only reviewed pull requests move changes from staging to production, after a full regression run (a rerun of the full test suite to check that existing behavior still works). Under this website’s rules, no agent approves its own release.</p>
+      <p><strong>Per client.</strong> You name the owner and the list. A common list is merge, deploy, secrets, data deletion and any scope change.</p>
+    </section>
+
+    <section id="one-policy-three-enforcers" aria-labelledby="one-policy-three-enforcers-title" tabindex="-1">
+      <h2 id="one-policy-three-enforcers-title">14. One policy, three enforcers (hooks, CI, agents)</h2>
+      <p>Run the same checks on developers’ machines, in automated builds and inside agents.</p>
+      <p><strong>Prevents:</strong> a rule that only works if every agent remembers it, or that differs between a laptop and the pipeline.</p>
+      <p><strong>How it works.</strong> One policy script runs in git hooks, in CI and inside agents, so all three apply the same rules and a safeguard does not depend on instructions being followed.</p>
+      <p><strong>My setting.</strong> On the trading platform, one policy script, pinned by its own tests, is called by hooks, CI and agents. It enforces branch protection, publishing and secret-scan rules, because deployment is automated and branch roles must be enforced by code, not convention. A classifier script, run the same way, decides whether a pull request is documentation-only, and it treats agent-instruction files as code.</p>
+      <p><strong>Per client.</strong> I write the policy once from your standards, such as test requirements and secret scanning, and wire it into each place.</p>
+    </section>
+
+    <section id="work-in-progress-limits" aria-labelledby="work-in-progress-limits-title" tabindex="-1">
+      <h2 id="work-in-progress-limits-title">15. Work-in-progress limits</h2>
+      <p>Limit how many projects can be active at once.</p>
+      <p><strong>Prevents:</strong> too many efforts in flight, with agents resuming stale plans or starting competing ones.</p>
+      <p><strong>How it works.</strong> A cap on active efforts, with everything else parked behind a written gate for resuming.</p>
+      <p><strong>My setting.</strong> On the trading platform, one dashboard allows at most two feature efforts at a time, plus separate maintenance and research lanes. Everything else is parked with an explicit gate. New agents read the dashboard first. A periodic closeout audit counts open checkboxes and archives stale ones with a written reason.</p>
+      <p><strong>Per client.</strong> I set the limit to your review capacity.</p>
+    </section>
+
+    <section id="escalation-after-three-failed-correction-cycles" aria-labelledby="escalation-after-three-failed-correction-cycles-title" tabindex="-1">
+      <h2 id="escalation-after-three-failed-correction-cycles-title">16. Escalation after three failed correction cycles</h2>
+      <p>Stop after three failed attempts to fix the same problem and show a person what happened.</p>
+      <p><strong>Prevents:</strong> an agent retrying a hard problem forever, or forcing a green result.</p>
+      <p><strong>How it works.</strong> When a check fails, an agent inspects the evidence, proposes a bounded repair and reruns the affected tests. After three failed cycles, it stops and hands the evidence to a person.</p>
+      <p><strong>My setting.</strong> Three correction cycles, then escalate.</p>
+      <p><strong>Per client.</strong> The number and the recipient are set per team. Escalation never means bypassing a failing check.</p>
+    </section>
+
+    <section id="context-compression-and-fallback-providers" aria-labelledby="context-compression-and-fallback-providers-title" tabindex="-1">
+      <h2 id="context-compression-and-fallback-providers-title">17. Context compression and fallback providers</h2>
+      <p>Summarize old messages in long sessions and switch to a backup service if the first one fails.</p>
+      <p><strong>Prevents:</strong> a long session degrading or a provider outage halting work.</p>
+      <p><strong>How it works.</strong> The runtime <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration" rel="noopener">compresses older conversation</a> when it reaches a share of the model's context window, and can switch to <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers" rel="noopener">ordered fallback providers</a> if the first fails.</p>
+      <p><strong>My setting.</strong> Per-model compression thresholds, earlier for the most expensive models, and a fallback list per model.</p>
+      <p><strong>Per client.</strong> Fallbacks follow your data rules, including self-hosted models.</p>
+    </section>
+
+    <section id="human-readable-receipts" aria-labelledby="human-readable-receipts-title" tabindex="-1">
+      <h2 id="human-readable-receipts-title">18. Human-readable receipts</h2>
+      <p>Write down what ran and what happened so someone else can check the work.</p>
+      <p><strong>Prevents:</strong> work that cannot be audited because nobody can tell what ran.</p>
+      <p><strong>How it works.</strong> A receipt is a written record of the checks that ran and what they showed.</p>
+      <p><strong>My setting.</strong> In my own repositories, as required by this website’s public rules, every change records the commit, the commands run, the outcomes and any skipped checks. A skipped local check does not waive a release gate. On the private trading platform, the receipts are the red and green runs recorded in implementation plans (see gate 9) and the timestamped QA reports.</p>
+      <p><strong>Per client.</strong> I adapt the receipt to what your auditors or customers ask for.</p>
+    </section>
+
+    <section id="how-my-limits-changed" aria-labelledby="how-my-limits-changed-title" tabindex="-1">
+      <h2 id="how-my-limits-changed-title">19. How my limits changed</h2>
+      <p>These settings have moved. This is the factual history from my own configuration.</p>
+      <ul>
+        <li><strong>November 20, 2026.</strong> Turn cap 150, loop hard stop off, one agent, compression at 30%.</li>
+        <li><strong>December 1.</strong> Four specialist profiles. Compression at 50%.</li>
+        <li><strong>December 7.</strong> Turn cap cut to 60. Loop hard stop on.</li>
+        <li><strong>December 10.</strong> A 250-iteration cap on a faster tier, not kept.</li>
+        <li><strong>December 15.</strong> Five profiles in isolated worktrees, 80 iterations per subagent, 50 tool calls per script run, per-model compression.</li>
+      </ul>
+      <p>I claim no single cause. Limits tightened as the setup moved from one agent to specialists.</p>
+    </section>
+
+    <section id="how-i-help" aria-labelledby="how-i-help-title" tabindex="-1">
+      <h2 id="how-i-help-title">20. How I help</h2>
+      <p>I help you choose, test and maintain the gates that fit your work.</p>
+      <ul>
+        <li>Choose which gates your work needs and set values for your token budget.</li>
+        <li>Wire the same policy into agents, hooks and CI, and write tests first.</li>
+        <li>Set risk labels, off-by-default flags and read-only verifiers.</li>
+        <li>Name the owner gates and write the receipts.</li>
+        <li>Revisit the settings as models and runtime defaults change.</li>
+      </ul>
+      <div class="journal-actions">
+        <a class="journal-button" href="/#contact">Plan your pipeline</a>
+        <a class="journal-link" href="/guides/">All guides</a>
+        <a class="journal-link" href="/">Home</a>
+      </div>
+    </section>
+  </article></main>
+</body>
+</html>
