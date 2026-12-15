@@ -38,13 +38,13 @@
       </ol>
     </nav>
 
-    <section id="what-this-page-covers" data-testid="guide-risks-what-this-page-covers" aria-labelledby="what-this-page-covers-title" tabindex="-1">
+    <section id="what-this-page-covers" aria-labelledby="what-this-page-covers-title" tabindex="-1">
       <h2 id="what-this-page-covers-title">1. What this page covers</h2>
       <p>When you adopt artificial intelligence (AI) coding agents, look for risks in the workflow around them, not just in the agents themselves. You can identify and manage these risks before you roll agents out.</p>
       <p>An agent is an AI model that chooses its own next steps and uses tools, such as a code editor or a test runner, to finish a task. The 2025 report from DORA (DevOps Research and Assessment, a research program) found that AI <a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report" rel="noopener">"amplifies what's already there"</a>: strong teams get better, and struggling teams see their problems intensify. For each risk, I explain how to spot it, why it happens, what you can do to reduce it, and where I can help. "In my own setup" and "in my experience" mark my own observations, not industry statistics. Where I show a safeguard in practice, the example comes from a private full-stack trading platform I built with this workflow. It is a complicated system in which a wrong fill or a stale quote costs real money.</p>
     </section>
 
-    <section id="risks-for-enterprises" data-testid="guide-risks-risks-for-enterprises" aria-labelledby="risks-for-enterprises-title" tabindex="-1">
+    <section id="risks-for-enterprises" aria-labelledby="risks-for-enterprises-title" tabindex="-1">
       <h2 id="risks-for-enterprises-title">2. Risks for enterprises</h2>
       <p>For enterprises, focus on control and governance: define how agents fit into existing roles, systems and rules.</p>
       <h3 id="company-data-leaves-without-review">2.1 Sensitive data can leave without review</h3>
@@ -97,7 +97,7 @@
       </ul>
     </section>
 
-    <section id="risks-for-small-businesses" data-testid="guide-risks-risks-for-small-businesses" aria-labelledby="risks-for-small-businesses-title" tabindex="-1">
+    <section id="risks-for-small-businesses" aria-labelledby="risks-for-small-businesses-title" tabindex="-1">
       <h2 id="risks-for-small-businesses-title">3. Risks for small businesses</h2>
       <p>For small businesses without a platform team, focus on who approves work and how much it can cost.</p>
       <h3 id="buying-seats-instead-of-a-workflow">3.1 Tool licences may not improve delivery</h3>
@@ -134,7 +134,7 @@
       </ul>
     </section>
 
-    <section id="risks-for-both" data-testid="guide-risks-risks-for-both" aria-labelledby="risks-for-both-title" tabindex="-1">
+    <section id="risks-for-both" aria-labelledby="risks-for-both-title" tabindex="-1">
       <h2 id="risks-for-both-title">4. Risks for both</h2>
       <p>Teams of any size can manage these risks by making success criteria, tests and limits explicit.</p>
       <h3 id="no-acceptance-criteria">4.1 Vague requests make success hard to verify</h3>
@@ -195,14 +195,14 @@
       </ul>
     </section>
 
-    <section id="the-ecosystem-changes-month-to-month" data-testid="guide-risks-the-ecosystem-changes-month-to-month" aria-labelledby="the-ecosystem-changes-month-to-month-title" tabindex="-1">
+    <section id="the-ecosystem-changes-month-to-month" aria-labelledby="the-ecosystem-changes-month-to-month-title" tabindex="-1">
       <h2 id="the-ecosystem-changes-month-to-month-title">5. The ecosystem changes month to month</h2>
       <p>Models, tools and defaults change faster than most teams can review them.</p>
       <p>In my own setup, the orchestrator (the main agent that coordinates the work) ran on four different models in under a month: Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon and Claude Opus 5.5. I lowered the turn cap (the maximum number of model turns per task) from 150 to 60 on December 7, and it has stayed there since. I also enabled a loop hard stop, which blocks a tool call after it fails the same way too many times. I expect to keep tuning these settings.</p>
       <p>That is where JB Research Solutions helps. I follow the changes, test them against your acceptance checks, and report which matter. The workflow is customizable and not tied to my models or providers.</p>
     </section>
 
-    <section id="how-i-help" data-testid="guide-risks-how-i-help" aria-labelledby="how-i-help-title" tabindex="-1">
+    <section id="how-i-help" aria-labelledby="how-i-help-title" tabindex="-1">
       <h2 id="how-i-help-title">6. How I help</h2>
       <p>I review your process and build a tested workflow that can change with your tools.</p>
       <ul>

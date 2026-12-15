@@ -52,14 +52,14 @@
       </ol>
     </nav>
 
-    <section id="what-a-runaway-is-and-why-gates-matter" data-testid="guide-guardrails-what-a-runaway-is-and-why-gates-matter" aria-labelledby="what-a-runaway-is-and-why-gates-matter-title" tabindex="-1">
+    <section id="what-a-runaway-is-and-why-gates-matter" aria-labelledby="what-a-runaway-is-and-why-gates-matter-title" tabindex="-1">
       <h2 id="what-a-runaway-is-and-why-gates-matter-title">1. What a runaway is and why gates matter</h2>
       <p>A runaway agent is one that keeps acting after it should have stopped, and a gate is a rule outside the model that forces the stop.</p>
       <p>An agent is an artificial intelligence (AI) model that picks its own next steps and uses tools to finish a task. Anthropic's engineering team warns that <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">the autonomous nature of agents means higher costs and the potential for compounding errors</a>, and notes it is common to include stopping conditions such as a maximum number of iterations. OWASP (Open Worldwide Application Security Project) names the underlying risk <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" rel="noopener">Excessive Agency</a>: damaging actions caused by excessive functionality, permissions or autonomy, whatever made the model misbehave.</p>
       <p>The gates below limit all three. For each I give what it prevents, how it works, an example setting from my own setup, and how it is customized per client. The settings are examples. They are tuned to my work and I tune them to yours. Where I show a gate in action, the example comes from a private full-stack trading platform, a complicated system in which a wrong fill or a stale quote costs real money.</p>
     </section>
 
-    <section id="cost-and-iteration-caps" data-testid="guide-guardrails-cost-and-iteration-caps" aria-labelledby="cost-and-iteration-caps-title" tabindex="-1">
+    <section id="cost-and-iteration-caps" aria-labelledby="cost-and-iteration-caps-title" tabindex="-1">
       <h2 id="cost-and-iteration-caps-title">2. Cost and iteration caps</h2>
       <p>Set a maximum number of turns so the agent cannot keep working indefinitely.</p>
       <p><strong>Prevents:</strong> an agent working in circles and spending tokens (the units of text a model reads and writes, which providers bill) until the budget is gone.</p>
@@ -68,7 +68,7 @@
       <p><strong>Per client.</strong> I size caps to the job type and your token budget. Delivery speed is bounded mainly by that budget, not by calendar time.</p>
     </section>
 
-    <section id="loop-guards" data-testid="guide-guardrails-loop-guards" aria-labelledby="loop-guards-title" tabindex="-1">
+    <section id="loop-guards" aria-labelledby="loop-guards-title" tabindex="-1">
       <h2 id="loop-guards-title">3. Loop guards</h2>
       <p>Block a tool call when it keeps failing the same way.</p>
       <p><strong>Prevents:</strong> an agent repeating the same failing action again and again.</p>
@@ -77,7 +77,7 @@
       <p><strong>Per client.</strong> Thresholds are tuned to the tools in use. Polling tools legitimately repeat; build tools should not.</p>
     </section>
 
-    <section id="tool-call-limits" data-testid="guide-guardrails-tool-call-limits" aria-labelledby="tool-call-limits-title" tabindex="-1">
+    <section id="tool-call-limits" aria-labelledby="tool-call-limits-title" tabindex="-1">
       <h2 id="tool-call-limits-title">4. Tool-call limits</h2>
       <p>Limit how many times a script or model turn can call tools.</p>
       <p><strong>Prevents:</strong> a single script or turn making hundreds of calls to search, delegate or write.</p>
@@ -86,7 +86,7 @@
       <p><strong>Per client.</strong> I raise or lower the limit for batch jobs such as migrations, and keep it low for exploratory work.</p>
     </section>
 
-    <section id="approval-prompts-and-unattended-mode-blocks" data-testid="guide-guardrails-approval-prompts-and-unattended-mode-blocks" aria-labelledby="approval-prompts-and-unattended-mode-blocks-title" tabindex="-1">
+    <section id="approval-prompts-and-unattended-mode-blocks" aria-labelledby="approval-prompts-and-unattended-mode-blocks-title" tabindex="-1">
       <h2 id="approval-prompts-and-unattended-mode-blocks-title">5. Approval prompts and unattended-mode blocks</h2>
       <p>Ask a person to approve dangerous commands, and block those commands outright when nobody is watching.</p>
       <p><strong>Prevents:</strong> a destructive command, or a merge or publish, running with nobody watching.</p>
@@ -95,7 +95,7 @@
       <p><strong>Per client.</strong> I add your own deny patterns, for example force pushes or production database commands.</p>
     </section>
 
-    <section id="isolated-worktrees" data-testid="guide-guardrails-isolated-worktrees" aria-labelledby="isolated-worktrees-title" tabindex="-1">
+    <section id="isolated-worktrees" aria-labelledby="isolated-worktrees-title" tabindex="-1">
       <h2 id="isolated-worktrees-title">6. Isolated worktrees</h2>
       <p>Give each agent its own working copy of the code.</p>
       <p><strong>Prevents:</strong> parallel agents overwriting each other's files, or half-finished work landing in the main branch.</p>
@@ -104,7 +104,7 @@
       <p><strong>Per client.</strong> I match the branch naming and promotion rules to your repository and CI (continuous integration, the automatic test run on every change).</p>
     </section>
 
-    <section id="least-privilege-tools-and-credentials" data-testid="guide-guardrails-least-privilege-tools-and-credentials" aria-labelledby="least-privilege-tools-and-credentials-title" tabindex="-1">
+    <section id="least-privilege-tools-and-credentials" aria-labelledby="least-privilege-tools-and-credentials-title" tabindex="-1">
       <h2 id="least-privilege-tools-and-credentials-title">7. Least-privilege tools and credentials</h2>
       <p>Give each agent only the tools and access it needs for its job.</p>
       <p><strong>Prevents:</strong> an agent with a wrong idea having the power to act on it everywhere.</p>
@@ -113,7 +113,7 @@
       <p><strong>Per client.</strong> I scope credentials to read-only where possible, and keep production secrets out of agent reach.</p>
     </section>
 
-    <section id="read-only-verifiers" data-testid="guide-guardrails-read-only-verifiers" aria-labelledby="read-only-verifiers-title" tabindex="-1">
+    <section id="read-only-verifiers" aria-labelledby="read-only-verifiers-title" tabindex="-1">
       <h2 id="read-only-verifiers-title">8. Read-only verifiers</h2>
       <p>Let testers inspect the code and run checks, but not edit what they are testing.</p>
       <p><strong>Prevents:</strong> a tester quietly fixing what it was meant to report, so the failure never shows.</p>
@@ -122,7 +122,7 @@
       <p><strong>Per client.</strong> I decide which roles are read-only and enforce it in their tool list, not only in their instructions.</p>
     </section>
 
-    <section id="tests-before-code" data-testid="guide-guardrails-tests-before-code" aria-labelledby="tests-before-code-title" tabindex="-1">
+    <section id="tests-before-code" aria-labelledby="tests-before-code-title" tabindex="-1">
       <h2 id="tests-before-code-title">9. Tests before code (red, then green)</h2>
       <p>Write a test, see it fail, then write the code that makes it pass.</p>
       <p><strong>Prevents:</strong> an agent declaring "done" without evidence, and tests written to match whatever the code happens to do.</p>
@@ -131,7 +131,7 @@
       <p><strong>Per client.</strong> I translate your acceptance criteria into tests first, and set which areas must follow red-then-green.</p>
     </section>
 
-    <section id="independent-qa-on-a-different-model-family" data-testid="guide-guardrails-independent-qa-on-a-different-model-family" aria-labelledby="independent-qa-on-a-different-model-family-title" tabindex="-1">
+    <section id="independent-qa-on-a-different-model-family" aria-labelledby="independent-qa-on-a-different-model-family-title" tabindex="-1">
       <h2 id="independent-qa-on-a-different-model-family-title">10. Independent QA on a different model family</h2>
       <p>Have a separate agent check the work, ideally using a model from a different vendor.</p>
       <p><strong>Prevents:</strong> an agent grading its own work, and one model's blind spots passing unnoticed.</p>
@@ -140,7 +140,7 @@
       <p><strong>Per client.</strong> I choose the QA model to differ from the builder, within your provider and data rules.</p>
     </section>
 
-    <section id="risk-labels-drive-review-strictness" data-testid="guide-guardrails-risk-labels-drive-review-strictness" aria-labelledby="risk-labels-drive-review-strictness-title" tabindex="-1">
+    <section id="risk-labels-drive-review-strictness" aria-labelledby="risk-labels-drive-review-strictness-title" tabindex="-1">
       <h2 id="risk-labels-drive-review-strictness-title">11. Risk labels drive review strictness</h2>
       <p>Require more checks for changes that can do more harm.</p>
       <p><strong>Prevents:</strong> treating a typo fix and an order-placement change with the same level of review.</p>
@@ -149,7 +149,7 @@
       <p><strong>Per client.</strong> I define the levels from your own blast radius, such as payments or customer data, and what each level requires.</p>
     </section>
 
-    <section id="off-by-default-flags" data-testid="guide-guardrails-off-by-default-flags" aria-labelledby="off-by-default-flags-title" tabindex="-1">
+    <section id="off-by-default-flags" aria-labelledby="off-by-default-flags-title" tabindex="-1">
       <h2 id="off-by-default-flags-title">12. Off-by-default flags for anything that spends money or places orders</h2>
       <p>Keep costly actions and order placement disabled until a person turns them on.</p>
       <p><strong>Prevents:</strong> an agent or a test run spending money or placing a real order by accident.</p>
@@ -158,7 +158,7 @@
       <p><strong>Per client.</strong> I list what spends money in your system, such as paid application programming interfaces (APIs), messages or purchases, and put each behind a flag.</p>
     </section>
 
-    <section id="owner-gates" data-testid="guide-guardrails-owner-gates" aria-labelledby="owner-gates-title" tabindex="-1">
+    <section id="owner-gates" aria-labelledby="owner-gates-title" tabindex="-1">
       <h2 id="owner-gates-title">13. Owner gates for merge, deploy, secrets and scope</h2>
       <p>Require a named person to approve releases, changes to secrets and changes to the scope of work.</p>
       <p><strong>Prevents:</strong> an agent shipping, changing credentials, or quietly widening the job.</p>
@@ -167,7 +167,7 @@
       <p><strong>Per client.</strong> You name the owner and the list. A common list is merge, deploy, secrets, data deletion and any scope change.</p>
     </section>
 
-    <section id="one-policy-three-enforcers" data-testid="guide-guardrails-one-policy-three-enforcers" aria-labelledby="one-policy-three-enforcers-title" tabindex="-1">
+    <section id="one-policy-three-enforcers" aria-labelledby="one-policy-three-enforcers-title" tabindex="-1">
       <h2 id="one-policy-three-enforcers-title">14. One policy, three enforcers (hooks, CI, agents)</h2>
       <p>Run the same checks on developers’ machines, in automated builds and inside agents.</p>
       <p><strong>Prevents:</strong> a rule that only works if every agent remembers it, or that differs between a laptop and the pipeline.</p>
@@ -176,7 +176,7 @@
       <p><strong>Per client.</strong> I write the policy once from your standards, such as test requirements and secret scanning, and wire it into each place.</p>
     </section>
 
-    <section id="work-in-progress-limits" data-testid="guide-guardrails-work-in-progress-limits" aria-labelledby="work-in-progress-limits-title" tabindex="-1">
+    <section id="work-in-progress-limits" aria-labelledby="work-in-progress-limits-title" tabindex="-1">
       <h2 id="work-in-progress-limits-title">15. Work-in-progress limits</h2>
       <p>Limit how many projects can be active at once.</p>
       <p><strong>Prevents:</strong> too many efforts in flight, with agents resuming stale plans or starting competing ones.</p>
@@ -185,7 +185,7 @@
       <p><strong>Per client.</strong> I set the limit to your review capacity.</p>
     </section>
 
-    <section id="escalation-after-three-failed-correction-cycles" data-testid="guide-guardrails-escalation-after-three-failed-correction-cycles" aria-labelledby="escalation-after-three-failed-correction-cycles-title" tabindex="-1">
+    <section id="escalation-after-three-failed-correction-cycles" aria-labelledby="escalation-after-three-failed-correction-cycles-title" tabindex="-1">
       <h2 id="escalation-after-three-failed-correction-cycles-title">16. Escalation after three failed correction cycles</h2>
       <p>Stop after three failed attempts to fix the same problem and show a person what happened.</p>
       <p><strong>Prevents:</strong> an agent retrying a hard problem forever, or forcing a green result.</p>
@@ -194,7 +194,7 @@
       <p><strong>Per client.</strong> The number and the recipient are set per team. Escalation never means bypassing a failing check.</p>
     </section>
 
-    <section id="context-compression-and-fallback-providers" data-testid="guide-guardrails-context-compression-and-fallback-providers" aria-labelledby="context-compression-and-fallback-providers-title" tabindex="-1">
+    <section id="context-compression-and-fallback-providers" aria-labelledby="context-compression-and-fallback-providers-title" tabindex="-1">
       <h2 id="context-compression-and-fallback-providers-title">17. Context compression and fallback providers</h2>
       <p>Summarize old messages in long sessions and switch to a backup service if the first one fails.</p>
       <p><strong>Prevents:</strong> a long session degrading or a provider outage halting work.</p>
@@ -203,7 +203,7 @@
       <p><strong>Per client.</strong> Fallbacks follow your data rules, including self-hosted models.</p>
     </section>
 
-    <section id="human-readable-receipts" data-testid="guide-guardrails-human-readable-receipts" aria-labelledby="human-readable-receipts-title" tabindex="-1">
+    <section id="human-readable-receipts" aria-labelledby="human-readable-receipts-title" tabindex="-1">
       <h2 id="human-readable-receipts-title">18. Human-readable receipts</h2>
       <p>Write down what ran and what happened so someone else can check the work.</p>
       <p><strong>Prevents:</strong> work that cannot be audited because nobody can tell what ran.</p>
@@ -212,7 +212,7 @@
       <p><strong>Per client.</strong> I adapt the receipt to what your auditors or customers ask for.</p>
     </section>
 
-    <section id="how-my-limits-changed" data-testid="guide-guardrails-how-my-limits-changed" aria-labelledby="how-my-limits-changed-title" tabindex="-1">
+    <section id="how-my-limits-changed" aria-labelledby="how-my-limits-changed-title" tabindex="-1">
       <h2 id="how-my-limits-changed-title">19. How my limits changed</h2>
       <p>These settings have moved. This is the factual history from my own configuration.</p>
       <ul>
@@ -225,7 +225,7 @@
       <p>I claim no single cause. Limits tightened as the setup moved from one agent to specialists.</p>
     </section>
 
-    <section id="how-i-help" data-testid="guide-guardrails-how-i-help" aria-labelledby="how-i-help-title" tabindex="-1">
+    <section id="how-i-help" aria-labelledby="how-i-help-title" tabindex="-1">
       <h2 id="how-i-help-title">20. How I help</h2>
       <p>I help you choose, test and maintain the gates that fit your work.</p>
       <ul>

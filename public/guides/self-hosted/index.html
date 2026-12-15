@@ -38,14 +38,14 @@
       </ol>
     </nav>
 
-    <section id="the-workflow-does-not-belong-to-a-provider" data-testid="guide-self-hosted-the-workflow-does-not-belong-to-a-provider" aria-labelledby="the-workflow-does-not-belong-to-a-provider-title" tabindex="-1">
+    <section id="the-workflow-does-not-belong-to-a-provider" aria-labelledby="the-workflow-does-not-belong-to-a-provider-title" tabindex="-1">
       <h2 id="the-workflow-does-not-belong-to-a-provider-title">1. The workflow does not belong to a provider</h2>
       <p>The roles, the gates and the handoffs are the product; the models are replaceable parts.</p>
       <p>In an agentic team, a <em>role</em> is a job such as scout, analyst, architect, coder, quality assurance (QA) reviewer or docs writer. A <em>gate</em> is a check that must pass before work moves on, for example independent review before a merge. A <em>handoff</em> is the short written package one role passes to the next. None of these depend on a vendor. A model is just the engine in the seat.</p>
       <p>In my own setup, the orchestrator (the main agent that coordinates the work) ran on four different models in under a month (Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon, then Claude Opus 5.5), while the specialist roles, gates and handoff format stayed in place. On a private full-stack trading platform, the same pattern applies. A read-only scout returns exact code facts, an analyst writes testable requirements, an architect owns design, an engineer implements approved plans and an independent verifier must show evidence. Each change carries a risk label, and acceptance criteria become failing tests before the code exists. None of that cares which model sits in a seat. The picks on my <a href="/guides/model-routing/">model routing guide</a> are what I use today. They are examples, not requirements.</p>
     </section>
 
-    <section id="three-ways-to-source-models" data-testid="guide-self-hosted-three-ways-to-source-models" aria-labelledby="three-ways-to-source-models-title" tabindex="-1">
+    <section id="three-ways-to-source-models" aria-labelledby="three-ways-to-source-models-title" tabindex="-1">
       <h2 id="three-ways-to-source-models-title">2. Three ways to source models</h2>
       <p>Choose by what your data, budget and staff allow, not by what is fashionable.</p>
       <p><strong>Hosted application programming interfaces (APIs).</strong> You call a vendor's service over the internet and pay per token. A <em>token</em> is the unit a model reads and bills by, roughly a short piece of a word. This is the fastest way to start and gives access to the strongest closed models. The cost is that prompts and code leave your network, and prices and model lineups change on the vendor's schedule.</p>
@@ -53,7 +53,7 @@
       <p><strong>Fully self-hosted.</strong> Every role runs on <em>open-weight</em> models on hardware you own or rent. Open weights means the trained parameters are published so anyone can run the model. The Open Source Initiative <a href="https://opensource.org/ai/open-weights" rel="noopener">points out</a> that this is not the same as fully open source AI, because training data and code are usually not included. Licenses also differ, so read each model's license before commercial use.</p>
     </section>
 
-    <section id="building-a-fully-self-hosted-team" data-testid="guide-self-hosted-building-a-fully-self-hosted-team" aria-labelledby="building-a-fully-self-hosted-team-title" tabindex="-1">
+    <section id="building-a-fully-self-hosted-team" aria-labelledby="building-a-fully-self-hosted-team-title" tabindex="-1">
       <h2 id="building-a-fully-self-hosted-team-title">3. Building a fully self-hosted team</h2>
       <p>A self-hosted team needs three things: capable open-weight models, a server that exposes them in a standard way, and an orchestrator that can talk to that server.</p>
       <h3 id="open-weight-models-by-role">3.1 Open-weight models by role</h3>
@@ -105,7 +105,7 @@
       <p>Hermes has <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models" rel="noopener">separate slots</a> for side jobs such as context compression, image reading, approval scoring and session titles. A small server like gpt-oss-20b is a natural fit. Check that memory writes actually land, since weak tool calling on small models can silently skip them.</p>
     </section>
 
-    <section id="what-you-give-up" data-testid="guide-self-hosted-what-you-give-up" aria-labelledby="what-you-give-up-title" tabindex="-1">
+    <section id="what-you-give-up" aria-labelledby="what-you-give-up-title" tabindex="-1">
       <h2 id="what-you-give-up-title">4. What you give up, and how to soften it</h2>
       <p>Self-hosting trades some peak quality, throughput and convenience for control of data and cost structure.</p>
       <ul>
@@ -117,7 +117,7 @@
       <p><strong>Mitigations.</strong> Where policy allows, route only the hardest tasks (architecture decisions, stubborn bugs) to a hosted frontier model and keep the rest in-house. Put an ordered fallback chain on every role. Keep roles, gates and handoffs identical across both paths. Cap agent iterations so a slow server cannot run away. If policy forbids any external model, I design the whole team around open-weight models and add extra human review for the hardest tasks.</p>
     </section>
 
-    <section id="a-staged-path" data-testid="guide-self-hosted-a-staged-path" aria-labelledby="a-staged-path-title" tabindex="-1">
+    <section id="a-staged-path" aria-labelledby="a-staged-path-title" tabindex="-1">
       <h2 id="a-staged-path-title">5. A staged path: start mixed, measure, move in-house</h2>
       <p>Move one role at a time, and only when the measurements say it is safe.</p>
       <ol>
@@ -132,7 +132,7 @@
       <p>Delivery speed is bounded mainly by the token budget you are willing to spend, not by the calendar. Contracts and nondisclosure agreements (NDAs) are available where needed.</p>
     </section>
 
-    <section id="how-i-help" data-testid="guide-self-hosted-how-i-help" aria-labelledby="how-i-help-title" tabindex="-1">
+    <section id="how-i-help" aria-labelledby="how-i-help-title" tabindex="-1">
       <h2 id="how-i-help-title">6. How I help</h2>
       <p>I help you choose models, size hardware, wire the servers into the orchestrator and prove each role works before you rely on it.</p>
       <p>This ecosystem changes monthly. My own setup has changed repeatedly, and I rework it as models and capabilities change; that tracking is a large part of what clients hire me for. Concretely, I can:</p>
