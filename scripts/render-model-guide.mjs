@@ -41,9 +41,9 @@ const pairing = choice => {
   return `<a href="#${escape(rowId(row.provider, row.id))}"><code>${escape(row.id)}</code></a> · ${escape(providers[row.provider])}${accountLabel(row)}`;
 };
 
-function table(label, testId, headers, rows, retiringRows = []) {
-  const hintId = `${escape(testId)}-scroll`;
-  const retiringId = `${escape(testId)}-retiring`;
+function table(label, idPrefix, headers, rows, retiringRows = []) {
+  const hintId = `${escape(idPrefix)}-scroll`;
+  const retiringId = `${escape(idPrefix)}-retiring`;
   const retiringGroup = retiringRows.length ? `
           <tbody aria-labelledby="${retiringId}">
             <tr><th id="${retiringId}" scope="rowgroup" colspan="${headers.length}">Superseded or retiring</th></tr>
@@ -51,7 +51,7 @@ function table(label, testId, headers, rows, retiringRows = []) {
           </tbody>` : '';
   return `<p class="guide-detail guide-scroll-hint" id="${hintId}">Scroll sideways for more columns.</p>
       <div class="guide-table-region" role="region" tabindex="0" aria-label="${escape(label)}" aria-describedby="${hintId}">
-        <table data-testid="${escape(testId)}">
+        <table>
           <caption>${escape(label)}</caption>
           <thead><tr>${headers.map(header => `<th scope="col">${escape(header)}</th>`).join('')}</tr></thead>
           <tbody>
@@ -191,7 +191,7 @@ const html = `<!doctype html>
       ${profiles}
     </section>
 
-    <section id="documentation" tabindex="-1" data-testid="model-guide-doc-examples">
+    <section id="documentation" tabindex="-1">
       <h2>Delegating documentation: worked examples</h2>
       <div class="guide-examples">
         ${cards}
