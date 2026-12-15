@@ -2009,7 +2009,7 @@
         "model": "gpt-6-luna",
         "provider": "openai-codex"
       },
-      "why": "$0.15/$0.50 per MTok on a flat Go subscription; the OpenCode Go privacy table lists GLM-5.3-Flash at 0 days data retention (opencode.ai/docs/go).",
+      "why": "$0.15/$0.50 per MTok on a flat Go subscription; the OpenCode Go privacy table lists GLM-5.3-Flash at 0 days data retention.",
       "give_up": "Per OpenCode Go docs, the 5-hour limit is 20% of the monthly allowance and the weekly limit is 50%, shared across models; heavy commit volume can exhaust them. OpenCode says limits may change.",
       "sources": [
         "https://opencode.ai/docs/go"

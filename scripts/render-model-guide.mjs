@@ -89,14 +89,15 @@ function sourceName(url) {
   return sourceNames[`${url.hostname}${path}`] ?? [url.hostname, segment].filter(Boolean).join(' ');
 }
 
-function sources(row) {
-  const urls = [...new Set(row.sources)].flatMap(source => {
+function sources(entries, context, { noopener = false } = {}) {
+  const urls = [...new Set(entries)].flatMap(source => {
     const url = URL.parse(source);
     return url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? [url] : [];
   });
-  if (!urls.length) throw new Error(`No public source for ${row.provider}/${row.id}`);
+  if (!urls.length) throw new Error(`No public source for ${context}`);
+  const rel = noopener ? ' rel="noopener"' : '';
   return `<ul class="guide-sources">${urls.map(url =>
-    `<li><a href="${escape(url.href)}">${escape(sourceName(url))}</a></li>`).join('')}</ul>`;
+    `<li><a href="${escape(url.href)}"${rel}>${escape(sourceName(url))}</a></li>`).join('')}</ul>`;
 }
 
 function modelRow(row) {
@@ -113,7 +114,7 @@ function modelRow(row) {
   const priceDetail = price ? `<small class="guide-detail">${priceLabel}: ${escape(price)} USD per million input / output tokens</small>` : '';
   const weakness = row.weaknesses || 'No vendor tradeoff statement';
   const tradeoff = priceDetail ? escape(weakness) : prose(weakness);
-  return `${first}<td>${strength ? prose(strength) : 'No vendor strength statement; see tradeoff and sources'}${context}</td><td>${tradeoff}${priceDetail}</td><td>${recommendedProfiles(row)}</td><td>${sources(row)}</td></tr>`;
+  return `${first}<td>${strength ? prose(strength) : 'No vendor strength statement; see tradeoff and sources'}${context}</td><td>${tradeoff}${priceDetail}</td><td>${recommendedProfiles(row)}</td><td>${sources(row.sources, `${row.provider}/${row.id}`)}</td></tr>`;
 }
 
 const profiles = table('Recommended profile pairings', 'model-guide-profiles',
@@ -130,7 +131,8 @@ const cards = examples.map(example => `<article class="guide-example">
             <dt>Send it to</dt><dd>${pairing(example.recommended)}</dd>
             <dt>Alternative</dt><dd>${pairing(example.alternative)}</dd>
             <dt>Why</dt><dd>${prose(example.why)}</dd>
-            <dt>What you give up</dt><dd>${prose(example.give_up)}</dd>
+            <dt>What you give up</dt><dd>${prose(example.give_up)}</dd>${example.sources?.length ? `
+            <dt>Sources</dt><dd>${sources(example.sources, example.task, { noopener: true })}</dd>` : ''}
           </dl>
         </article>`).join('\n        ');
 
