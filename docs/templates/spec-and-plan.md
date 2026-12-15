@@ -19,16 +19,17 @@
 
 ## Plan
 
-Mark each task `[ ]` until its GREEN receipt is filled in. Docs-only or copy-only tasks write "No RED needed: <reason>".
+Mark each task `[ ]` until its GREEN receipt is filled in. For docs-only or copy-only tasks, write "No RED needed: <reason>". For a docs-only GREEN receipt, record `git diff --check` and the check that changed relative links and anchors resolve. For site copy, use the site-content checks in [Choose the smallest check that proves the change](../../CONTRIBUTING.md#choose-the-smallest-check-that-proves-the-change).
 
-- [ ] Confirm the base SHA and run the current suite once to know the baseline: `<command>` -> `<result>`.
+- [ ] Confirm the base SHA. If code, build or generated files change, run the baseline suite: `npm run test:ci` -> `<result>`.
 - [ ] **T1: <criterion in one line>**
   - Check: `<file or test name>`; command: `<exact command>`
-  - RED: `<failing assertion, one line>` (not an import, syntax or timeout error)
+  - RED: `<failing assertion, one line>` (not an import, syntax or timeout error), or the exemption above
   - Change: `<paths>`, owner `<who>`
-  - GREEN: `<command>` -> `<pass line>`; wider run `npm run test:ci` -> `<result>`; SHA `<sha>`
+  - GREEN: `<command or local check>` -> `<result>`; SHA `<sha>`
 - [ ] **T2: ...** (repeat per acceptance criterion)
-- [ ] Public release check done on outgoing commits and generated output.
+- [ ] If code, build or generated files changed, record the wider GREEN run: `npm run test:ci` -> `<result>`. Existing PR CI requirements still apply.
+- [ ] Public release check done on outgoing commits and any changed generated output.
 - [ ] Record independent review, unresolved risks, and first unmet criterion.
 
 Receipts are sanitized: commands and one-line outcomes only.
