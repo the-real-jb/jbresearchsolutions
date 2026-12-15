@@ -14,10 +14,9 @@ test('serves the primer, lists it in the sitemap, and navigates to every section
   expect(sitemap.status()).toBe(200);
   expect(await sitemap.text()).toContain(`<loc>https://jbresearchsolutions.com${route}</loc>`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.locator('main article > section')).toHaveCount(sectionIds.length);
-  expect(await page.locator('main article > section').evaluateAll(sections => sections.map(section => [
-    section.id, section.dataset.testid,
-  ]))).toEqual(sectionIds.map(id => [id, `primer-${id}`]));
+  const sections = page.locator('main article > section');
+  await expect(sections).toHaveCount(sectionIds.length);
+  expect(await sections.evaluateAll(elements => elements.map(section => section.id))).toEqual(sectionIds);
 
   const links = page.getByRole('navigation', { name: 'On this page' }).getByRole('link');
   expect(await links.evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute('href'))))
@@ -26,16 +25,22 @@ test('serves the primer, lists it in the sitemap, and navigates to every section
     await links.nth(index).focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`${route}#${id}`);
-    const section = page.getByTestId(`primer-${id}`);
+    const section = page.locator(`#${id}`);
     await expect(section).toBeFocused();
     await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
   }
 });
 
+test('does not add data-testid attributes to the primer', async ({ page }) => {
+  const response = await page.goto(route);
+  expect(response.status()).toBe(200);
+  await expect(page.locator('[data-testid]')).toHaveCount(0);
+});
+
 test('keeps horizontal scrolling inside the keyboard-accessible team table at 390px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(route);
-  const team = page.getByTestId('primer-dev-team');
+  const team = page.locator('#dev-team');
   const region = team.getByRole('region', { name: /team roles/i });
   await expect(region.getByRole('table', { name: 'Roles in a hypothetical agentic dev team' })).toBeVisible();
   await expect(region.getByRole('columnheader')).toHaveCount(5);
@@ -73,10 +78,11 @@ test('Hermes documentation links appear in the primer source ledger', async ({ p
 
 test('has the iterate-on-the-process subsection in section 4 and no pitfalls links', async ({ page }) => {
   await page.goto(route);
-  const iterate = page.getByTestId('primer-request-to-release').getByTestId('primer-iterate');
-  await expect(iterate).toHaveCount(1);
-  await expect(iterate).toHaveAttribute('id', 'iterate-on-the-process');
-  await expect(iterate).toHaveText('Iterate on the process, not just the code');
+  const iterate = page.locator('#request-to-release #iterate-on-the-process');
+  const heading = page.getByRole('heading', {
+    level: 3, name: 'Iterate on the process, not just the code', exact: true,
+  });
+  await expect(iterate.and(heading)).toHaveCount(1);
   await expect(page.locator('a[href*="/guides/pitfalls/"]')).toHaveCount(0);
   await expect(page.locator('a[href="/guides/risks/"]')).toHaveCount(1);
 });
