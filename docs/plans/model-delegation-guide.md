@@ -58,3 +58,9 @@ Static page `public/guides/model-routing/index.html` (same pattern and styleshee
 - RED: The model-routing spec on Node 22 with built preview on port 4182 reported 1 failed and 6 passed. `locator('[data-testid]')`: `Expected: 0`, `Received: 7`. The caption-based catalog parity and heading-based example tests already passed.
 - GREEN: Full `npm run test:ci` on Node 22 with built preview on port 4182 passed: 52 Playwright tests and 8 public-check unit tests, 0 failures and 0 skips. `check:model-guide`, the production build, and `check:public` passed. All catalog model IDs still appear exactly once per provider.
 - Removed seven test IDs: `model-guide-profiles`, `model-guide-doc-examples`, `provider-anthropic`, `provider-openai-codex`, `provider-copilot`, `provider-opencode-go`, and `provider-gemini`. Kept fragment anchors and ARIA references unchanged.
+
+## PR #35: Documentation example citations
+
+- Finding: Example cards ignored catalog `sources`, leaving the docs-sync retention and quota claims without a clickable citation. The card now shows a labelled, same-tab OpenCode Go docs link with `rel="noopener"` instead of a parenthetical URL.
+- RED (`037432d`): `tests/guides/model-routing.spec.js:128` failed with `Error: element(s) not found` for the docs-sync card link to `https://opencode.ai/docs/go` (1 failed).
+- GREEN (`8d0f7c0`): Node 22, built preview on port 4185: 53 Playwright and 8 public-check unit tests passed, 0 failed and 0 skipped. `check:model-guide`, `build`, and `check:public` passed (8 public artifacts checked). The guide still has zero test IDs.
