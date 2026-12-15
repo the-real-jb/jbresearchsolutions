@@ -12,6 +12,7 @@
 - Contracts and NDAs are available where needed.
 - Delivery speed is bounded mainly by the token budget a client is willing to spend, not calendar time. Say so; do not promise timelines beyond the homepage offers.
 - The workflow is fully customizable and not tied to the owner's models or providers.
+- The workflow is test-driven: acceptance criteria become tests first; they must fail (red) before implementation; the coder agent works until they pass (green); QA validates independently; the owner releases. Evidence: in the private reference build, most dated implementation plans include an explicit "write the failing test, confirm it fails" step. Do not claim this website's own redesign was done test-first. Applies to the guardrails page (as a gate), the pitfalls page ("tests written after the code"), and the primer (section 4 flow and section 8) — primer change queued as AGP-4-TDD after AGP-4-REV returns.
 - No personal full name; "JB" if needed. No private project name, paths, account details, or repository metrics. Model and provider names allowed. No API keys, hostnames or infrastructure details.
 - Every factual claim about tools, hardware or industry data needs a cited source (Hermes docs, vendor docs, model cards, standards bodies, or a named survey/report with year). The owner's own experience is evidence when labelled as such ("in my own setup..."). No invented statistics.
 
