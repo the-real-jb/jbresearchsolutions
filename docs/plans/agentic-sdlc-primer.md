@@ -1,0 +1,65 @@
+# Agentic SDLC primer page
+
+- Issue: pending (open one before the PR)
+- Branch: `feat/agentic-sdlc-primer` from `origin/master` `708af7e`
+- Related: `feat/sdlc-pipeline-showcase` (homepage pivot, QA passed), `feat/model-delegation-guide` (model catalog page). Separate PR; cross-links added once all three merge.
+- Status: In progress — copy research (AGP-4)
+
+## Spec
+
+### Visitor problem and desired outcome
+
+A prospective client hears "agentic SDLC" and doesn't know what an agent is, why model choice matters, or what they would actually be buying. The primer explains the concepts in plain language, then walks through the delivery flow they would get, using the conversation that produced this page as the worked example: the owner describes a feature or uploads a spec; the orchestrating (default) profile parses it, classifies risk, and delegates to specialist profiles; each returns evidence; nothing ships without the owner.
+
+### Owner request (2026-12-15)
+
+Cover at least: what an agent is; what open-weight models are; how orchestration layers help in the SDLC; the intake-to-delegation flow ("I describe a feature or upload a spec, the default profile parses it and decides which profile to hand it to"); a hypothetical full agentic dev team and the profiles that would make it up; what a SOUL.md file is; what AGENTS.md does; improvements an agentic dev team can deliver; how token consumption and delegation are managed to maximize output and minimize cost (compression, model limits, the orchestration layer).
+
+### Orchestrator decisions (reversible)
+
+- Separate page at `/guides/agentic-sdlc/`, static HTML like `public/work/*`, not folded into the homepage (keeps the homepage short) or the model guide (which is a reference table).
+- Model and provider names are allowed on this page (owner cleared them for the guides). No personal name ("JB" if needed), no private project name, paths, account details or private repository metrics.
+- Configuration numbers below may be published as "an example configuration" with the date; they are the owner's own Hermes settings, not infrastructure. Flagged as DRAFT for owner approval.
+- Every factual claim about Hermes features cites Hermes docs (https://hermes-agent.nousresearch.com/docs/...) or the agents.md site; general definitions cite a reputable primary source. No benchmark numbers.
+
+### Evidence: how this setup manages tokens and delegation (private config, read 2026-12-15)
+
+- Routing: an orchestrator profile on a frontier model delegates to named profiles (scout, ba, architect, coder, qa), each with its own default model and ordered fallback providers. Delegation runs in isolated git worktrees; per-child iteration cap 80; orchestrator turn cap 60; code-execution sandbox capped at 50 tool calls per run.
+- Cheap models for housekeeping: separate auxiliary models handle compression summaries (a small fast model), approvals, titles and vision, so the expensive model doesn't do clerical work.
+- Context compression: on at 50% of the context window by default, with per-model thresholds (e.g. 0.25–0.45, lower for the most expensive models), compressing to about 20% of the window, protecting the first 3 and last 16 messages. Large tool outputs (≥8,000 chars) are proactively pruned to disk once about 24k tokens accumulate, keeping a pointer so the full text can be re-read.
+- Prompt caching with a 5-minute TTL.
+- Loop guardrails: warn after 2 identical failures, hard stop after 4; stop no-progress loops.
+- Bounded memory (3,200 chars notes, 1,375 chars profile) injected each turn; procedures live in skills that load only when relevant. The skill index in the system prompt was cut from about 81k to about 1.8k tokens by quarantining unused skills.
+- Model routing by job: fast low-cost model for read-only recon, balanced models for requirements and QA, frontier for architecture and orchestration, code-specialized model for implementation, reviewer from a different model family than the author.
+- Handoffs pass a short state file and file paths, not chat transcripts; subagents return summaries, so their tool output never enters the orchestrator's context.
+- Three lanes by blast radius so small fixes don't pay for an architect.
+
+### Sections (headings draft; copy from AGP-4)
+
+1. What an agent is
+2. Models: closed, open-weight, and why you mix them
+3. What an orchestration layer adds to the SDLC
+4. From request to release: how a feature moves through the team (worked example: this page's own creation; render as an ordered flow with the decision point "which lane, which profile")
+5. A full agentic dev team (hypothetical: orchestrator, scout, analyst, architect, designer, coder, QA, security reviewer, docs, release manager; job, model tier, hands off, owner gate)
+6. SOUL.md: who the agent is
+7. AGENTS.md: the rules of the repository
+8. What an agentic team improves (and what it doesn't)
+9. Keeping token costs down without starving the work
+10. FAQ (short) + CTA "Plan your pipeline" → `/#contact`; links to `/guides/model-routing/` and `/#pipeline`.
+
+### Acceptance criteria
+
+- AC1: `/guides/agentic-sdlc/` returns 200 in preview and the container smoke check; in sitemap; one h1; sections 1–10 present with stable ids and `data-testid="primer-<id>"`.
+- AC2: Every Hermes-specific claim links to a Hermes docs page (or agents.md) and the link target was checked to exist (record in the research file).
+- AC3: Copy reads at a general business level: no undefined acronym on first use; each section opens with a one-sentence plain answer.
+- AC4: No "James"/"Bolding", private project name, local paths, or private repository metrics in built output; `npm run check:public` passes.
+- AC5: Keyboard and 390px: no page-level horizontal overflow; in-page table of contents with working anchors; contrast test passes.
+- AC6: Full `npm run test:ci` passes on Node 22 with a new spec `tests/guides/agentic-sdlc.spec.js`.
+
+## Plan
+
+- [ ] BA (AGP-4): draft copy `docs/content/agentic-sdlc-primer.md` with sources and link checks.
+- [ ] Orchestrator: review copy against evidence and privacy rules.
+- [ ] Coder: build static page, tests, sitemap/smoke entries.
+- [ ] QA (different model family from coder): AC1–AC6 plus fact spot-check.
+- [ ] Owner: approve DRAFT copy, merge.
