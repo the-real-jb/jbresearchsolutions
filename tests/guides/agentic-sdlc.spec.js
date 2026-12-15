@@ -70,3 +70,13 @@ test('Hermes documentation links appear in the primer source ledger', async ({ p
     expect(sourceRefs.has(url.href) || sourceRefs.has(relative), url.href).toBe(true);
   }
 });
+
+test('has the iterate-on-the-process subsection in section 4 and no pitfalls links', async ({ page }) => {
+  await page.goto(route);
+  const iterate = page.getByTestId('primer-request-to-release').getByTestId('primer-iterate');
+  await expect(iterate).toHaveCount(1);
+  await expect(iterate).toHaveAttribute('id', 'iterate-on-the-process');
+  await expect(iterate).toHaveText('Iterate on the process, not just the code');
+  await expect(page.locator('a[href*="/guides/pitfalls/"]')).toHaveCount(0);
+  await expect(page.locator('a[href="/guides/risks/"]')).toHaveCount(1);
+});
