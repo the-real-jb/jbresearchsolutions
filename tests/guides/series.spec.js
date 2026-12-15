@@ -25,7 +25,15 @@ const sectionsByGuide = {
     'how-i-help',
   ],
 };
-const hubSlugs = ['agentic-sdlc', 'model-routing', ...Object.keys(sectionsByGuide)];
+const hubLinks = {
+  'agentic-sdlc': 'Agentic software delivery, explained',
+  'model-routing': 'Model routing',
+  risks: 'Risks of adopting agentic development, and how to manage them',
+  guardrails: 'Gates that stop runaway agents',
+  'self-hosted': 'Your models, your hardware',
+  'token-costs': 'Where tokens go and how to cut them',
+};
+const guidePaths = ['/guides/', ...Object.keys(sectionsByGuide).map(slug => `/guides/${slug}/`)];
 const forbidden = /\b(?:James|Bolding)\b|gametime|\/Users\/|\.hermes|hermes_cli|alpaca|coolify|\bDRAFT\b/i;
 
 async function openGuide(page, path) {
@@ -37,20 +45,28 @@ async function openGuide(page, path) {
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://jbresearchsolutions.com${path}`);
 }
 
+for (const path of guidePaths) {
+  test(`${path} has no data-testid attributes`, async ({ page }) => {
+    await openGuide(page, path);
+    expect(await page.locator('[data-testid]').count(), `${path} must not use data-testid`).toBe(0);
+  });
+}
+
 test('guides hub lists all six guides with descriptions at 390px', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openGuide(page, '/guides/');
-  const hub = page.getByTestId('guides-hub');
-  await expect(hub.getByRole('listitem')).toHaveCount(hubSlugs.length);
-  for (const slug of hubSlugs) {
-    const card = hub.getByTestId(`guide-card-${slug}`);
-    await expect(card.getByRole('link')).toHaveAttribute('href', `/guides/${slug}/`);
+  const cards = page.getByRole('main').getByRole('listitem');
+  await expect(cards).toHaveCount(Object.keys(hubLinks).length);
+  for (const [slug, name] of Object.entries(hubLinks)) {
+    const link = page.getByRole('link', { name, exact: true });
+    const card = cards.filter({ has: link });
+    await expect(card.getByRole('link', { name, exact: true })).toHaveAttribute('href', `/guides/${slug}/`);
     await expect(card.locator('p')).toHaveText(/\S/);
   }
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  for (const path of ['/guides/', ...Object.keys(sectionsByGuide).map(slug => `/guides/${slug}/`)]) {
+  for (const path of guidePaths) {
     expect(xml).toContain(`<loc>https://jbresearchsolutions.com${path}</loc>`);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -64,16 +80,15 @@ for (const [slug, sectionIds] of Object.entries(sectionsByGuide)) {
     const tocLinks = page.getByRole('navigation', { name: 'On this page' }).getByRole('link');
     await expect(tocLinks).toHaveCount(sectionIds.length);
     for (const [index, id] of sectionIds.entries()) {
-      const section = page.getByTestId(`guide-${slug}-${id}`);
-      await expect(sections.nth(index)).toHaveAttribute('data-testid', `guide-${slug}-${id}`);
-      await expect(section).toHaveAttribute('id', id);
+      const section = page.locator(`#${id}`);
+      await expect(sections.nth(index)).toHaveAttribute('id', id);
       const link = tocLinks.nth(index);
       await expect(link).toHaveAttribute('href', `#${id}`);
       await link.press('Enter');
       await expect(section).toBeFocused();
       await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
     }
-    await expect(page.getByTestId(`guide-${slug}-how-i-help`).getByRole('link', { name: 'Plan your pipeline' })).toHaveAttribute('href', '/#contact');
+    await expect(page.locator('#how-i-help').getByRole('link', { name: 'Plan your pipeline' })).toHaveAttribute('href', '/#contact');
     await expect(page.getByRole('link', { name: 'All guides' })).toHaveAttribute('href', '/guides/');
     await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
 
@@ -117,7 +132,7 @@ test('the risks guide gives every risk the same five-part structure', async ({ p
   ];
   const labels = ['The risk.', 'How it shows up.', 'Why it happens.', 'How to reduce it.', 'How I help.'];
   for (const [id, count] of groups) {
-    const section = page.getByTestId(`guide-risks-${id}`);
+    const section = page.locator(`#${id}`);
     await expect(section.getByRole('heading', { level: 3 })).toHaveCount(count);
     const items = section.locator('h3 + ul');
     await expect(items).toHaveCount(count);
@@ -125,7 +140,7 @@ test('the risks guide gives every risk the same five-part structure', async ({ p
       await expect(item.locator('li > strong')).toHaveText(labels);
     }
   }
-  const pilot = page.getByTestId('guide-risks-risks-for-enterprises').locator('h3 + ul').filter({
+  const pilot = page.locator('#risks-for-enterprises').locator('h3 + ul').filter({
     hasText: 'In my experience, a pilot succeeds and then stalls in security review or procurement.',
   });
   await expect(pilot).toHaveCount(1);
