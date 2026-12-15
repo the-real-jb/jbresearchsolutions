@@ -52,11 +52,11 @@ test('the lane selector routes via native keyboard controls and labels skipped s
 
 test('the tailoring and record sections explain what carries forward to a client', async ({ page }) => {
   await page.goto('/#tailoring');
-  const tailoring = page.getByTestId('tailoring-section');
+  const tailoring = page.getByRole('region', { name: 'Reusable core, tailored to your business.', exact: true });
   await expect(tailoring.getByRole('heading', { name: 'Stays the same' })).toBeInViewport();
   await expect(tailoring.getByRole('heading', { name: 'Tailored to you', exact: true })).toBeVisible();
   await expect(tailoring.getByRole('listitem')).toHaveCount(11);
-  const record = page.getByTestId('record-section');
+  const record = page.getByRole('region', { name: 'The pipeline documents itself.', exact: true });
   await expect(record.getByRole('term')).toHaveCount(7);
   await expect(record.getByText('Reference build: a private full-stack trading platform. The same workflow runs this site’s repository.')).toBeVisible();
 });
