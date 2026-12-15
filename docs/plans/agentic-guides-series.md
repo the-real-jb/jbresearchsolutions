@@ -1,0 +1,45 @@
+# Agentic guides series: pitfalls, self-hosting, guardrails, token costs
+
+- Issue: pending (open one before the PR)
+- Branch: `feat/agentic-guides-series` from `origin/master` `708af7e`
+- Related, unmerged: `feat/sdlc-pipeline-showcase` (homepage), `feat/model-delegation-guide` (`/guides/model-routing/`), `feat/agentic-sdlc-primer` (`/guides/agentic-sdlc/`). Cross-links between pages are expected to 404 until all merge; a follow-up PR adds homepage links.
+- Status: In progress — copy research (AGP-6, AGP-7)
+
+## Owner decisions (2026-12-15)
+
+- Brand voice: "I" is fine because JB offers the services; "we at JB Research Solutions" is also acceptable. Use "I" consistently within a page.
+- The owner's current Hermes setup may be published as an example, including how it has changed over time and that it will keep changing as models and capabilities change. Position this as where JB Research Solutions helps: navigating an ecosystem that changes monthly.
+- Contracts and NDAs are available where needed.
+- Delivery speed is bounded mainly by the token budget a client is willing to spend, not calendar time. Say so; do not promise timelines beyond the homepage offers.
+- The workflow is fully customizable and not tied to the owner's models or providers.
+- No personal full name; "JB" if needed. No private project name, paths, account details, or repository metrics. Model and provider names allowed. No API keys, hostnames or infrastructure details.
+- Every factual claim about tools, hardware or industry data needs a cited source (Hermes docs, vendor docs, model cards, standards bodies, or a named survey/report with year). The owner's own experience is evidence when labelled as such ("in my own setup..."). No invented statistics.
+
+## Pages (static HTML, same pattern as `public/work/*` and `public/guides/agentic-sdlc/`)
+
+1. `/guides/` — hub listing all guides (model routing, primer, and the four below) with one-line descriptions.
+2. `/guides/pitfalls/` — Common pitfalls when adopting agentic development, split for enterprises and small businesses, each pitfall with: what it looks like, why it happens, how to avoid it, how I help. Close with the ecosystem-change point.
+3. `/guides/self-hosted/` — "Your models, your hardware": the workflow is not tied to any provider; mixing hosted and self-hosted; how to build a fully self-hosted agentic dev team (inference servers, open-weight model choice per role, hardware sizing ranges from model cards/vendor docs, connecting them to an orchestrator via an OpenAI-compatible endpoint, what you give up), and a staged path to get there.
+4. `/guides/guardrails/` — Gates that stop runaway agents: cost/iteration caps, loop guards, tool-call limits, approval prompts and unattended-mode blocks, worktree isolation, least-privilege tools, independent QA, owner gates for merge/deploy/secrets, policy checks shared by CI and agents, escalation after three failed correction cycles. For each: what runaway it prevents and an example setting.
+5. `/guides/token-costs/` — Where tokens go: system prompt, persona and repo rules, memory, skill index, tool and MCP schemas, plugins, conversation history, tool output, subagents. How skills, plugins, MCP servers and add-ons each add standing token cost to every turn, and how my approach reduces it (load skills on demand, quarantine unused skills, defer tool schemas behind a search tool, bounded memory, compression, pruning, caching, cheap auxiliary models, summaries-only from subagents, routing by job), with the owner's setup as the example and its change over time.
+
+The primer's section 9 stays as a short summary and links to `/guides/token-costs/`.
+
+## Acceptance criteria
+
+- AC1: Each page returns 200 in preview and in the container smoke check, is in the sitemap, has one h1, a table of contents with working anchors, stable section ids and `data-testid="guide-<page>-<section>"`.
+- AC2: Every non-owner-experience factual claim links a source recorded in `docs/research/<page>-sources.md`, with the link checked.
+- AC3: Each section opens with a one-sentence plain answer; acronyms defined at first use; no hype words.
+- AC4: Each page ends with a "how I help" block and the "Plan your pipeline" CTA to `/#contact`.
+- AC5: No "James"/"Bolding", private project name, local paths, secrets or private metrics in built output; `npm run check:public` passes.
+- AC6: No page-level horizontal overflow at 390px; tables in focusable scroll regions; keyboard TOC works.
+- AC7: Full `npm run test:ci` passes on Node 22 with `tests/guides/series.spec.js`.
+
+## Plan
+
+- [ ] BA AGP-6: copy for pitfalls + guardrails, with sources.
+- [ ] BA AGP-7: copy for self-hosted + token costs, with sources; includes setup evolution timeline from the owner's sanitized config history.
+- [ ] Orchestrator: review copy for evidence and privacy.
+- [ ] Coder: build hub + four pages, tests, sitemap/smoke.
+- [ ] QA (different model family): AC1–AC7 plus fact spot-check.
+- [ ] Owner: approve DRAFT copy, merge.
