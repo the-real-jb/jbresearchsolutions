@@ -6,7 +6,7 @@ Use one GitHub issue and one focused PR for most changes. Keep the work small en
 
 1. Check open issues and PRs for overlapping work. Fetch `origin`; read the selected issue, PR discussion, current base and exact PR head. Use an isolated worktree if another checkout has local changes. For the current baseline, see [Agent handoff](docs/AGENT_HANDOFF.md#baseline); for release gates, see its [release boundary](docs/AGENT_HANDOFF.md#release-boundary).
 2. Capture the visitor problem, affected pages, observable acceptance criteria, and what is out of scope. A small change needs only the issue and a short checklist. For cross-page, behavioral, or multi-session work, use the [spec and plan template](docs/templates/spec-and-plan.md) in `docs/plans/<slug>.md` and link it from the issue. Keep one combined spec and plan unless there is a reason to split them. Resolve questions that change scope before editing.
-3. The coordinator gives each agent the exact base/head, goal, allowed files, exclusions, and checks. Delegate read-only research and QA in parallel where useful; one writer owns each file. For behavior changes, reproduce the gap or add a failing regression check before the fix where practical. Update the issue or plan when scope changes, not just the chat transcript.
+3. The coordinator gives each agent the exact base/head, goal, allowed files, exclusions, and checks. Delegate read-only research and QA in parallel where useful; one writer owns each file. Work test-first for behavior changes (see [Test-first changes](#test-first-changes)). Update the issue or plan when scope changes, not just the chat transcript.
 4. Complete the public-release check below before pushing or posting. Open a focused PR using the [PR template](.github/pull_request_template.md). Use `Refs #N` for partial delivery, `Closes #N` for full delivery, or state why no issue is needed. Record sanitized commands, outcomes, skips and reasons against the reviewed SHA.
 5. A reviewer other than the implementer checks scope, acceptance criteria, public exposure and evidence against the current diff. Address blocking findings and recheck the final head. Only the owner authorizes merge and release. Resume interrupted work at the first unmet criterion on the current head, not at the last chat message.
 
@@ -33,6 +33,17 @@ These need the owner, even when an agent is confident:
 If an agent is unsure whether a decision is trivial, it treats the decision as the owner's. It records the question in the issue or PR, with the options and a recommendation, and continues with other unblocked work.
 
 Record each decision that is not obvious from the diff in the PR body or the issue, with a one-line reason, so the owner can review it later. Chat transcripts and local notes are not the record.
+
+### Consider the risks of every decision
+
+Before making or recommending a decision, trivial or not, ask four questions and let the answers shape the choice:
+
+1. **If we do this, what could go wrong?** Name the risks of the action itself: what the visitor sees, what a check stops proving, what becomes public.
+2. **If we change this, what else changes?** Name what depends on the thing being changed: other pages and links, tests and their locators, generated files, the build, the container, the contact flow, the docs that describe it.
+3. **If it breaks, what is affected?** Name the failure's blast radius and how anyone would notice: which pages or flows fail, whether a check would catch it, and how to roll back.
+4. **If several things happen together, what then?** Consider combinations, such as two PRs that each pass but break together, a merge out of order that leaves links to missing pages, or a model or provider change at the same time as a copy change.
+
+Scale the answer to the decision. A trivial choice needs a line in your head; a scoped change needs a short **Risks** entry in the plan or PR (each risk, its impact, and how it is reduced or detected); an owner decision gets the options, their risks and a recommendation. If a risk can't be reduced inside the scope, record it as an unresolved risk in the PR rather than leaving it out.
 
 ### Review findings
 
@@ -61,8 +72,28 @@ Use the hosted review integrations only for this public repository and grant no 
 | Change | Evidence |
 | --- | --- |
 | Docs or templates only | `git diff --check`, local relative links, command accuracy, and public-safety review. Existing PR CI may still run; this guidance does not change or waive it. |
-| Site content, UI or public assets | Node 22 production build, `npm run check:public`, and Chromium against the built preview. Add stable `data-testid` boundaries for new components in automated flows and use them in behavioral specs per the [Playwright locator contract](.github/.agents/skills/playwright-cli/references/element-attributes.md#locator-contract). For visual changes, check a desktop and narrow viewport; for interactions, check keyboard focus and operation. |
+| Site content, UI or public assets | Node 22 production build, `npm run check:public`, and Chromium against the built preview. Add a stable `data-testid` boundary only if the component is on a critical path automated UI tests must exercise and is hard to locate by role, accessible name, label or heading. Use it in a behavioral spec. See the [owner rule in the Playwright locator contract](.github/.agents/skills/playwright-cli/references/element-attributes.md#when-to-add-a-test-id-owner-rule-2026-12-15). For visual changes, check a desktop and narrow viewport; for interactions, check keyboard focus and operation. |
 | Routing, Docker or release image | In addition to the site checks, require the container smoke on the reviewed PR head. A passing Vite preview does not prove Nginx routing or real 404s. |
 | Contact API or behavior | Add offline backend tests (`npm --prefix backend test` after installing backend dependencies) and targeted coverage with a fake provider or intercepted requests. Read-only API health and inbox delivery are separate checks. |
 
 See the [handoff runbook](docs/AGENT_HANDOFF.md#verification-commands) for commands and the [contact runbook](docs/CONTACT_RUNBOOK.md) for owner-operated checks. Keep the public-artifact tripwire; it is not a substitute for inspecting changed public material. Do not add data validation pipelines, promotion branches, label enforcement, or agent orchestration until a real delivery problem justifies them.
+
+## Test-first changes
+
+Use this loop for any change to visitor-visible behavior, the contact flow, the public-artifact checker, or a generated file. Copy-only and docs-only changes are exempt; the plan or PR says so.
+
+1. **Write the check.** One test per acceptance criterion. Name it for the behavior and the reason, for example `contact form keeps the draft when submission fails`. Keep it to one behavior, with arrange, act, assert in that order. Use a table of cases when only the input changes.
+2. **Record RED.** Run only that test against the current base. It must fail on the assertion you expect. A syntax error, import error, missing file, timeout on the wrong element, or "no tests found" is not RED; fix the test first. Note the command and the failing assertion line.
+3. **Make the smallest change** that satisfies the test. Do not edit the test to match the code.
+4. **Record GREEN.** Run the same test, then the wider suite (`npm run test:ci`). Note the command, the result and the commit SHA.
+5. **Keep the check.** A regression test stays in the PR. If a bug was found by hand, the PR includes a test that would have caught it, or says why one is not practical (for example, real inbox delivery).
+
+Test standards:
+
+- Prefer role, label and accessible-name locators. Use a `data-testid` only where the [locator contract](.github/.agents/skills/playwright-cli/references/element-attributes.md#locator-contract) allows it.
+- Never wait with fixed delays. Use web-first assertions that retry.
+- Cover the error path and the keyboard path where the feature has them, and one narrow viewport for layout changes.
+- Checker rules: add a fixture that must be flagged and one that must pass. A checker that never fails proves nothing.
+- Generated files: change the generator and its input, regenerate, and commit both. The drift check fails if the committed output differs from a fresh run. Never hand-edit generated output.
+- Do not say a change is fixed, or that tests pass, without command output from the reviewed head. If a test cannot be written, say why in the PR.
+- Fix failing tests before marking work complete. Do not skip, delete or loosen a test to get green; that is a weakened check and follows the review-findings rule above.

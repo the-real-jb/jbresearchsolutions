@@ -42,6 +42,22 @@ function SignalTrace() {
   );
 }
 
+function DelegationTrace() {
+  return (
+    <figure className="delegation-trace" data-testid="delegation-trace">
+      <figcaption>Illustrative trace, not a captured run.</figcaption>
+      <ul>
+        <li>task <code>fix(api): stale quote after reconnect</code> · lane <code>standard</code></li>
+        <li>scout · fast model · file:line map</li>
+        <li>analyst · balanced model · 4 acceptance criteria</li>
+        <li>coder · code model · branch + tests</li>
+        <li>QA · second model family · 4 of 4 met, 1 skip recorded</li>
+        <li>owner · merge gate</li>
+      </ul>
+    </figure>
+  );
+}
+
 const magneticPointer = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
 function moveCTA(event) {
@@ -63,24 +79,16 @@ export default function Hero({ interactive = true }) {
     <section id="hero" className="journal-hero" data-testid="intro-section" aria-labelledby="intro-title">
       <div className={interactive ? 'journal-shell portfolio-intro' : 'journal-shell'}>
         <div>
-          <h1 id="intro-title">Release QA and AI agent evaluation for software teams.</h1>
-          <p className="hero-deck">I’m James Bolding, a software quality engineer based in Greenville, South Carolina. I test releases before they ship, add Playwright checks to CI, and evaluate AI coding agents on reproducible tasks.</p>
+          <h1 id="intro-title">An agentic SDLC pipeline, tailored to your team.</h1>
+          <p className="hero-deck">I’m a software quality engineer in Greenville, South Carolina. I build multi-agent delivery pipelines on Hermes Agent: analyst, architect, coder and QA agents, each running on the model suited to its job, with independent checks and a written record at every step. Then I adapt the pipeline to your stack, your risks and your release rules.</p>
           <div className="journal-actions">
             <a className="journal-button intro-cta" href={interactive ? '#contact' : `mailto:${contactEmail}`} onPointerMove={moveCTA}
-              onPointerLeave={resetCTA} onPointerCancel={resetCTA}>Request a QA sprint</a>
-            <a className="journal-secondary" href="#work">See selected work</a>
+              onPointerLeave={resetCTA} onPointerCancel={resetCTA}>Plan your pipeline</a>
+            <a className="journal-secondary" href="#pipeline">See how it works</a>
           </div>
         </div>
         {interactive && <div className="intro-instrument">
-          <div className="intro-offer">
-            <h2>A Release QA Sprint returns:</h2>
-            <ul>
-              <li>Three critical staging flows tested</li>
-              <li>Prioritized bug reports with repro evidence</li>
-              <li>A ship-or-hold recommendation</li>
-            </ul>
-            <p className="intro-readout">One app, one browser. Fixes are out of scope.</p>
-          </div>
+          <DelegationTrace />
           <SignalTrace />
         </div>}
       </div>

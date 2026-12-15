@@ -37,6 +37,8 @@ check /guides/risks/ 200 'id="how-i-help"'
 check /guides/guardrails/ 200 'id="how-i-help"'
 check /guides/self-hosted/ 200 'id="how-i-help"'
 check /guides/token-costs/ 200 'id="how-i-help"'
+check /guides/model-routing/ 200 'Which model for which job'
 check /robots.txt 200 'Sitemap:'
 check /sitemap.xml 200 '/work/architecture-reference/explorer/'
+check /sitemap.xml 200 '/guides/model-routing/'
 check /jbr-intentionally-missing-route 404

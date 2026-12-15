@@ -6,6 +6,14 @@
 
 <!-- Include any intentional exclusions or follow-ups. -->
 
+## Risks
+
+<!-- See CONTRIBUTING "Consider the risks of every decision". Scale to the change. -->
+- If we do this:
+- What else this change touches:
+- If it breaks, what is affected and how we'd notice:
+- In combination with other open work or merge order:
+
 ## Verification
 
 - Tested SHA:

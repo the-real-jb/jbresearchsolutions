@@ -1,6 +1,19 @@
 // Content origins are the public case pages unless noted. DRAFT marks editorial changes.
 export const cases = [
   {
+    slug: 'agentic-sdlc', // source: public case route
+    tab: 'Agent-assisted SDLC', // DRAFT: short selector label
+    title: 'I rebuilt my software workflow around specialized AI agents', // source: case h1
+    before: 'During one staging promotion review, a failed regression run exposed a missing test fixture.', // source: case fixture example
+    change: 'The repair restored the fixture without changing application runtime code.', // source: case fixture example
+    evidence: [
+      { status: 'fail', text: 'Regression run failed on a missing test fixture.' }, // DRAFT split: case fixture example
+      { status: 'pass', text: 'The offline backend suite then passed with known skips.' }, // source: case fixture example
+    ],
+    limits: [{ text: 'Self-healing here means diagnosing and checking repairs in a branch. It does not mean bypassing a failing check, approving its own changes for production, or deploying unattended.' }], // source: case limit
+    link: { href: '/work/agentic-sdlc/', label: 'Read the agent-assisted SDLC case study' }, // source: original WorkSample
+  },
+  {
     slug: 'architecture-reference', // source: public case route
     tab: 'Architecture', // DRAFT: short selector label
     title: 'From a tangled web to a clean architecture', // source: case h1
@@ -28,19 +41,6 @@ export const cases = [
     ],
     limits: [{ text: 'The test email verified real delivery for that submission, not delivery for every future inquiry.' }], // source: case verification note
     link: { href: '/work/contact-recovery/', label: 'Read the contact recovery case study' }, // source: original WorkSample
-  },
-  {
-    slug: 'agentic-sdlc', // source: public case route
-    tab: 'Agent-assisted SDLC', // DRAFT: short selector label
-    title: 'I rebuilt my software workflow around specialized AI agents', // source: case h1
-    before: 'During one staging promotion review, a failed regression run exposed a missing test fixture.', // source: case fixture example
-    change: 'The repair restored the fixture without changing application runtime code.', // source: case fixture example
-    evidence: [
-      { status: 'fail', text: 'Regression run failed on a missing test fixture.' }, // DRAFT split: case fixture example
-      { status: 'pass', text: 'The offline backend suite then passed with known skips.' }, // source: case fixture example
-    ],
-    limits: [{ text: 'Self-healing here means diagnosing and checking repairs in a branch. It does not mean bypassing a failing check, approving its own changes for production, or deploying unattended.' }], // source: case limit
-    link: { href: '/work/agentic-sdlc/', label: 'Read the agent-assisted SDLC case study' }, // source: original WorkSample
   },
   {
     slug: 'obd-lab', // source: public case route

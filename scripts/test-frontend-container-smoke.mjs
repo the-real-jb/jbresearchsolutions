@@ -16,8 +16,9 @@ const routes = new Map([
   ['/guides/guardrails/', 'id="how-i-help"'],
   ['/guides/self-hosted/', 'id="how-i-help"'],
   ['/guides/token-costs/', 'id="how-i-help"'],
+  ['/guides/model-routing/', 'Which model for which job'],
   ['/robots.txt', 'Sitemap:'],
-  ['/sitemap.xml', '/work/architecture-reference/explorer/'],
+  ['/sitemap.xml', '/work/architecture-reference/explorer/\n/guides/model-routing/'],
 ]);
 
 async function withServer(t, { resetAtStartup = false, missingStatus = 404 } = {}) {
