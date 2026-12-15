@@ -41,8 +41,14 @@ const pairing = choice => {
   return `<a href="#${escape(rowId(row.provider, row.id))}"><code>${escape(row.id)}</code></a> · ${escape(providers[row.provider])}${accountLabel(row)}`;
 };
 
-function table(label, testId, headers, rows) {
+function table(label, testId, headers, rows, retiringRows = []) {
   const hintId = `${escape(testId)}-scroll`;
+  const retiringId = `${escape(testId)}-retiring`;
+  const retiringGroup = retiringRows.length ? `
+          <tbody aria-labelledby="${retiringId}">
+            <tr><th id="${retiringId}" scope="rowgroup" colspan="${headers.length}">Superseded or retiring</th></tr>
+            ${retiringRows.join('\n            ')}
+          </tbody>` : '';
   return `<p class="guide-detail guide-scroll-hint" id="${hintId}">Scroll sideways for more columns.</p>
       <div class="guide-table-region" role="region" tabindex="0" aria-label="${escape(label)}" aria-describedby="${hintId}">
         <table data-testid="${escape(testId)}">
@@ -50,7 +56,7 @@ function table(label, testId, headers, rows) {
           <thead><tr>${headers.map(header => `<th scope="col">${escape(header)}</th>`).join('')}</tr></thead>
           <tbody>
             ${rows.join('\n            ')}
-          </tbody>
+          </tbody>${retiringGroup}
         </table>
       </div>`;
 }
@@ -63,16 +69,34 @@ function recommendedProfiles(row) {
   return matches.length ? escape(matches.map(role => role.role).join(', ')) : 'No default recommendation';
 }
 
+const sourceNames = {
+  'docs.anthropic.com/en/docs/about-claude/model-deprecations': 'Anthropic model deprecations',
+  'docs.anthropic.com/en/docs/about-claude/models/overview': 'Anthropic models overview',
+  'docs.github.com/en/copilot/reference/ai-models/model-comparison': 'GitHub Copilot model comparison',
+  'docs.github.com/en/copilot/reference/ai-models/supported-models': 'GitHub Copilot supported models',
+  'opencode.ai/console/models': 'OpenCode model list',
+  'opencode.ai/docs/go': 'OpenCode Go docs',
+  'aistudio.google.com/docs/choosing-a-model': 'Google AI Studio model selection',
+  'aistudio.google.com/docs/models': 'Google AI Studio model catalog',
+  'docs.cloud.google.com/gemini/platform/models/gemini/choosing-a-model': 'Google Cloud Gemini model selection',
+  'docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon': 'Google Cloud Gemini 4 Neon guide',
+  'developers.openai.com/api/docs/models': 'OpenAI API model catalog',
+};
+
+function sourceName(url) {
+  const path = url.pathname.replace(/\/+$/, '');
+  const segment = path.split('/').at(-1);
+  return sourceNames[`${url.hostname}${path}`] ?? [url.hostname, segment].filter(Boolean).join(' ');
+}
+
 function sources(row) {
   const urls = [...new Set(row.sources)].flatMap(source => {
     const url = URL.parse(source);
     return url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? [url] : [];
   });
   if (!urls.length) throw new Error(`No public source for ${row.provider}/${row.id}`);
-  return `<ul class="guide-sources">${urls.map((url, index) => {
-    const duplicateHost = urls.some((other, otherIndex) => otherIndex !== index && other.hostname === url.hostname);
-    return `<li><a href="${escape(url.href)}">${escape(url.hostname)}${duplicateHost ? ` (${index + 1})` : ''}</a></li>`;
-  }).join('')}</ul>`;
+  return `<ul class="guide-sources">${urls.map(url =>
+    `<li><a href="${escape(url.href)}">${escape(sourceName(url))}</a></li>`).join('')}</ul>`;
 }
 
 function modelRow(row) {
@@ -87,7 +111,9 @@ function modelRow(row) {
   const context = row.context_window ? `<small class="guide-detail">Context: ${escape(row.context_window)}</small>` : '';
   const price = row.pricing_usd_per_mtok_in_out?.match(/^(?:from )?\d+(?:\.\d+)? \/ \d+(?:\.\d+)?\b/)?.[0];
   const priceDetail = price ? `<small class="guide-detail">${priceLabel}: ${escape(price)} USD per million input / output tokens</small>` : '';
-  return `${first}<td>${strength ? prose(strength) : 'Not documented'}${context}</td><td>${prose(row.weaknesses)}${priceDetail}</td><td>${recommendedProfiles(row)}</td><td>${sources(row)}</td></tr>`;
+  const weakness = row.weaknesses || 'No vendor tradeoff statement';
+  const tradeoff = priceDetail ? escape(weakness) : prose(weakness);
+  return `${first}<td>${strength ? prose(strength) : 'No vendor strength statement; see tradeoff and sources'}${context}</td><td>${tradeoff}${priceDetail}</td><td>${recommendedProfiles(row)}</td><td>${sources(row)}</td></tr>`;
 }
 
 const profiles = table('Recommended profile pairings', 'model-guide-profiles',
@@ -108,11 +134,15 @@ const cards = examples.map(example => `<article class="guide-example">
           </dl>
         </article>`).join('\n        ');
 
-const providerSections = Object.entries(providers).map(([slug, name]) => `<section id="${slug}" class="guide-provider">
+const providerSections = Object.entries(providers).map(([slug, name]) => {
+  const rows = models.filter(model => model.provider === slug);
+  const current = rows.filter(model => model.superseded !== true).map(modelRow);
+  const retiring = rows.filter(model => model.superseded === true).map(modelRow);
+  return `<section id="${slug}" class="guide-provider" tabindex="-1">
         <h3>${name}</h3>
-        ${table(`${name} model catalog`, `provider-${slug}`, ['Model ID', 'Tier', 'Good at', 'Tradeoff', 'Typical profiles (recommendation)', 'Source'],
-    models.filter(model => model.provider === slug).map(modelRow))}
-      </section>`).join('\n      ');
+        ${table(`${name} model catalog`, `provider-${slug}`, ['Model ID', 'Tier', 'Good at', 'Tradeoff', 'Typical profiles (recommendation)', 'Source'], current, retiring)}
+      </section>`;
+}).join('\n      ');
 
 const html = `<!doctype html>
 <!-- Generated by scripts/render-model-guide.mjs. Do not edit directly. -->
@@ -144,7 +174,7 @@ const html = `<!doctype html>
       <a class="journal-link" href="#providers">Provider catalogs</a>
     </nav>
 
-    <section id="choose">
+    <section id="choose" tabindex="-1">
       <h2>How to choose</h2>
       <ul class="lifecycle-steps">
         <li>Match depth to blast radius. Use more reasoning when a mistake would be costly or hard to undo.</li>
@@ -154,21 +184,21 @@ const html = `<!doctype html>
       </ul>
     </section>
 
-    <section id="profiles">
+    <section id="profiles" tabindex="-1">
       <h2>Profiles and the models they use</h2>
       <p>These are recommendations, not a live configuration. Start here and test each pairing on your own work.</p>
       <p class="guide-detail">On narrow screens, scroll the tables sideways. You can also focus a table region and use the arrow keys.</p>
       ${profiles}
     </section>
 
-    <section id="documentation" data-testid="model-guide-doc-examples">
+    <section id="documentation" tabindex="-1" data-testid="model-guide-doc-examples">
       <h2>Delegating documentation: worked examples</h2>
       <div class="guide-examples">
         ${cards}
       </div>
     </section>
 
-    <section id="providers">
+    <section id="providers" tabindex="-1">
       <h2>Every model, by provider</h2>
       <p>Availability depends on your account plan. Hermes discovers the GitHub Copilot and Google Gemini lists live; both can vary by account and Hermes version. OpenCode Go's live list can be wider than its static list. Codex entries marked “Account-discovered” depend on what Codex reports for your account.</p>
       <p>“Hermes catalog only” means this guide makes no vendor-verified strength claim for that entry. Typical profiles are suggestions based on the pairings above and model tier. List prices can change. See the <a href="https://hermes-agent.nousresearch.com/docs">Hermes Agent docs</a> for other providers.</p>
