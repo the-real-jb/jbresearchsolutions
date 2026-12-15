@@ -68,7 +68,9 @@ Anchors in `main > section` order: `hero`, `pipeline`, `tailoring`, `record`, `w
    - Services line: "I also take on Playwright and CI automation, AI coding-agent evaluation, k6 load testing, AWS testing and ongoing pipeline tuning." + "Ask about other work".
 8. `about` — heading: "JB, founder and quality engineer". Second paragraph: "On a private full-stack trading platform, I run delivery through Hermes Agent with scout, analyst, architect, coder and QA profiles, each on a model chosen for its job. That platform is the reference build for the pipeline I tailor for clients."
 9. `contact` — heading "Let’s design your pipeline."
-10. `index.html` meta/og/twitter description: "A reusable multi-agent SDLC pipeline on Hermes Agent, tailored to your team: specialized analyst, architect, coder and QA agents with independent checks. Based in Greenville, SC."
+10. `index.html` metadata:
+    - `<title>`, `og:title`, `twitter:title` (owner-approved, 2026-12-15): "Agentic SDLC Specialist | JB Research Solutions, a force multiplier"
+    - Meta/og/twitter description: "A reusable multi-agent SDLC pipeline on Hermes Agent, tailored to your team: specialized analyst, architect, coder and QA agents with independent checks. Based in Greenville, SC."
 
 ### Acceptance criteria
 
@@ -85,9 +87,11 @@ Anchors in `main > section` order: `hero`, `pipeline`, `tailoring`, `record`, `w
 - [x] Confirm base `origin/master` 708af7e in isolated worktree `.worktrees/sdlc-pipeline`.
 - [x] Coder: implement sections 1–10 and update/add Playwright specs. Commits ae5d7d1, f944ecf (fast-forwarded from the subagent branch). Coder receipt: `npm run test:ci` 47 Chromium + 8 artifact unit tests passed, 0 skips, Node 22.23.5.
 - [x] QA (separate agent, different model family): AC1–AC7 all PASS against f944ecf (claude-sonnet QA vs gpt coder). Own run: `npm run test:ci` exit 0, 47 Playwright passed, check:public passed (8 files). Probes: intro fits 1440×900 and 390×844; keyboard lane switching; noscript has all five stations; 0px overflow at 390; grep of dist/src/public for name, model/provider names and private project terms: no hits.
-  - Minor, open: page `<title>`/og:title/twitter:title still say "Release QA & AI Agent Evaluation" (needs owner copy; proposal "Agentic SDLC Pipelines | JB Research Solutions"). Lane change not announced to screen readers (add a polite live status line).
-- [ ] Owner: approve DRAFT copy and title, merge.
+  - [x] QA minor: apply the owner-approved homepage title to `<title>`, `og:title` and `twitter:title`. Commit `27b034d`.
+  - [x] QA minor: announce lane changes through a visually hidden polite live region. Playwright verifies keyboard updates and absence in the noscript fallback. Commit `b939fa4`.
+  - Fix verification at `b939fa4`: `npm run test:ci` on Node 22.23.5 passed (47 Chromium + 8 artifact unit tests, 0 failed, 0 skipped); `check:public` passed (8 files).
+- [ ] Owner: approve remaining DRAFT copy and merge.
 
 ## Handoff
 
-Base 708af7e. Head f944ecf (implementation) plus this plan update. Not pushed; no PR yet. Next: fix the two minors after the owner picks a title, then push and open the PR listing all new copy as DRAFT. Follow-up: refresh `public/work/agentic-sdlc/` to the tailored-pipeline framing; link the model guide (`feat/model-delegation-guide`) from the homepage once both merge.
+Base 708af7e. Implementation `f944ecf`; QA minor fixes through `b939fa4`. Not pushed; no PR yet. Next: independently verify the fixes and, when authorized, open the PR listing the remaining new copy as DRAFT. Follow-up: refresh `public/work/agentic-sdlc/` to the tailored-pipeline framing; link the model guide (`feat/model-delegation-guide`) from the homepage once both merge.
