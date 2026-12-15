@@ -16,6 +16,7 @@ const stations = [
 
 export default function Pipeline({ interactive = true }) {
   const [lane, setLane] = useState(lanes[1]);
+  const skipped = [lane.skipped.slice(0, -1).join(', '), lane.skipped.at(-1)].filter(Boolean).join(' and ');
   return (
     <section id="pipeline" className="journal-section pipeline-section" data-testid="pipeline-section" aria-labelledby="pipeline-title">
       <div className="journal-shell">
@@ -39,6 +40,11 @@ export default function Pipeline({ interactive = true }) {
           <ul className="pipeline-lanes">
             {lanes.map(option => <li key={option.id}><strong>{option.name}</strong><p>{option.description}</p></li>)}
           </ul>
+        )}
+        {interactive && (
+          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {`${lane.name}: ${skipped ? `${skipped} skipped` : 'all five specialists active'}.`}
+          </p>
         )}
         <ol className="pipeline-stations">
           {stations.map(([slug, role, job, model, artifact]) => {

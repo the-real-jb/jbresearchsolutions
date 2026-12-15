@@ -25,6 +25,10 @@ test('the lane selector routes via native keyboard controls and labels skipped s
   await expect(pipeline).toBeFocused();
   const selector = pipeline.getByTestId('pipeline-lane-selector').and(pipeline.getByRole('group', { name: 'Routing lane' }));
   const standard = selector.getByRole('radio', { name: 'Standard' });
+  const status = pipeline.getByRole('status');
+  await expect(status).toHaveAttribute('aria-live', 'polite');
+  await expect(status).toHaveClass('sr-only');
+  await expect(status).toHaveText('Standard: scout and architect skipped.');
   await page.keyboard.press('Tab');
   await expect(standard).toBeFocused();
   await expect(standard).toBeChecked();
@@ -34,10 +38,15 @@ test('the lane selector routes via native keyboard controls and labels skipped s
   await expect(selector.getByRole('radio', { name: 'Fast path' })).toBeChecked();
   await expect(selector).toContainText('Typos, single-file fixes, config tweaks.');
   await expectSkipped(pipeline, ['scout', 'analyst', 'architect']);
+  await expect(status).toHaveText('Fast path: scout, analyst and architect skipped.');
   await page.keyboard.press('ArrowLeft');
   await expect(selector.getByRole('radio', { name: 'High-risk' })).toBeChecked();
   await expect(selector).toContainText('Money, auth, schema or concurrency.');
   await expectSkipped(pipeline, []);
+  await expect(status).toHaveText('High-risk: all five specialists active.');
+  await page.keyboard.press('ArrowLeft');
+  await expect(standard).toBeChecked();
+  await expect(status).toHaveText('Standard: scout and architect skipped.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -58,6 +67,7 @@ test.describe('no JavaScript', () => {
     await page.goto('/');
     const pipeline = page.locator('noscript').getByTestId('pipeline-section');
     await expect(pipeline.getByRole('radio')).toHaveCount(0);
+    await expect(pipeline.locator('[aria-live]')).toHaveCount(0);
     for (const [index, role] of roles.entries()) {
       const item = station(pipeline, role);
       await expect(item.getByRole('heading')).toHaveText(['Scout', 'Analyst', 'Architect', 'Coder', 'QA'][index]);
