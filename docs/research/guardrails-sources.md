@@ -1,0 +1,36 @@
+# Sources: /guides/guardrails/ (AGP-6)
+
+Checked 2026-12-15. Hermes pages fetched on hermes-agent.nousresearch.com. The long configuration page was read in full from the cached full-text copy, because the inline fetch truncates the middle.
+
+| Claim in copy | Source | URL | Checked |
+| --- | --- | --- | --- |
+| Agents mean higher costs and compounding errors; stopping conditions such as max iterations are common | Anthropic, Building effective agents (Dec 19, 2024) | https://www.anthropic.com/engineering/building-effective-agents | yes |
+| Excessive Agency: causes and mitigations (minimize extensions, functionality, permissions; require approval) | OWASP LLM06:2025 | https://genai.owasp.org/llmrisk/llm062025-excessive-agency/ | yes |
+| `agent.max_turns` and `delegation.max_iterations` are unlimited by default | Hermes docs, Configuration | https://hermes-agent.nousresearch.com/docs/user-guide/configuration | yes |
+| Loop guard: warning on repeated identical failing calls; identical call past hard-stop threshold not run again; same-tool failure halt governed by `hard_stop_enabled`; unattended sessions enable by default | same (tool loop guardrails section) | same | yes |
+| Per-turn ceilings on web searches and subagent spawns (default 50 each) | same (`loop_caps`) | same | yes |
+| 50 tool calls per `execute_code` run, error at limit, configurable | Hermes docs, Code Execution | https://hermes-agent.nousresearch.com/docs/user-guide/features/code-execution | yes |
+| Dangerous-command approval modes; cron/unattended `deny`; hardline blocklist; unattended turns refuse PR merges, release changes, API writes and pushes to the main branch | Hermes docs, Security | https://hermes-agent.nousresearch.com/docs/user-guide/security | yes |
+| User-defined deny patterns | same | same | yes |
+| Worktrees give each agent its own checkout | Hermes docs, Git Worktrees | https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees | yes |
+| Profiles: separate config, memory, skills per agent | Hermes docs, Profiles | https://hermes-agent.nousresearch.com/docs/user-guide/profiles | yes |
+| Compression at a share of the context window (configurable) | Hermes docs, Configuration | https://hermes-agent.nousresearch.com/docs/user-guide/configuration | yes |
+| Ordered fallback providers | Hermes docs, Fallback Providers | https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers | yes |
+| 46% of developers distrust AI accuracy (Stack Overflow 2025) | Stack Overflow | https://survey.stackoverflow.co/2025/ai | yes |
+| TDD: write test, write code until it passes, refactor (Red-Green-Refactor); developed by Kent Beck late 1990s | Martin Fowler bliki (Dec 11, 2023) | https://martinfowler.com/bliki/TestDrivenDevelopment.html | yes |
+| Tests-first gate: tests must fail before implementation; coder works to green; QA independent; owner releases. Most dated plans in the private reference build include a "write the failing test, confirm it fails" step | Owner instruction 2026-12-15 | n/a | owner experience; not independently verified |
+| Turn cap 60, subagent cap 80, 50 calls per script, warn at 2 / hard stop at 4, unattended blocks, five profiles, per-model compression and fallbacks | Owner setup | docs/research/setup-evolution.md, docs/plans/agentic-guides-series.md | owner experience |
+| History: Nov 20 cap 150, hard stop off, compression 30%; Dec 1 four profiles, compression 50%; Dec 7 cap 60, hard stop on; Dec 10 250-iteration trial dropped | Owner | docs/research/setup-evolution.md | owner experience |
+| Separate reviewer; no agent approves own release, merges, changes secrets or sends live test mail without authorization; receipts record commit, commands, outcomes, skips | Owner repo rules | AGENTS.md, CONTRIBUTING.md | yes (read in repo) |
+| Shared branch-promotion rules for hooks, agents, CI | Owner public case study | public/work/agentic-sdlc/index.html | yes |
+| Escalate after three failed correction cycles; QA on a different model family | Owner decisions / plan | docs/plans/agentic-guides-series.md | owner decision, not independently sourced |
+
+## Open questions
+
+- Loop guard wording: docs defaults are 2 (warn) and 5 (identical-call steer), and the halting hard stop applies to the same tool failing with different arguments. Copy uses the owner's "warn after 2, hard stop after 4". Owner to confirm which key maps to 4 and the phrasing.
+- Gate 9 (independent QA, different model family) and gate 12 (three failed cycles) come from the spec, not a doc. Confirm as practice.
+- "Five profiles": setup-evolution names four plus "scout added". Confirm.
+- History section gives no reasons, per instruction.
+- Compression: docs default threshold 0.50; per-model thresholds are stated without numbers.
+- Hermes docs are mirrored at hermesagent.com; copy links only to hermes-agent.nousresearch.com. Re-check before publishing.
+- Gate 8: the owner's "most plans include the failing-test step" is unverified by me; consider counting before publishing (do not publish a count).

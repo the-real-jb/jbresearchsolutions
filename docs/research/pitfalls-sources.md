@@ -1,0 +1,36 @@
+# Sources: /guides/pitfalls/ (AGP-6)
+
+Checked 2026-12-15 by fetching each URL and reading the passage. "Owner" means the owner's own experience, labelled in copy as "in my own setup".
+
+| Claim in copy | Source | URL | Checked |
+| --- | --- | --- | --- |
+| AI "amplifies what's already there"; strong teams improve, struggling teams see problems intensify (DORA 2025, Sep 23, 2025) | Google Cloud blog, Announcing the 2025 DORA Report | https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report | yes |
+| Greatest return comes from quality of internal platforms, clarity of workflows, alignment of teams | same | same | yes |
+| Without strong automated testing, mature version control and fast feedback loops, more change means instability | same | same | yes |
+| OWASP LLM02:2025 Sensitive Information Disclosure covers credentials and confidential business data; mitigations include least privilege and restricting data sources | OWASP GenAI Security Project | https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/ | yes |
+| OWASP LLM06:2025 Excessive Agency; causes: excessive functionality, permissions, autonomy | OWASP GenAI Security Project | https://genai.owasp.org/llmrisk/llm062025-excessive-agency/ | yes |
+| 46% of developers actively distrust AI accuracy, 33% trust it; experienced developers most cautious (Stack Overflow Developer Survey 2025) | Stack Overflow | https://survey.stackoverflow.co/2025/ai | yes |
+| NIST published the voluntary AI Risk Management Framework 1.0 in early 2023 | NIST | https://www.nist.gov/itl/ai-risk-management-framework | partly (see Open questions) |
+| Tool schemas can consume a substantial fraction of the context window every turn | Hermes docs, Tool Search | https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search | yes |
+| Ordered fallback providers keep work moving | Hermes docs, Fallback Providers | https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers | yes |
+| Agents use about 4x more tokens than chat, multi-agent about 15x (Anthropic data, Jun 13, 2025) | Anthropic Engineering, multi-agent research system | https://www.anthropic.com/engineering/multi-agent-research-system | yes |
+| Code is verifiable through automated tests; ground truth from the environment; stopping conditions (Dec 19, 2024) | Anthropic Engineering, Building effective agents | https://www.anthropic.com/engineering/building-effective-agents | yes |
+| TDD: write a test, write code until it passes, refactor; developed by Kent Beck late 1990s (page dated Dec 11, 2023) | Martin Fowler bliki, Test Driven Development | https://martinfowler.com/bliki/TestDrivenDevelopment.html | yes |
+| "Tests written after the code tend to describe what the code does" | General observation, not directly stated by Fowler | n/a | no (see Open questions) |
+| Most dated implementation plans in the private reference build include an explicit "write the failing test, confirm it fails" step | Owner (per owner instruction 2026-12-15) | n/a | owner experience; not independently verified by me |
+| Skill index fell from about 81,000 to about 1,800 tokens after setting aside about 1,350 skills (Aug 2026) | Owner | docs/research/setup-evolution.md | owner experience |
+| Orchestrator ran on four models Nov 20 to Dec 15, 2026; turn cap 150 to 60; loop hard stop on | Owner | docs/research/setup-evolution.md | owner experience |
+| Nov 2026 single agent; Dec 2026 four specialist profiles | Owner | docs/research/setup-evolution.md | owner experience |
+| Work stranded on local branches/worktrees; shared branch-promotion rules | Owner public case study | public/work/agentic-sdlc/index.html | yes (read in repo) |
+| Separate review pass; no agent approves its own release | Owner | AGENTS.md, CONTRIBUTING.md | yes (read in repo) |
+| Speed bounded by token budget; contracts/NDAs available; workflow not tied to models | Owner decisions | docs/plans/agentic-guides-series.md | yes |
+
+## Open questions
+
+- Pitfall 2.4 (governance after pilot): no source found for pilots stalling in security review or procurement. Stated as a pattern with no number; owner to confirm or cut.
+- Pitfalls 4.1 to 4.3 "looks like" and "why it happens" lines are general observations, not sourced.
+- Pitfall 4.4: the claim that after-the-fact tests mirror the code is the owner's reasoning, not a Fowler quote. Fowler is cited only for the red/green order. The "most plans include a failing-test step" figure is the owner's statement; consider verifying against the plans before publishing.
+- Pitfall 3.1 and 3.2 are observational; DORA supports only the workflow-over-tools point.
+- NIST page text rendered oddly ("AI" as "SI", mentions a 2.0 draft). Only "voluntary" and "early 2023" are used. Re-check the live page.
+- No small-business adoption survey figure found; none quoted.
+- No named source for vendor lock-in prevalence or cost-surprise frequency.
