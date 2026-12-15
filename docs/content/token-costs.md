@@ -74,9 +74,11 @@ I cut cost by making the standing part small and sending each model only what it
 
 **Route by job.** A fast, low-cost model does read-only reconnaissance. Balanced models write requirements and verify. A frontier model orchestrates and designs. See my [model routing guide](/guides/model-routing/).
 
-**Lanes by blast radius.** A small fix takes the fast lane and does not pay for an architect. On a private full-stack trading platform, work touching order execution or database schema takes the high-risk lane with design and independent review, and broker-connection failures get independent QA.
+**Risk labels by blast radius.** A small fix takes the fast lane and does not pay for an architect. On a private full-stack trading platform, every change carries a risk level from low to critical, and the level sets review strictness. Code that can place orders gets design and independent review. A classifier script routes documentation-only changes separately from code, and it counts agent-instruction files as code, so they never pass as documentation.
 
-**Tests first.** The workflow is test-driven: acceptance criteria become failing tests (red), the coder works until they pass (green), QA validates, and the owner releases. A failing test is a cheap, unambiguous stop condition, which avoids wasted loops of an agent deciding whether it is done.
+**Scout facts instead of searching.** On the same platform, a read-only scout on a small, fast model returns exact file and line facts, so the expensive models read those lines and do not search the repository themselves.
+
+**Tests first.** The workflow is test-driven: acceptance criteria become failing tests (red), the coder works until they pass (green), QA validates, and the owner releases. On the trading platform, almost every implementation plan records the failing run and the passing run. A failing test is a cheap, unambiguous stop condition, which avoids wasted loops of an agent deciding whether it is done.
 
 **Hard limits.** In my setup, each subagent has an iteration cap of 80, the orchestrator has a turn cap of 60, and a script run is limited to 50 tool calls. These keep a confused agent from spending tokens in a loop.
 

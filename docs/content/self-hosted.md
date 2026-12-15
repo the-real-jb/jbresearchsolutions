@@ -19,7 +19,7 @@ The roles, the gates and the handoffs are the product; the models are replaceabl
 
 In an agentic team, a *role* is a job such as scout, analyst, architect, coder, QA reviewer or docs writer. A *gate* is a check that must pass before work moves on, for example independent review before a merge. A *handoff* is the short written package one role passes to the next. None of these depend on a vendor. A model is just the engine in the seat.
 
-In my own setup the main orchestrating model changed four times in under a month (Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon, then Claude Opus 5.5), while the specialist roles, gates and handoff format stayed in place. On a private full-stack trading platform, the same pattern applies: a high-risk lane for order execution and schema changes, independent QA of broker-connection failures, and a test-driven flow in which acceptance criteria become failing tests, the coder works to green, QA validates and the owner releases. None of that cares which model sits in a seat. The picks on my [model routing guide](/guides/model-routing/) are what I use today. They are examples, not requirements.
+In my own setup the main orchestrating model changed four times in under a month (Gemini 4 Carbon, GPT-6.2 Sol, Gemini 4 Neon, then Claude Opus 5.5), while the specialist roles, gates and handoff format stayed in place. On a private full-stack trading platform, the same pattern applies. A read-only scout returns exact code facts, an analyst writes testable requirements, an architect owns design, an engineer implements approved plans and an independent verifier must show evidence. Each change carries a risk label, and acceptance criteria become failing tests before the code exists. None of that cares which model sits in a seat. The picks on my [model routing guide](/guides/model-routing/) are what I use today. They are examples, not requirements.
 
 ## 2. Three ways to source models
 
@@ -113,7 +113,7 @@ Move one role at a time, and only when the measurements say it is safe.
 
 1. **Start mixed.** Run the full team on hosted models, or on a mix, with the roles, gates and handoffs written down.
 2. **Measure.** For each role, record cost per task, how often QA sends work back, and time to finish. Use your own repository and tickets.
-3. **Pick the first role to move.** Choose the one with high volume and low risk, usually the scout, then docs.
+3. **Pick the first role to move.** Choose the one with high volume and low risk, usually the scout, then docs. On a private full-stack trading platform the scout is read-only and returns exact code facts, so a wrong answer is cheap to catch and cannot change anything.
 4. **Stand up a test server.** Set the tool-calling flags, and run the same tasks you ran on the hosted model.
 5. **Compare.** Move the role only if quality holds. Keep the hosted model as the first fallback.
 6. **Repeat.** Analyst and QA next, then coder. Keep the architect hosted longest, or permanently.

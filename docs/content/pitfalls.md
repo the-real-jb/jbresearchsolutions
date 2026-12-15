@@ -1,4 +1,4 @@
-**DRAFT for owner approval. Not published. Written 2026-12-15. Every non-owner claim is recorded in `docs/research/pitfalls-sources.md`.**
+**DRAFT for owner approval. Not published. Written 2026-12-15, revised to use the reference build as evidence. Every non-owner claim is recorded in `docs/research/pitfalls-sources.md`.**
 
 # Common pitfalls when adopting agentic development
 
@@ -6,7 +6,7 @@
 
 Most failed adoptions of AI coding agents fail because of the system around the agents, not the agents themselves.
 
-An agent is an AI model that chooses its own next steps and uses tools, such as a code editor or a test runner, to finish a task. The 2025 report from DORA (DevOps Research and Assessment, a research program) found that AI ["amplifies what's already there"](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report): strong teams get better, and struggling teams see their problems intensify. Each pitfall below has four parts: what it looks like, why it happens, how to avoid it, and how I help. "In my own setup" marks my experience, not an industry statistic.
+An agent is an AI model that chooses its own next steps and uses tools, such as a code editor or a test runner, to finish a task. The 2025 report from DORA (DevOps Research and Assessment, a research program) found that AI ["amplifies what's already there"](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report): strong teams get better, and struggling teams see their problems intensify. Each pitfall below has four parts: what it looks like, why it happens, how to avoid it, and how I help. "In my own setup" and "in my experience" mark my own observations, not industry statistics. Where I show a safeguard in practice, the example comes from a private full-stack trading platform I built with this workflow. It is a complicated system in which a wrong fill or a stale quote costs real money.
 
 ## 2. Pitfalls for enterprises
 
@@ -17,27 +17,27 @@ Enterprises usually fail on control and governance, because there are many peopl
 - **What it looks like.** Developers paste code, customer records or keys into prompts, or an agent commits a secret.
 - **Why it happens.** Agents read whatever is in their working folder and send it to a model provider. The OWASP (Open Worldwide Application Security Project) list for AI applications names [sensitive information disclosure](https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/) as a risk class that includes security credentials and confidential business data.
 - **How to avoid it.** Decide which data may go to which provider before rollout. Limit what the agent can read, and scan commits for secrets. OWASP recommends least privilege and restricting data sources.
-- **How I help.** I map which provider each job may use, including self-hosted options, and set data rules first. Contracts and NDAs are available where needed.
+- **How I help.** I map which provider each job may use, including self-hosted options, and set data rules first. On a private full-stack trading platform, one policy script applies the same secret-scan and publishing rules in git hooks, in CI (continuous integration, the automatic test run on every change) and in agents. Contracts and NDAs are available where needed.
 
 ### 2.2 Agents hold broad permissions or production credentials
 
-- **What it looks like.** An agent can deploy, delete data or change secrets because it runs under a developer's account.
+- **What it looks like.** An agent can deploy, delete data, change secrets or place orders because it runs under a developer's account.
 - **Why it happens.** It is the fastest way to get a demo working. OWASP calls the result [Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) and traces it to excessive functionality, permissions or autonomy.
-- **How to avoid it.** Give each agent only the tools and credentials its job needs. Keep merge, deploy and secrets changes with a named person.
-- **How I help.** I design tool and credential limits per role. The [guardrails guide](/guides/guardrails/) shows my settings.
+- **How to avoid it.** Give each agent only the tools and credentials its job needs. Keep merge, deploy and secrets changes with a named person. Put anything that spends money behind a switch that is off by default.
+- **How I help.** On the trading platform, anything that can spend money or place orders ships behind an operator-enabled flag that is off by default. Even a simulated paper order needs an explicit opt-in, and live trading is strictly opt-in. The [guardrails guide](/guides/guardrails/) shows the pattern.
 
 ### 2.3 The author agent approves its own work
 
 - **What it looks like.** The same agent writes the change, reviews it and reports success.
 - **Why it happens.** It is one conversation, so review looks free. But the Stack Overflow 2025 Developer Survey found [46% of developers actively distrust the accuracy of AI tools](https://survey.stackoverflow.co/2025/ai) and only 33% trust it, with experienced developers the most cautious.
 - **How to avoid it.** Make review a separate job for a different agent, ideally a different model family, plus automated checks. A person approves release.
-- **How I help.** My own process has a separate review pass and never lets an agent approve its own release. I build the same split for you.
+- **How I help.** On the trading platform, the agents that test the code are declared read-only. They report findings and never fix the code themselves, and a verifier must show evidence. I build the same split for you.
 
 ### 2.4 Governance arrives after the pilot
 
-- **What it looks like.** A pilot succeeds, then stalls in security review or procurement because nobody wrote down what agents may do.
+- **What it looks like.** In my experience, a pilot succeeds and then stalls in security review or procurement because nobody wrote down what agents may do.
 - **How to avoid it.** Start from a risk framework. The US National Institute of Standards and Technology (NIST) published its voluntary [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) in early 2023 for exactly this. Write down roles and approval points from day one.
-- **How I help.** I produce the plain-English rules and receipts a reviewer asks for.
+- **How I help.** I produce the plain-English rules and receipts a reviewer asks for. On the trading platform, every change carries a risk label from low to critical, and the label sets how strict review is.
 
 ### 2.5 Standing tool and plugin sprawl
 
@@ -50,7 +50,7 @@ Enterprises usually fail on control and governance, because there are many peopl
 
 - **What it looks like.** Your workflow depends on one provider's model, and an outage, price change or retirement stops delivery.
 - **How to avoid it.** Keep the workflow separate from the model. Hermes Agent supports [ordered fallback providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers) so work continues if the first choice fails.
-- **How I help.** My workflow is not tied to my models or providers. See the [model routing guide](/guides/model-routing/).
+- **How I help.** My workflow is not tied to my models or providers. On the trading platform, agent and skill definitions live in one canonical place, and a tested sync script projects them into each coding tool the team uses. See the [model routing guide](/guides/model-routing/).
 
 ## 3. Pitfalls for small businesses
 
@@ -68,7 +68,7 @@ Small businesses usually fail on ownership and cost, because there is no platfor
 - **What it looks like.** Agent output goes live unreviewed, or the owner reviews everything and becomes the bottleneck.
 - **Why it happens.** Small teams have no reviewer role.
 - **How to avoid it.** Name one person who approves merge and release. Let automated checks and a second agent handle the rest.
-- **How I help.** I set up owner gates for merge, deploy, secrets and scope, with a plain-language receipt for each.
+- **How I help.** I set up owner gates for merge, deploy, secrets and scope, with a plain-language receipt for each. On the trading platform, only reviewed pull requests promote the staging branch to production, after a full regression run.
 
 ### 3.3 Cost surprises
 
@@ -82,14 +82,7 @@ Small businesses usually fail on ownership and cost, because there is no platfor
 - **What it looks like.** The agent says it works, but nothing automated confirms it.
 - **Why it happens.** Small codebases often have few tests. DORA's 2025 report says that without control systems such as [strong automated testing, mature version control and fast feedback loops](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report), more change means more instability.
 - **How to avoid it.** Add tests around the areas agents will touch first. Anthropic notes that [code is verifiable through automated tests](https://www.anthropic.com/engineering/building-effective-agents).
-- **How I help.** I write acceptance checks first, then agents work against them.
-
-### 3.5 Work stranded on local branches
-
-- **What it looks like.** Finished work exists only on one machine, so continuous integration (CI, the automatic test run on every change) never sees it.
-- **Why it happens.** Agents create parallel checkouts and branches quickly.
-- **How to avoid it.** Apply the same promotion rules locally, in agents and in CI.
-- **How I help.** In my published [case study](/work/agentic-sdlc/), an audit found work only on local branches and temporary worktrees. I added shared branch-promotion rules that hooks, agents and CI all use.
+- **How I help.** I write acceptance checks first, then agents work against them. On the trading platform, a plan step is ticked only when a failing run and a passing run are both on record.
 
 ## 4. Pitfalls for both
 
@@ -98,14 +91,14 @@ Small businesses usually fail on ownership and cost, because there is no platfor
 - **What it looks like.** The request is a sentence, and no one can say when the agent is done.
 - **Why it happens.** Agents sound confident, so a vague request feels enough.
 - **How to avoid it.** Write pass or fail criteria first. Anthropic describes agents getting [ground truth from the environment at each step](https://www.anthropic.com/engineering/building-effective-agents) and using stopping conditions.
-- **How I help.** Every job I run starts from written criteria that a separate checker can test.
+- **How I help.** Every job I run starts from written criteria that a separate checker can test. On the trading platform, requirements are short documents with binary acceptance criteria, turned into dated, checkbox-tracked plans.
 
 ### 4.2 One giant agent doing everything
 
 - **What it looks like.** One long conversation plans, codes, tests and reviews.
-- **Why it happens.** It is the simplest setup. In my own setup in November 2026, one agent did everything. By December I used four specialist profiles.
+- **Why it happens.** It is the simplest setup. In my own setup in November 2026, one agent did everything. By December I used specialist profiles.
 - **How to avoid it.** Give each role its own profile, model and limits.
-- **How I help.** I set up the role split and route jobs to fitting models.
+- **How I help.** I set up the role split and route jobs to fitting models. On the trading platform the roles have hard boundaries: a read-only scout returns exact code facts, an analyst writes requirements, an architect owns design, an engineer implements approved plans and an independent verifier checks the result.
 
 ### 4.3 Chasing every new model
 
@@ -117,8 +110,29 @@ Small businesses usually fail on ownership and cost, because there is no platfor
 
 - **What it looks like.** The agent writes the change, then writes tests that pass, and "green" is reported as proof.
 - **Why it happens.** Tests written after the code tend to describe what the code does, not what it should do. Test-driven development reverses the order: [write a test, then code until it passes](https://martinfowler.com/bliki/TestDrivenDevelopment.html), as Martin Fowler summarizes Kent Beck's technique.
-- **How to avoid it.** Turn acceptance criteria into tests first, and confirm each fails before implementation starts.
-- **How I help.** In my private reference build, almost every implementation plan includes an explicit step to write the failing test and confirm it fails. I build that step into your pipeline.
+- **How to avoid it.** Turn acceptance criteria into tests first, and confirm each fails before implementation starts. A test that was never seen failing proves nothing.
+- **How I help.** On the trading platform, almost every implementation plan pairs each change with a test written first and shown failing before the code exists. The plan records the failing run and the passing run. The same pattern tests the policy checkers themselves: run the checker on a scratch fixture, watch it fail, then fix it. Where a wrong fill costs money, this is not optional. I build that step into your pipeline.
+
+### 4.5 Docs and instructions treated as harmless
+
+- **What it looks like.** A change to a documentation file or an agent instruction file skips the test gates because it is "only text".
+- **Why it happens.** For agents, instruction files steer behaviour, so they act like code.
+- **How to avoid it.** Decide with a script, not by judgment, whether a change is documentation-only.
+- **How I help.** On the trading platform, one classifier script makes that call for every pull request, in CI and in agents. It treats agent-instruction files and generated diagrams as code.
+
+### 4.6 Two green changes, one broken release
+
+- **What it looks like.** Two pull requests each pass their tests, and the combined result fails.
+- **Why it happens.** Each change is tested against the base it started from, not against the other.
+- **How to avoid it.** Add a build of the real merged base to the per-change checks.
+- **How I help.** On the trading platform, a separate build tests the actual merged staging base, because two individually green pull requests can still break together.
+
+### 4.7 Too much in flight
+
+- **What it looks like.** Many half-finished efforts, and agents resuming stale plans or starting competing ones.
+- **Why it happens.** Agents make starting cheap, so work multiplies faster than review capacity.
+- **How to avoid it.** Cap active work, park the rest with a written condition for resuming it, and audit plans for steps ticked without proof.
+- **How I help.** On the trading platform, one dashboard allows at most two feature efforts at a time, and everything else is parked with an explicit gate. A periodic closeout audit archives stale plans with a written reason. New agents read the dashboard first.
 
 ## 5. The ecosystem changes month to month
 
@@ -131,6 +145,6 @@ That is where JB Research Solutions helps. I follow the changes, test them again
 ## 6. How I help
 
 - Review your process and data rules, and set limits and owner gates before agents run.
-- Build the pipeline and keep it current as models change.
+- Build the pipeline, tests first, and keep it current as models change.
 
 [Plan your pipeline](/#contact)

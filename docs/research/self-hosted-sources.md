@@ -23,11 +23,14 @@
 | Ollama tool calling | https://docs.ollama.com/capabilities/tool-calling | yes |
 | Hermes per-profile models, ordered fallbacks (own setup) | setup-evolution.md (owner) | yes (owner source) |
 | Orchestrator changed four times in under a month; example setup facts | docs/research/setup-evolution.md | yes |
-| Private trading platform lanes and TDD flow | owner message 2026-12-15 (reference-build-workflows.md not present at write time) | owner statement |
+| Role boundaries: read-only scout, analyst, architect, engineer, independent verifier with evidence | reference-build-workflows.md §11 (owner evidence) | orchestrator spot-checked |
+| Risk label on each change; acceptance criteria become failing tests first | reference-build-workflows.md §6, §1 (owner evidence) | orchestrator spot-checked |
+| Scout is the natural first role to move in-house (low risk, high volume) | Author recommendation, supported by reference-build-workflows.md §11 (read-only role) | judgment, not a sourced fact |
 
 ## Open questions
 
 - Gap in frontier quality versus open-weight models on the owner's tasks is unmeasured; page says so.
+- Revision: reference-build examples now cite reference-build-workflows.md. "Scout is first role to move" is judgment; the claim that the scout cannot change anything rests on §11 (read-only recon).
 - Kimi K3.1 Pro license text not verified.
 - GLM-5.3-Flash license not verified.
 - vLLM tool-call-parser requirement not separately confirmed from fetched text.

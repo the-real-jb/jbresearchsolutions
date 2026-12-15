@@ -17,12 +17,23 @@ Checked 2026-12-15 by fetching each URL and reading the passage. "Owner" means t
 | Code is verifiable through automated tests; ground truth from the environment; stopping conditions (Dec 19, 2024) | Anthropic Engineering, Building effective agents | https://www.anthropic.com/engineering/building-effective-agents | yes |
 | TDD: write a test, write code until it passes, refactor; developed by Kent Beck late 1990s (page dated Dec 11, 2023) | Martin Fowler bliki, Test Driven Development | https://martinfowler.com/bliki/TestDrivenDevelopment.html | yes |
 | "Tests written after the code tend to describe what the code does" | General observation, not directly stated by Fowler | n/a | no (see Open questions) |
-| Most dated implementation plans in the private reference build include an explicit "write the failing test, confirm it fails" step | Owner (per owner instruction 2026-12-15) | n/a | owner experience; not independently verified by me |
+| Almost every implementation plan in the reference build has a failing-test step (9 of 10 recent plans; count not published) | owner-config-verification.md | docs/research/owner-config-verification.md | orchestrator verified |
 | Skill index fell from about 81,000 to about 1,800 tokens after setting aside about 1,350 skills (Aug 2026) | Owner | docs/research/setup-evolution.md | owner experience |
 | Orchestrator ran on four models Nov 20 to Dec 15, 2026; turn cap 150 to 60; loop hard stop on | Owner | docs/research/setup-evolution.md | owner experience |
 | Nov 2026 single agent; Dec 2026 four specialist profiles | Owner | docs/research/setup-evolution.md | owner experience |
-| Work stranded on local branches/worktrees; shared branch-promotion rules | Owner public case study | public/work/agentic-sdlc/index.html | yes (read in repo) |
-| Separate review pass; no agent approves its own release | Owner | AGENTS.md, CONTRIBUTING.md | yes (read in repo) |
+| Policy script shared by hooks, CI, agents (secret-scan, publishing, branch rules) | reference-build-workflows.md §4 (owner evidence) | docs/research/reference-build-workflows.md | orchestrator spot-checked |
+| Off-by-default flag for order placement; paper orders need explicit flag; live trading opt-in | reference-build-workflows.md §9, §10 (owner evidence) | same | orchestrator spot-checked |
+| QA agents read-only, report and never fix; verifier shows evidence; role boundaries | reference-build-workflows.md §11 (owner evidence) | same | orchestrator spot-checked |
+| Risk label low to critical on every change; risk drives review strictness | reference-build-workflows.md §6 (owner evidence) | same | orchestrator spot-checked |
+| Single canonical agent definitions, tested sync script into each tool | reference-build-workflows.md §8 (owner evidence) | same | orchestrator spot-checked |
+| Only reviewed PRs promote staging to production after full regression | reference-build-workflows.md §4 (owner evidence) | same | orchestrator spot-checked |
+| Test written first and shown failing; red and green runs recorded; checkbox ticked only with both; policy checkers tested the same way | reference-build-workflows.md §1 (owner evidence) | same | orchestrator spot-checked |
+| Binary acceptance criteria turned into dated checkbox plans | reference-build-workflows.md §2 (owner evidence) | same | orchestrator spot-checked |
+| Classifier decides docs-only vs code; treats agent-instruction files and generated diagrams as code; CI and agents call same script | reference-build-workflows.md §5 (owner evidence) | same | orchestrator spot-checked |
+| Separate merged-base build; smoke gate; full offline regression for production | reference-build-workflows.md §7 (owner evidence) | same | orchestrator spot-checked |
+| WIP limit of two, parked gates, dashboard first, closeout audit archives stale plans, resume unchecked steps | reference-build-workflows.md §2, §3 (owner evidence) | same | orchestrator spot-checked |
+| Pitfall 2.4 pilots stall in security review or procurement | Owner, phrased "in my experience" | n/a | owner experience, unsourced |
+| No agent approves its own release | Owner | AGENTS.md, CONTRIBUTING.md | yes (read in repo) |
 | Speed bounded by token budget; contracts/NDAs available; workflow not tied to models | Owner decisions | docs/plans/agentic-guides-series.md | yes |
 
 ## Open questions

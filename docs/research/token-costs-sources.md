@@ -19,7 +19,10 @@
 | Subagent: only final summary enters parent context | https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation | yes |
 | Skill index about 81,000 to about 1,800 tokens; about 1,350 skills set aside; settings (caps, thresholds, models, timeline) | docs/research/setup-evolution.md | yes (owner source) |
 | About 90 tools behind search tool; memory 3,200/1,375 chars; 5-minute cache; 50 calls per script; prune after about 24,000 tokens | task spec and setup-evolution.md (owner) | owner statement; 3,200 and 90 not in setup-evolution.md |
-| TDD flow and trading-platform lanes | owner message 2026-12-15 | owner statement |
+| Test-first flow; failing test as stop condition; red and green runs recorded; almost every plan | reference-build-workflows.md §1 (owner evidence); owner-config-verification.md | orchestrator spot-checked |
+| Risk level on every change sets review strictness | reference-build-workflows.md §6 (owner evidence) | orchestrator spot-checked |
+| Classifier treats agent-instruction files as code | reference-build-workflows.md §5 (owner evidence) | orchestrator spot-checked |
+| Read-only scout returns exact code facts (§11); "file and line" detail and "expensive models read those lines instead of searching" are the owner's task wording, not in the sanitized file | reference-build-workflows.md §11 (owner evidence) | partly sourced |
 
 ## Open questions
 
@@ -28,4 +31,4 @@
 - Hermes pruning-of-tool-output setting not found in public docs; described as owner setup only.
 - Anthropic 30 to 50 tool accuracy claim removed (not verified).
 - Hermes docs list skills index at about 3,000 tokens as an example; not a guaranteed figure.
-- reference-build-workflows.md missing at write time.
+- Revision: reference-build-workflows.md now used. Open: confirm "file and line" and "expensive models read those lines instead of searching" (owner wording; the sanitized file says only "exact code facts").
