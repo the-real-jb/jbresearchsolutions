@@ -10,7 +10,7 @@ const entries = [
 
 export default function PipelineRecord() {
   return (
-    <section id="record" className="journal-section pipeline-record-section" aria-labelledby="pipeline-record-title">
+    <section id="record" data-testid="record-section" className="journal-section pipeline-record-section" aria-labelledby="pipeline-record-title">
       <div className="journal-shell">
         <h2 id="pipeline-record-title">The pipeline documents itself.</h2>
         <p className="pipeline-lead">Every step leaves something a person or the next agent can check, so work survives a dropped session, a model switch or a new teammate.</p>
