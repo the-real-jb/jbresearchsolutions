@@ -83,10 +83,11 @@ Anchors in `main > section` order: `hero`, `pipeline`, `tailoring`, `record`, `w
 ## Plan
 
 - [x] Confirm base `origin/master` 708af7e in isolated worktree `.worktrees/sdlc-pipeline`.
-- [ ] Coder: implement sections 1–10 and update/add Playwright specs (owner of all `src/`, `public/journal.css`, `index.html`, `scripts/render-static-work.mjs`, `tests/` changes).
-- [ ] QA (separate agent, different model family): verify AC1–AC7 on the built preview, desktop and narrow, keyboard; public-safety review of copy and built assets.
-- [ ] Owner: approve DRAFT copy, merge.
+- [x] Coder: implement sections 1–10 and update/add Playwright specs. Commits ae5d7d1, f944ecf (fast-forwarded from the subagent branch). Coder receipt: `npm run test:ci` 47 Chromium + 8 artifact unit tests passed, 0 skips, Node 22.23.5.
+- [x] QA (separate agent, different model family): AC1–AC7 all PASS against f944ecf (claude-sonnet QA vs gpt coder). Own run: `npm run test:ci` exit 0, 47 Playwright passed, check:public passed (8 files). Probes: intro fits 1440×900 and 390×844; keyboard lane switching; noscript has all five stations; 0px overflow at 390; grep of dist/src/public for name, model/provider names and private project terms: no hits.
+  - Minor, open: page `<title>`/og:title/twitter:title still say "Release QA & AI Agent Evaluation" (needs owner copy; proposal "Agentic SDLC Pipelines | JB Research Solutions"). Lane change not announced to screen readers (add a polite live status line).
+- [ ] Owner: approve DRAFT copy and title, merge.
 
 ## Handoff
 
-Base 708af7e. Head, PR and verification receipts to be recorded here and in the PR. Follow-up: refresh `public/work/agentic-sdlc/` to the tailored-pipeline framing.
+Base 708af7e. Head f944ecf (implementation) plus this plan update. Not pushed; no PR yet. Next: fix the two minors after the owner picks a title, then push and open the PR listing all new copy as DRAFT. Follow-up: refresh `public/work/agentic-sdlc/` to the tailored-pipeline framing; link the model guide (`feat/model-delegation-guide`) from the homepage once both merge.
