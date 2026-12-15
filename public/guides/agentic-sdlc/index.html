@@ -43,7 +43,7 @@
 
     <section id="what-is-an-agent" data-testid="primer-what-is-an-agent" aria-labelledby="what-is-an-agent-title" tabindex="-1">
       <h2 id="what-is-an-agent-title">1. What an agent is</h2>
-      <p>An agent is an AI model that decides its own next steps and uses tools, such as a code editor or a test runner, to finish a task.</p>
+      <p>An agent is an artificial intelligence (AI) model that decides its own next steps and uses tools, such as a code editor or a test runner, to finish a task.</p>
       <p>A chatbot answers a question. An agent is given a goal, looks at a codebase, runs commands, reads the results and tries again. Anthropic's engineering team draws the line this way: <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">workflows</a> run the model through code paths you wrote in advance, while agents let the model direct its own process and tool use.</p>
       <p>Agents can do multi-step work that a single prompt cannot. They can also be confidently wrong, so what matters is the system around them: what they may touch, who checks their work, and who approves the result.</p>
       <p>Software development life cycle (SDLC) is the term for the whole chain: plan, build, test, review, release, maintain. "Agentic SDLC" means agents take defined jobs in that chain, under rules a human sets.</p>
@@ -62,7 +62,7 @@
       <p>An orchestration layer is the software that assigns work to agents, gives each the right context and collects what they return, so one agent is not doing everything in one long conversation.</p>
       <p>I use <a href="https://hermes-agent.nousresearch.com/docs" rel="noopener">Hermes Agent</a>, an open-source agent runtime. Three of its features do most of the work:</p>
       <ul>
-        <li><strong>Profiles.</strong> Each agent is a <a href="https://hermes-agent.nousresearch.com/docs/user-guide/profiles" rel="noopener">separate profile</a> with its own model, settings, persona file, memory and skills. A QA agent and a coding agent do not share a head.</li>
+        <li><strong>Profiles.</strong> Each agent is a <a href="https://hermes-agent.nousresearch.com/docs/user-guide/profiles" rel="noopener">separate profile</a> with its own model, settings, persona file, memory and skills. A quality assurance (QA) agent and a coding agent do not share a head.</li>
         <li><strong>Delegation.</strong> The orchestrating agent can <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation" rel="noopener">hand a task to a subagent</a>. The subagent starts with a fresh conversation, and only its final summary returns to the orchestrator.</li>
         <li><strong>Worktrees.</strong> A <a href="https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees" rel="noopener">git worktree</a> is a second checkout of the same repository. Giving each writing agent its own means parallel work does not collide.</li>
       </ul>
@@ -103,7 +103,7 @@
             <tr><th scope="row">Scout</th><td>Read-only reconnaissance of the codebase</td><td>Fast, low cost (GLM 5.3 Flash)</td><td>File lists and findings</td><td>Change files</td></tr>
             <tr><th scope="row">Analyst</th><td>Turns a request into requirements and acceptance criteria</td><td>Balanced (Claude Sonnet 5.5)</td><td>Spec and open questions</td><td>Decide scope changes</td></tr>
             <tr><th scope="row">Architect</th><td>Designs the approach and its trade-offs</td><td>Frontier (Claude Opus 5.5)</td><td>Design note and risks</td><td>Write production code</td></tr>
-            <tr><th scope="row">Designer</th><td>Interface and interaction design, accessibility</td><td>Balanced, strong with images</td><td>Layout and states</td><td>Ship UI untested at narrow widths</td></tr>
+            <tr><th scope="row">Designer</th><td>Interface and interaction design, accessibility</td><td>Balanced, strong with images</td><td>Layout and states</td><td>Ship an interface untested at narrow widths</td></tr>
             <tr><th scope="row">Coder</th><td>Implements the change in an isolated worktree</td><td>Code-specialized or balanced (GPT-6.2 Sol)</td><td>A branch and test results</td><td>Review or merge its own work</td></tr>
             <tr><th scope="row">QA</th><td>Verifies against the acceptance criteria</td><td>Balanced, different family from the coder (Claude Sonnet 5.5)</td><td>Pass or fail with evidence</td><td>Fix what it is judging</td></tr>
             <tr><th scope="row">Security reviewer</th><td>Looks for exposed secrets, weakened checks, risky permissions</td><td>Frontier, different family from the coder</td><td>Findings with severity</td><td>Waive a finding</td></tr>
@@ -188,25 +188,41 @@ You verify. You do not fix.
         <li><strong>Lanes by blast radius.</strong> Small fixes use the fast path and do not pay for an architect.</li>
       </ul>
       <p>None of this promises a specific saving. It keeps the work proportionate.</p>
+      <p>Full breakdown: <a href="/guides/token-costs/">where tokens go and how to cut them</a>. Hard limits are one kind of guardrail; the <a href="/guides/guardrails/">guardrails guide</a> covers the rest. None of this workflow is tied to these models or providers, and the <a href="/guides/self-hosted/">self-hosted guide</a> shows how to run it on your own hardware.</p>
+      <h3>How this setup has changed</h3>
+      <p>This is an example configuration (December 2026), and it has moved quickly. The history, from my own configuration backups:</p>
+      <ul>
+        <li><strong>August 2026.</strong> About 1,350 unused skills were set aside. The skill index in the system prompt fell from about 81,000 to about 1,800 tokens.</li>
+        <li><strong>November 20.</strong> One agent did everything, with no delegation. The orchestrator was Gemini 4 Carbon, with four fallbacks. The turn cap was 150, the loop hard stop was off, and compression started at 30% of the window. Housekeeping used Gemini 2.5 models and free-tier OpenCode Go models.</li>
+        <li><strong>December 1.</strong> The orchestrator became GPT-6.2 Sol, with four specialist profiles (analyst, architect, coder, QA). Compression moved to 50%, protecting the last 16 messages, and bulky tool output was pruned after about 24,000 tokens. The turn cap was still 150.</li>
+        <li><strong>December 7.</strong> The orchestrator became Gemini 4 Neon. The turn cap was cut to 60 and the loop hard stop was switched on.</li>
+        <li><strong>December 10.</strong> A trial of a model-map backend with a 250-iteration cap was not kept.</li>
+        <li><strong>December 15 (current).</strong> The orchestrator is Claude Opus 5.5, with five profiles (a scout was added), isolated git worktrees and an 80-iteration cap per subagent. Compression thresholds are set per model, with an earlier trigger for the most expensive ones. Housekeeping moved from free-tier models to paid small models.</li>
+      </ul>
+      <p>In under a month the orchestrator ran on four different models, loop hard stops went from off to on, and the turn cap went from 150 to 60. Expect this setup to keep changing as models and capabilities change.</p>
+      <p>That is where JB Research Solutions helps: keeping a client's pipeline current in an ecosystem that changes month to month.</p>
     </section>
 
     <section id="faq" data-testid="primer-faq" aria-labelledby="faq-title" tabindex="-1">
       <h2 id="faq-title">10. FAQ</h2>
+      <p>Short answer: agents work on your code under rules you set, a person approves every release, and the assessment settles the details below.</p>
       <h3>Does my code or data go to a model vendor?</h3>
-      <p>Agents send the text they are working on to the model provider you choose. Which providers, and what stays off limits, is set in the assessment, along with a repository check for secrets and personal data before any agent touches it.</p>
+      <p>Agents send the text they are working on to the model provider you choose. Which providers, and what stays off limits, is set in the assessment, along with a repository check for secrets and personal data before any agent touches it. Contracts and non-disclosure agreements (NDAs) are available where needed.</p>
       <h3>Which models do you use?</h3>
       <p>A mix by job, from several vendors, and including open-weight models where they fit. The <a href="/guides/model-routing/">model routing guide</a> shows current examples. Models change quickly, so the setup is designed to swap them.</p>
       <h3>How do you control cost?</h3>
       <p>With the methods in section 9 and the hard limits that go with them. I will not quote a price here; the assessment gives you a scoped figure.</p>
       <h3>Will it work with our stack?</h3>
-      <p>Agents work through git, a terminal and your existing test commands, so most mainstream stacks fit. The assessment checks yours: language, test coverage, CI and release process.</p>
+      <p>Agents work through git, a terminal and your existing test commands, so most mainstream stacks fit. The assessment checks yours: language, test coverage, continuous integration (CI) and release process.</p>
       <h3>How long does setup take?</h3>
-      <p>The Pipeline Assessment takes about two weeks for one team and one repository. Anything beyond that is scoped after the assessment.</p>
+      <p>The Pipeline Assessment takes about two weeks for one team and one repository. After that, delivery speed depends mainly on the token budget you are willing to spend, more than on calendar time. A larger budget allows more agents to work in parallel and stronger models on harder jobs.</p>
       <h3>What do we own afterwards?</h3>
       <p>The instruction files, profile definitions, specs, plans and documentation live in your repository and your accounts, in plain text. The agent runtime and the models are separate tools you can replace.</p>
       <div class="journal-actions">
         <a class="journal-button" href="/#contact">Plan your pipeline</a>
         <a class="journal-link" href="/guides/model-routing/">Model routing guide</a>
+        <a class="journal-link" href="/guides/pitfalls/">Common pitfalls</a>
+        <a class="journal-link" href="/guides/">All guides</a>
         <a class="journal-link" href="/#pipeline">The pipeline overview</a>
       </div>
     </section>
