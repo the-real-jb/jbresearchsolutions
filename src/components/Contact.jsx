@@ -97,7 +97,7 @@ const Contact = () => {
     <section id="contact" className="journal-section contact-section" aria-labelledby="contact-title">
       <div className="journal-shell contact-layout">
         <div>
-          <h2 id="contact-title">Let’s talk about your next release.</h2>
+          <h2 id="contact-title">Let’s design your pipeline.</h2>
           <p className="contact-deck">A short note is enough. Tell me what you’re shipping, which parts worry you, and when you need an answer. We can agree on scope before you send any sensitive material.</p>
           <dl className="contact-methods">
             {contactInfo.map(({ label, value, href }) => (
