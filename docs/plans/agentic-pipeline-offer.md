@@ -1,6 +1,6 @@
 # Agentic SDLC pipeline as the offer
 
-- Issue: pending (open one before the PR)
+- Issue: #32
 - Branch: `feat/sdlc-pipeline-showcase` from `origin/master` `708af7e`
 - Status: In progress
 
