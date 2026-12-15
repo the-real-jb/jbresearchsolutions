@@ -8,7 +8,7 @@ const columns = [
     'a record that writes itself.',
   ]],
   ['Tailored to you', [
-    'agent personas that know your domain (in the reference build, the analyst knows options mechanics and QA tests broker failure modes)',
+    'agent personas that know your domain',
     'model choices and fallbacks that fit your budget and data rules',
     'which checks gate which lane',
     'where the record lives (your tracker, your repo, your docs)',
