@@ -89,7 +89,7 @@ export default function WorkSample({ interactive = true }) {
     <section id="work" data-testid="selected-work-section" className="journal-section work-section" aria-labelledby="work-title">
       <div className="journal-shell">
         <header className="studio-section-head">
-          <h2 id="work-title">Evidence from the field</h2>
+          <h2 id="work-title">Evidence from the reference builds</h2>
           <p>What broke, what I changed, and what the checks actually proved.</p>
         </header>
         {interactive && <div className="case-tabs" ref={tabs} role="tablist" aria-label="Select a case" onKeyDown={onTabKey}>

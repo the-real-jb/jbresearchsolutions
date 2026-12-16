@@ -32,3 +32,8 @@ from-coolify/
 .agents/skills/portfolio-evidence/*
 !.agents/skills/portfolio-ui-architecture/SKILL.md
 !.agents/skills/portfolio-evidence/SKILL.md
+
+# Local agent worktrees, GCP agent scratch and macOS metadata
+.worktrees/
+gcp-agent/
+.DS_Store
