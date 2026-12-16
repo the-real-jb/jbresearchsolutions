@@ -48,6 +48,19 @@ const rules = [
   ['possible private credential', /-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]{20,}|(?:postgres(?:ql)?|redis|mongodb):\/\/[^\s<>]+:[^\s<>]+@/i],
 ];
 
+// Guides cite vendor and open-source docs, so two rules are narrowed there:
+// API-route and backend/frontend-route paths are checked with external link
+// targets removed, and only the owner's GitHub account counts as a repository
+// link. Local paths and credentials are checked on the full text, as for work pages.
+const externalHref = /href\s*=\s*(["'])https?:\/\/(?!(?:www\.)?jbresearchsolutions\.com[/"'])[^"']*\1/gi;
+const guideRules = [
+  ['raw explorer model', rules[0][1]],
+  ['implementation path or API route', /(?:file:\/\/|\/Users\/|\/home\/)/i],
+  ['implementation path or API route', /(?:\/api\/|(?:backend|frontend)\/routes\/)/i, text => text.replace(externalHref, 'href=""')],
+  ['direct GitHub repository URL', /https?:\/\/(?:www\.)?github\.com\/the-real-jb\/[\w.-]+/i],
+  ['possible private credential', rules[3][1]],
+];
+
 async function main(buildRoot) {
   const root = join(buildRoot, 'work');
   const guidesRoot = join(buildRoot, 'guides');
@@ -55,9 +68,11 @@ async function main(buildRoot) {
   let guideCount = 0;
   const problems = [];
 
-  async function scanText(path, rel) {
+  async function scanText(path, rel, ruleSet = rules) {
     const text = await readFile(path, 'utf8');
-    for (const [kind, pattern] of rules) if (pattern.test(text)) problems.push(rel + ': ' + kind);
+    const kinds = new Set();
+    for (const [kind, pattern, prepare] of ruleSet) if (pattern.test(prepare ? prepare(text) : text)) kinds.add(kind);
+    for (const kind of kinds) problems.push(rel + ': ' + kind);
   }
 
   async function walkWork(dir) {
@@ -83,7 +98,7 @@ async function main(buildRoot) {
         if (!entry.isFile()) problems.push(rel + ': unexpected artifact');
         else {
           guideCount++;
-          await scanText(path, rel);
+          await scanText(path, rel, guideRules);
         }
       }
     }
