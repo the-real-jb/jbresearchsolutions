@@ -1,6 +1,6 @@
 # Site redesign: Signal room design system across every page
 
-Status: plan, awaiting owner approval. No production code changed yet.
+Status: plan approved by the owner (2026-12-15), pending frontend-design review. No production code changed yet.
 Issue: #46.
 Branch: docs/site-redesign-plan (this plan only). Each slice below gets its own issue, branch and PR from current origin/master.
 Base: origin/master 8d383ec. PR #40 (agentic SDLC primer) is open and must merge first; its guide page is in scope for slice 6.
@@ -43,12 +43,12 @@ Tokens, named by role. Values are the mockup's starting point; slice 1 tunes the
 Rules:
 - Amber is reserved for the human: the approval promise, the human gate, the approve action. It never decorates.
 - Radius scale: 8 (inputs), 14 (cards, controls), 22 (frames and consoles), pill (buttons and tags only).
-- Type: Archivo (variable, width and weight axes) for display and body, self-hosted as WOFF2 with OFL license, Latin subset, `font-display: swap`. Martian Mono stays only for real code or captured artifacts. Bricolage Grotesque and Atkinson Hyperlegible Next are retired after slice 1 (owner can keep Atkinson for body; see Decisions).
+- Type (owner decision): Archivo (variable, width and weight axes) for display and headings; Atkinson Hyperlegible Next (already self-hosted) for body text. Archivo is self-hosted as WOFF2 with its OFL license, Latin subset, `font-display: swap`, preloaded. Martian Mono stays only for real code or captured artifacts. Bricolage Grotesque is retired in slice 1.
 - Heading scale: display 112/72/60 with tight width (wdth 70-74), section h2 60, h3 20 to 30. No more eight identical 60px headings on one page: each page gets one display heading and section headings below it.
 - No all-caps eyebrows, no middle-dot meta strings, no decorative monospace, no arrow-suffixed links.
 
 Components (shared, defined once in `journal.css`, used by the SPA and static pages):
-- Site header: wordmark with signal dot, nav "How it works, Portfolio, Guides", and a Contact button. `aria-current` on the active page or section.
+- Site header: wordmark with signal dot, nav "How it works, Work Portfolio, Guides", and a Contact button. `aria-current` on the active page or section.
 - Hero band: optional audience pill, display heading, lead, CTAs, optional promise strip; blueprint grid and glow background.
 - Seam: the labelled section divider (hairline, diamond end markers, centered pill label).
 - Closing band: angled edge with a mint line, lighter surface; used for contact and page endings.
@@ -60,7 +60,7 @@ Components (shared, defined once in `journal.css`, used by the SPA and static pa
 ## Information architecture
 
 - `/` Home (sells): hero, seam, concept demo, short engagement entry (three ways to start, one line each), closing contact band. Target at most about 4,500px at desktop and 650 words.
-- `/work/` Portfolio index (new, proves): case summaries in the record format, each linking to its case page; the repair progression and the architecture explorer are introduced here as artifacts, not embedded on Home.
+- `/work/` Work Portfolio index (new, proves; nav label "Work Portfolio"): case summaries in the record format, each linking to its case page; the repair progression and the architecture explorer are introduced here as artifacts, not embedded on Home.
 - `/work/<case>/` four existing case pages, restyled.
 - `/work/architecture-reference/explorer/` standalone explorer, aligned to the tokens.
 - `/guides/` and six guide pages plus the primer from #40, restyled.
@@ -96,7 +96,7 @@ Each slice: spec ACs in its plan section, failing test first, implementation, in
 ## Risks
 
 - One token file, every page. Slice 1 changes the look of all 14 routes at once. If a token fails contrast on one page's surface, that page regresses. Mitigation: per-route contrast walk and before/after screenshots in the slice 1 PR.
-- Fonts. Swapping three families for one changes text metrics everywhere: line breaks, heading wraps and layout shift. Mitigation: measure CLS with delayed font responses, check heading wraps at all widths, self-host so no third-party request is added (privacy and CSP).
+- Fonts. Replacing Bricolage Grotesque with Archivo for headings changes heading metrics everywhere: line breaks, heading wraps and layout shift. Mitigation: measure CLS with delayed font responses, check heading wraps at all widths, self-host so no third-party request is added (privacy and CSP).
 - Losing proof mid-way. If Home drops its work sections before the portfolio exists, the site has no proof. Mitigation: slice 3 (portfolio) merges before slice 4 (home).
 - Test churn. 16 Playwright spec files load the homepage. Deleting tests to get green would hide regressions. Mitigation: re-point, not delete; QA verifies each re-pointed test fails when its feature breaks.
 - Inbound links and SEO. Removing `#work` content from Home breaks old deep links and changes what search shows. Mitigation: AC9 link check, a kept `id="work"` landing element, meta updated with the hero.
@@ -105,9 +105,9 @@ Each slice: spec ACs in its plan section, failing test first, implementation, in
 - Merge conflicts. Slices touch the same CSS, `App.jsx`, the sitemap and the container smoke files. Mitigation: strict merge order, merge master into the next branch after each merge, union-resolve route lists, rerun the full suite.
 - In combination: #40 adds a guide page and changes the public-artifact check; #45 follows #40. Slice 1 should branch after #40 merges so the primer gets the new tokens from the start.
 
-## Decisions needed from the owner
+## Owner decisions on this plan (2026-12-15)
 
-1. Approve this plan and slice order.
-2. Font: Archivo for display and body (as in the mockup), or Archivo display with Atkinson Hyperlegible Next kept for body (stronger legibility track record, one more font file).
-3. Portfolio URL: `/work/` (recommended; case pages already live under it) or `/portfolio/` with redirects.
-4. Nav label for the portfolio: "Portfolio" (as in the mockup) or "Work".
+1. Plan and slice order approved, subject to a frontend-design review.
+2. Fonts: Archivo for display and headings, Atkinson Hyperlegible Next for body.
+3. Portfolio URL: `/work/`.
+4. Nav label: "Work Portfolio".
