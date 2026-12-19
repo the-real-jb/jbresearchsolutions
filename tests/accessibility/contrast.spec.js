@@ -9,15 +9,15 @@ function luminance(hex) {
 
 const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 
-test('Field Instrument palette meets WCAG contrast thresholds', async ({ page }) => {
-  const surfaces = ['surface-0', 'surface-1', 'surface-2', 'surface-3', 'surface-inset'];
+test('Signal room palette meets WCAG contrast thresholds', async ({ page }) => {
+  const surfaces = ['surface-0', 'surface-band', 'surface-1', 'surface-2'];
   const statuses = ['status-pass', 'status-fail', 'status-unverified'];
   const checks = [
     ...surfaces.flatMap(surface => [
       ...['text-1', 'text-2', 'text-3', 'accent', 'accent-strong', 'error-text', ...statuses].map(text => [text, surface, 4.5]),
       ...['focus-ring', 'control-edge'].map(edge => [edge, surface, 3]),
     ]),
-    ['on-accent', 'accent', 4.5], ['on-accent', 'accent-strong', 4.5],
+    ['on-accent', 'accent', 4.5], ['on-accent', 'accent-strong', 4.5], ['on-human', 'human', 4.5],
     ...statuses.flatMap(status => [[status, `${status}-bg`, 4.5], ['text-1', `${status}-bg`, 4.5]]),
   ];
   await page.goto('/');
@@ -29,6 +29,8 @@ test('Field Instrument palette meets WCAG contrast thresholds', async ({ page })
   // Resolve single token aliases, keeping the source palette in CSS.
   const resolve = name => colors[name].startsWith('var(--') ? resolve(colors[name].slice(6, -1)) : colors[name];
   for (const [a, b, threshold] of checks) {
+    expect(colors[a], `missing --${a}`).not.toBe('');
+    expect(colors[b], `missing --${b}`).not.toBe('');
     const contrast = ratio(luminance(resolve(a)), luminance(resolve(b)));
     expect.soft(contrast, `${a} on ${b}: ${contrast.toFixed(2)}:1`).toBeGreaterThanOrEqual(threshold);
   }

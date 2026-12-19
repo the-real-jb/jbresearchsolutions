@@ -1,5 +1,17 @@
 import { test, expect } from '@playwright/test';
 
+import { routes, visit } from './signal-room.js';
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`all published routes reflow at ${width}px`, async ({ page, request }) => {
+    for (const path of await routes(request)) {
+      await visit(page, path, width);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect.soft(overflow, path).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
 for (const width of [320, 390, 1440]) {
   test(`homepage text, targets and reflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
