@@ -6,15 +6,48 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <title>Architecture explorer | JB Research Solutions</title>
+<link rel="preload" href="/fonts/archivo-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face {
+font-family: 'Archivo';
+src: url('/fonts/archivo-latin-v1.woff2') format('woff2');
+font-weight: 700 780;
+font-display: swap;
+unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/body-v1.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/body-bold-v1.woff2') format('woff2');
+  font-weight: 700;
+  font-display: optional;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Archivo fallback';
+  src: local('Arial Bold');
+  font-weight: 700 780;
+  size-adjust: 84%;
+  ascent-override: 104.52%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
 *{box-sizing:border-box}
 :root{color-scheme:dark;--surface-0:#141814;--surface-1:#20261f;--surface-2:#2b332a;--text-1:#e8eae3;--text-2:#a8b2aa;--separator:#343e36;--control-edge:#7f8a81;--focus-ring:#e8eae3;--accent:#6fd3be;--radius-input:8px;--radius-control:14px;--radius-frame:22px}
-body{background:var(--surface-0);color:var(--text-1);margin:0;padding:clamp(.75rem,3vw,2rem);font:1rem/1.55 system-ui,sans-serif}
+body{background:var(--surface-0);color:var(--text-1);margin:0;padding:clamp(.75rem,3vw,2rem);font:400 1rem/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif}
 body[data-embed]{padding:.75rem}
 body[data-embed] main{max-width:900px}
 body[data-embed] .detail{margin-top:.5rem}
 main{max-width:1000px;margin:auto}
 h1,h2,p,figure{margin:0}
+h1,h2{font-family:Archivo,"Archivo fallback",system-ui,sans-serif}
 h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.2}
 h2{font-size:1.15rem}
 p,figcaption{color:var(--text-2)}
@@ -38,7 +71,7 @@ figcaption{font-weight:750;margin-bottom:.45rem}
 .viewport{overflow:auto;background:var(--surface-0);border-radius:var(--radius-input);margin-bottom:.5rem}
 svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 .node rect{fill:var(--surface-2);stroke:var(--control-edge);stroke-width:1.4}
-.node text{fill:var(--text-1);font:700 19px system-ui,sans-serif;pointer-events:none}
+.node text{fill:var(--text-1);font:700 19px Archivo,system-ui,sans-serif;pointer-events:none}
 .node:hover rect,.node:focus rect,.node[aria-pressed=true] rect{stroke:var(--accent);stroke-width:2.8}
 .node{cursor:pointer}
 .detail,.ledger{margin-top:.75rem}

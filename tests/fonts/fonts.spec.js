@@ -18,7 +18,8 @@ test('each public route uses only locally hosted Archivo and Atkinson for headin
       preloads: [...document.querySelectorAll('link[as=font]')].map(link => new URL(link.href).pathname),
     }));
     expect.soft(fonts.body, path).toMatch(/^"?Atkinson Hyperlegible Next/);
-    expect.soft(fonts.headings, path).toEqual([expect.stringMatching(/^"?Archivo[,"]/)]);
+    expect.soft(fonts.headings.length, path).toBeGreaterThan(0);
+    for (const headingFont of fonts.headings) expect.soft(headingFont, path).toMatch(/^"?Archivo[,"]/);
     expect.soft(fonts.loaded, path).toEqual(expect.arrayContaining(['Archivo', 'Atkinson Hyperlegible Next']));
     expect.soft(fonts.preloads, path).toContain('/fonts/archivo-latin-v1.woff2');
     expect.soft(fonts.retired, path).toBe(false);
@@ -27,6 +28,20 @@ test('each public route uses only locally hosted Archivo and Atkinson for headin
   const license = await request.get('/fonts/LICENSE-archivo.txt');
   expect(license.ok()).toBe(true);
   expect(await license.text()).toContain('SIL OPEN FONT LICENSE');
+});
+
+test('the desktop explorer loads fonts without changing its sandbox', async ({ page }) => {
+  await visit(page, '/', 1440);
+  const embed = page.getByTestId('architecture-explorer-frame');
+  await expect(embed).not.toHaveAttribute('sandbox', /allow-same-origin/);
+  await embed.scrollIntoViewIfNeeded();
+  const body = embed.contentFrame().locator('body');
+  await expect(embed.contentFrame().getByRole('heading', { name: 'Node inspector' })).toBeVisible();
+  const loaded = await body.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family.replaceAll('"', ''));
+  });
+  expect(loaded).toEqual(expect.arrayContaining(['Archivo', 'Atkinson Hyperlegible Next']));
 });
 
 test('Latin fonts are self-hosted and stay within the download and preload budgets', async ({ page }) => {

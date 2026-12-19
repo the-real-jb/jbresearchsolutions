@@ -46,7 +46,6 @@
         "@babel/parser": "^7.27.0",
         "@babel/traverse": "^7.27.0",
         "@babel/types": "^7.27.0",
-        "@fontsource-variable/bricolage-grotesque": "5.3.2",
         "@fontsource-variable/martian-mono": "5.3.1",
         "@fontsource/atkinson-hyperlegible-next": "5.3.1",
         "@playwright/test": "^1.60.0",
