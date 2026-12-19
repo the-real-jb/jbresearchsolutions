@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import { readdir, readFile, lstat } from 'node:fs/promises';
 import { isIPv4 } from 'node:net';
 import { join, relative, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 // SHA-256 of private project identifiers; keep plaintext out of the repo.
 export const PRIVATE_NAME_HASHES = new Set([
@@ -151,6 +152,12 @@ async function main(buildRoot) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main(resolve(process.argv[2] ?? 'dist'));
+try {
+  // Node can resolve symlinks in the module URL but leave them in argv[1].
+  if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+    await main(resolve(process.argv[2] ?? 'dist'));
+  }
+} catch (error) {
+  console.error('Public artifact check could not run: ' + (error.code ?? error.message));
+  process.exitCode = 1;
 }
