@@ -66,7 +66,8 @@
   --accent: #6fd3be;
   --accent-strong: #91e4d1;
   --human: #e0b252;
-  --agent-tint: rgb(111 211 190 / .14);
+  /* Keep text-3 above AA where the record lamp reaches full opacity. */
+  --agent-tint: rgb(111 211 190 / .09);
   --human-tint: rgb(224 178 82 / .14);
   --on-accent: #10130f;
   --on-human: #10130f;
@@ -232,7 +233,8 @@ a:not(.journal-button):focus-visible { border-radius: var(--radius-input); }
 .contact-methods a { text-decoration: underline; }
 .journal-form { min-width: 0; }
 .journal-form label { color: var(--text-1); }
-.journal-form button { width: 100%; }
+/* The submit label and its fill must change together during pending states. */
+.journal-form button { width: 100%; transition: none; }
 .contact-layout #contact-privacy { max-width: var(--measure-body); }
 .journal-input { background: var(--surface-2); color: var(--text-1); border: 1px solid var(--control-edge); border-radius: var(--radius-input); min-height: 44px; padding: .55rem .65rem; width: 100%; }
 .journal-input::placeholder { color: var(--text-3); opacity: 1; }

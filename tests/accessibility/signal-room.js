@@ -28,10 +28,10 @@ export async function interactiveStates(page, path, width, measure) {
       await measure('open mobile menu');
       await page.keyboard.press('Escape');
     }
-    for (const [selector, state] of [['.case-tabs button', 'work tab'], ['.pipeline-options input', 'lane'], ['.proof-toggle button:visible', 'proof toggle']]) {
+    for (const [selector, state] of [['.case-tabs button', 'work tab'], ['.pipeline-options input', 'lane']]) {
       const controls = page.locator(selector);
       const count = await controls.count();
-      if (state !== 'proof toggle') expect(count).toBeGreaterThan(1);
+      expect(count).toBeGreaterThan(1);
       for (let i = 0; i < count; i++) {
         const control = controls.nth(i);
         await control.hover();
@@ -40,6 +40,18 @@ export async function interactiveStates(page, path, width, measure) {
         if (state === 'lane') await expect(control).toBeChecked();
         else await expect(control).toHaveAttribute(state === 'work tab' ? 'aria-selected' : 'aria-pressed', 'true');
         await measure(`${state} ${i + 1} selected`);
+        const proof = page.locator('.proof-toggle button:visible');
+        if (state === 'work tab' && await proof.count()) {
+          for (const button of await proof.all()) {
+            await button.hover();
+            const record = button.locator('xpath=ancestor::article[contains(@class,"record")]');
+            await expect.poll(() => record.evaluate(el => getComputedStyle(el, '::before').opacity)).toBe('1');
+            await measure(`proof ${await button.textContent()} hover`);
+            await button.click();
+            await expect(button).toHaveAttribute('aria-pressed', 'true');
+            await measure(`proof ${await button.textContent()} selected`);
+          }
+        }
       }
     }
     const email = page.locator('#contact-email');
@@ -54,6 +66,25 @@ export async function interactiveStates(page, path, width, measure) {
     await email.fill('reader@example.test');
     await page.keyboard.press('Tab');
     await measure('form valid');
+    const form = page.getByTestId('contact-us-form');
+    await form.getByLabel('Name').fill('Test reader');
+    await form.getByLabel('Message').fill('A local test message.');
+    for (const success of [false, true]) {
+      const response = Promise.withResolvers();
+      await page.route('**/api/contact', async route => {
+        await response.promise;
+        await route.fulfill({ status: success ? 200 : 500, json: { success } });
+      }, { times: 1 });
+      try {
+        await page.getByRole('button', { name: 'Send message' }).click();
+        await expect(page.getByRole('button', { name: 'Sending...' })).toBeDisabled();
+        await measure('form pending');
+      } finally {
+        response.resolve();
+      }
+      await expect(page.getByText(success ? 'Message Sent!' : 'Failed to send message.', { exact: false }).first()).toBeVisible();
+      await measure(success ? 'form success' : 'form server error');
+    }
   }
   if (path === explorer) {
     const views = page.getByRole('group', { name: 'Progression view' }).getByRole('button');

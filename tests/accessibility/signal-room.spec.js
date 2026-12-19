@@ -2,6 +2,21 @@ import { test, expect } from '@playwright/test';
 import { auditPaint } from './signal-paint.js';
 import { explorer, interactiveStates, routes, visit } from './signal-room.js';
 
+function focusOutline() {
+  const node = document.activeElement;
+  if (!node || node.tagName === 'BODY') return null;
+  if (node.tagName === 'IFRAME') return 'frame';
+  const target = node.matches('.pipeline-options input') ? node.nextElementSibling : node;
+  const outline = getComputedStyle(target);
+  return { label: node.id || node.getAttribute('aria-label') || node.localName, width: parseFloat(outline.outlineWidth), style: outline.outlineStyle, color: outline.outlineColor };
+}
+
+function checkOutline(focus, path) {
+  expect.soft(focus.width, `${path}: ${focus.label}`).toBeGreaterThanOrEqual(2);
+  expect.soft(focus.style, `${path}: ${focus.label}`).toBe('solid');
+  expect.soft(focus.color, `${path}: ${focus.label}`).toBe('rgb(232, 234, 227)');
+}
+
 for (const width of [390, 1440]) {
   test(`visible text and control edges meet WCAG at ${width}px`, async ({ page, request }, info) => {
     const measurements = [];
@@ -34,20 +49,31 @@ for (const width of [390, 1440]) {
       let count = 0;
       for (; count < 200; count++) {
         await page.keyboard.press('Tab');
-        const focus = await page.evaluate(() => {
-          let node = document.activeElement;
-          while (node?.tagName === 'IFRAME') node = node.contentDocument?.activeElement;
-          if (!node || node.tagName === 'BODY') return null;
-          const target = node.matches('.pipeline-options input') ? node.nextElementSibling : node;
-          const outline = getComputedStyle(target);
-          return { label: node.id || node.getAttribute('aria-label') || node.localName, width: parseFloat(outline.outlineWidth), style: outline.outlineStyle };
-        });
+        const focus = await page.evaluate(focusOutline);
         if (!focus) break;
-        expect.soft(focus.width, `${path}: ${focus.label}`).toBeGreaterThanOrEqual(2);
-        expect.soft(focus.style, `${path}: ${focus.label}`).not.toBe('none');
+        if (focus === 'frame') {
+          const embed = page.frame({ url: /[?]embed=1/ });
+          if (embed) {
+            const inside = await embed.evaluate(focusOutline);
+            if (inside) checkOutline(inside, `${path} embedded explorer`);
+          }
+        } else {
+          checkOutline(focus, path);
+        }
       }
       expect(count, path).toBeGreaterThan(0);
       expect(count, path).toBeLessThan(200);
+      if (path === '/' && width < 768) {
+        const menu = page.getByRole('button', { name: 'Open navigation menu' });
+        await menu.press('Enter');
+        const links = page.locator('#mobile-nav').getByRole('link');
+        expect(await links.count()).toBeGreaterThan(0);
+        for (const link of await links.all()) {
+          await page.keyboard.press('Tab');
+          await expect(link).toBeFocused();
+          checkOutline(await page.evaluate(focusOutline), `${path} open mobile menu`);
+        }
+      }
     }
   });
 }
