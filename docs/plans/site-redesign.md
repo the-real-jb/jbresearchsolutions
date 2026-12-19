@@ -1,6 +1,6 @@
 # Site redesign: Signal room design system across every page
 
-Status: plan approved by the owner (2026-12-15). Frontend-design review returned APPROVE WITH CHANGES; the changes are folded in below (see "Design review changes"). Two styling questions from the review are open for the owner. No production code changed yet.
+Status: plan approved by the owner (2026-12-15). Frontend-design review returned APPROVE WITH CHANGES; the changes are folded in below (see "Design review changes"). Two styling questions from the review were decided on 2026-12-18 (see "Owner calls on the review questions"). No production code changed yet.
 Issue: #46.
 Branch: docs/site-redesign-plan (this plan only). Each slice below gets its own issue, branch and PR from current origin/master.
 Base: origin/master 8d383ec. PR #40 (agentic SDLC primer) is open and must merge first; its guide page is in scope for slice 6.
@@ -150,9 +150,11 @@ Demo and contact fixes for slice 4 (verified in the mockup source):
 - Use the real contact handler with pending, error and success states.
 - Name the real destinations for the placeholder nav and portfolio links.
 
-## Open owner questions from the review
+## Owner calls on the review questions (2026-12-18)
 
-These change the approved look, so they are the owner's call:
+The owner agreed with the review and delegated both calls to the orchestrator:
 
-1. Mint on generic actions. The review recommends keeping mint for agent signals only and giving the main CTA, focus ring and contact-step numbers a neutral treatment. The approved mockup uses a mint CTA. Recommendation: keep the mint primary CTA (it is the strongest action on the page and the owner liked it), and move only the focus ring and step numbers to neutral.
-2. Template tells. The review flags the mint word "actually" in the headline, the window-dot title bar, the background grid and glow, hover lifts and the audience pill as common template patterns. Recommendation: drop the window dots and limit the glow to the hero. Keep the grid, the pill and the mint "actually" unless the owner wants them gone.
+1. Mint on generic actions: the primary CTA stays mint. The focus ring and the contact-step numbers move to a neutral token (`--focus-ring` and the step markers use `--text-1` on `--surface-2`), and AC2 checks that the ring stays visible.
+2. Template tells: drop the window-dot title bar on the demo console, and keep the glow behind the hero only. Keep the blueprint grid, the audience pill and the mint "actually".
+
+These replace the open questions that were listed here.
