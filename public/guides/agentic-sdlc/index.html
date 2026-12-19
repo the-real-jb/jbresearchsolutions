@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12140f">
+  <meta name="color-scheme" content="dark">
+  <link rel="preload" href="/fonts/display-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <title>Agentic software delivery, explained | JB Research Solutions</title>
+  <meta name="description" content="A plain-language guide to AI agents, model choice, and how an agentic software team plans, builds, verifies, and controls costs while people approve releases.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/guides/agentic-sdlc/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <link rel="stylesheet" href="/guides/agentic-sdlc/primer.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/guides/agentic-sdlc/">
+  <meta property="og:title" content="Agentic software delivery, explained">
+  <meta property="og:description" content="A plain-language guide to AI agents, model choice, and how an agentic software team plans, builds, verifies, and controls costs while people approve releases.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page primer-page">
+  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">JB Research Solutions</a></nav></header>
+  <main><article>
+    <h1>Agentic software delivery, explained for people who run engineering teams</h1>
+    <p class="case-context">Last reviewed: December 2026</p>
+    <nav class="primer-toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#what-is-an-agent">What an agent is</a></li>
+        <li><a href="#models">Models: closed and open-weight</a></li>
+        <li><a href="#orchestration">What orchestration adds</a></li>
+        <li><a href="#request-to-release">From request to release</a></li>
+        <li><a href="#dev-team">A full agentic dev team</a></li>
+        <li><a href="#soul-md">SOUL.md: who the agent is</a></li>
+        <li><a href="#agents-md">AGENTS.md: repository rules</a></li>
+        <li><a href="#improvements">Improvements and limits</a></li>
+        <li><a href="#token-costs">Keeping token costs down</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ol>
+    </nav>
+
+    <section id="what-is-an-agent" aria-labelledby="what-is-an-agent-title" tabindex="-1">
+      <h2 id="what-is-an-agent-title">1. What an agent is</h2>
+      <p>An agent is an artificial intelligence (AI) model that decides its own next steps and uses tools, such as a code editor or a test runner, to finish a task.</p>
+      <p>A chatbot answers a question. An agent is given a goal, looks at a codebase, runs commands, reads the results and tries again. Anthropic's engineering team draws the line this way: <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">workflows</a> run the model through code paths you wrote in advance, while agents let the model direct its own process and tool use.</p>
+      <p>Agents can do multi-step work that a single prompt cannot. They can also be confidently wrong, so what matters is the system around them: what they may touch, who checks their work, and who approves the result.</p>
+      <p>Software development life cycle (SDLC) is the term for the whole chain: plan, build, test, review, release, maintain. "Agentic SDLC" means agents take defined jobs in that chain, under rules a human sets.</p>
+    </section>
+
+    <section id="models" aria-labelledby="models-title" tabindex="-1">
+      <h2 id="models-title">2. Models: closed, open-weight, and why you mix them</h2>
+      <p>A model is the trained AI engine behind an agent, and you do not have to use one model for everything.</p>
+      <p>Most well-known models are <em>closed</em>: you reach them through a vendor's service and cannot download them. An <em>open-weight</em> model is one whose trained parameters (the "weights") are published, so you or a hosting provider can run it. The Open Source Initiative <a href="https://opensource.org/ai/open-weights" rel="noopener">explains the difference</a>: open weights are not the same as fully open source AI, because the training data and code are usually not included.</p>
+      <p>Why mix them? Jobs differ. Reading a repository to answer "where is this function used?" is cheap work. Designing a change that touches billing is not. Using a small, fast model for the first and a frontier model (one of the most capable models available) for the second costs less than using the biggest model for both. Open-weight models are often a good fit for the cheap, high-volume jobs, and some run on infrastructure you control.</p>
+      <p>Providers also fail, throttle or retire models. A setup that <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers" rel="noopener">names fallback providers</a> in order keeps work moving when the first choice is unavailable. The <a href="/guides/model-routing/">model routing guide</a> lists current models by job.</p>
+    </section>
+
+    <section id="orchestration" aria-labelledby="orchestration-title" tabindex="-1">
+      <h2 id="orchestration-title">3. What an orchestration layer adds to the SDLC</h2>
+      <p>An orchestration layer is the software that assigns work to agents, gives each the right context and collects what they return, so one agent is not doing everything in one long conversation.</p>
+      <p>I use <a href="https://hermes-agent.nousresearch.com/docs" rel="noopener">Hermes Agent</a>, an open-source agent runtime. Three of its features do most of the work:</p>
+      <ul>
+        <li><strong>Profiles.</strong> Each agent is a <a href="https://hermes-agent.nousresearch.com/docs/user-guide/profiles" rel="noopener">separate profile</a> with its own model, settings, persona file, memory and skills. A quality assurance (QA) agent and a coding agent do not share a head.</li>
+        <li><strong>Delegation.</strong> The orchestrating agent can <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation" rel="noopener">hand a task to a subagent</a>. The subagent starts with a fresh conversation, and only its final summary returns to the orchestrator.</li>
+        <li><strong>Worktrees.</strong> Git tracks changes to files over time. A <a href="https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees" rel="noopener">git worktree</a> is a second checkout of the same repository. Giving each writing agent its own means parallel work does not collide.</li>
+      </ul>
+      <p>For the SDLC this means small, scoped jobs, evidence returned from each job, and parallel work where tasks do not depend on each other. The pipeline is set up once and then refined continuously, as <a href="#iterate-on-the-process">section 4</a> explains.</p>
+    </section>
+
+    <section id="request-to-release" aria-labelledby="request-to-release-title" tabindex="-1">
+      <h2 id="request-to-release-title">4. From request to release: how a feature moves through the team</h2>
+      <p>A request becomes a release by passing through a fixed set of steps, and at the end a person decides.</p>
+      <p>This conversation shows how I requested this primer and how the work was assigned. A private full-stack trading platform, where a wrong fill or a stale quote costs real money, shows the test-first and release steps.</p>
+      <h3>This primer: from request to delegation</h3>
+      <ol class="lifecycle-steps">
+        <li><strong>Intake.</strong> I told the orchestrator, in plain language, what I wanted.</li>
+        <li><strong>Read and ask.</strong> The orchestrator read the repository and its rules, then asked clarifying questions before writing anything.</li>
+        <li><strong>Spec with binary acceptance criteria.</strong> The analyst profile wrote a specification whose acceptance criteria are pass or fail statements, such as "every section opens with a one-sentence answer", and it was committed, so the plan lives in the repository and not in chat.</li>
+        <li class="primer-decision"><strong>Decision point: which lane, which profile.</strong> The orchestrator classified the request as trivial, routine, moderate, complex or critical. It then picked one of three lanes: <em>fast path</em> for small, reversible fixes, <em>standard</em> for ordinary features, <em>high-risk</em> for work that touches security, money or data. The lane decides which profiles join. A typo skips the architect. A payment change gets everyone.</li>
+      </ol>
+      <h3>The trading platform: from first test to release</h3>
+      <ol class="lifecycle-steps" start="5">
+        <li><strong>Tests first, run to confirm they fail (red).</strong> Tests are written from the acceptance criteria and run before any feature code exists. They must fail. A test that was never seen failing proves nothing.</li>
+        <li><strong>Build until the tests pass (green).</strong> The coder profile works in an isolated worktree until those tests pass.</li>
+        <li><strong>Independent QA.</strong> A QA profile on a model from a different family than the coder's validates the change against the criteria, including degraded paths such as a lost connection or a stale quote, so the same blind spot is less likely to pass its own work.</li>
+        <li><strong>Owner approval.</strong> The flow stops. Nothing is released until I approve.</li>
+        <li><strong>Promotion through a staging branch.</strong> Approved work merges to a staging integration branch first, then moves to production.</li>
+      </ol>
+      <p>In the trading platform, each plan records the red run and the green run as receipts, and a checkbox is ticked only when both are on record. The same habit tests the checking scripts themselves: run the checker against a scratch fixture, show it failing before the fix and passing after. Changes integrate on a staging branch that deploys to a staging environment. Only reviewed pull requests (proposals to merge code changes) move staging to production, and only after the full regression gate (tests that must pass to show existing behavior still works). The general technique has a name, <a href="https://martinfowler.com/bliki/TestDrivenDevelopment.html" rel="noopener">test-driven development</a>: write a test, write the code until it passes, then tidy.</p>
+      <p>The same pattern applies to an uploaded specification: parse, classify, delegate, collect evidence, stop at the gate.</p>
+      <h3 id="iterate-on-the-process">Iterate on the process, not just the code</h3>
+      <p>The pipeline itself is tuned after every few features, and small tweaks are expected.</p>
+      <ul>
+        <li>Review what each feature cost and where agents stalled or got stuck.</li>
+        <li>Adjust lanes, gates, model routing, persona rules and caps based on that.</li>
+        <li>Change one thing at a time and keep what the evidence supports.</li>
+        <li>Treat the process documents (AGENTS.md, plans, the active-work dashboard) as living files the agents update.</li>
+      </ul>
+      <p>My own setup shows it: one agent became five specialist profiles, the turn cap went from 150 to 60, the loop hard stop was switched on, compression moved to per-model thresholds, and a trial of a model-map backend with a 250-iteration cap was dropped. The dates are in the <a href="#token-costs">setup history in section 9</a>.</p>
+    </section>
+
+    <section id="dev-team" aria-labelledby="dev-team-title" tabindex="-1">
+      <h2 id="dev-team-title">5. A full agentic dev team</h2>
+      <p>A full team gives each stage of delivery its own agent, with a model matched to the job and a human gate at the end.</p>
+      <p>This is a hypothetical team, not a claim that every project needs ten profiles. Most teams start with three or four. Model names are examples from the <a href="/guides/model-routing/">model catalog</a> as of December 2026 and will change.</p>
+      <p class="primer-table-hint">Scroll sideways to see all five columns.</p>
+      <div class="primer-table-region" role="region" tabindex="0" aria-label="Team roles, scroll horizontally on narrow screens">
+        <table>
+          <caption>Roles in a hypothetical agentic dev team</caption>
+          <thead>
+            <tr><th scope="col">Role</th><th scope="col">Job</th><th scope="col">Model tier (example)</th><th scope="col">Hands off</th><th scope="col">Never alone</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Orchestrator</th><td>Reads the request, classifies risk, picks the lane, delegates, tracks evidence</td><td>Frontier (Claude Opus 5.5)</td><td>Briefs to each profile; status to the owner</td><td>Approve its own release</td></tr>
+            <tr><th scope="row">Scout</th><td>Read-only reconnaissance of the codebase</td><td>Fast, low cost (GLM 5.3 Flash)</td><td>File lists and findings</td><td>Change files</td></tr>
+            <tr><th scope="row">Analyst</th><td>Turns a request into requirements and acceptance criteria</td><td>Balanced (Claude Sonnet 5.5)</td><td>Spec and open questions</td><td>Decide scope changes</td></tr>
+            <tr><th scope="row">Architect</th><td>Designs the approach and its trade-offs</td><td>Frontier (Claude Opus 5.5)</td><td>Design note and risks</td><td>Write production code</td></tr>
+            <tr><th scope="row">Designer</th><td>Interface and interaction design, accessibility</td><td>Balanced, strong with images</td><td>Layout and states</td><td>Ship an interface untested at narrow widths</td></tr>
+            <tr><th scope="row">Coder</th><td>Implements the change in an isolated worktree</td><td>Code-specialized or balanced (GPT-6.2 Sol)</td><td>A branch and test results</td><td>Review or merge its own work</td></tr>
+            <tr><th scope="row">QA</th><td>Verifies against the acceptance criteria</td><td>Balanced, different family from the coder (Claude Sonnet 5.5)</td><td>Pass or fail with evidence</td><td>Fix what it is judging</td></tr>
+            <tr><th scope="row">Security reviewer</th><td>Looks for exposed secrets, weakened checks, risky permissions</td><td>Frontier, different family from the coder</td><td>Findings with severity</td><td>Waive a finding</td></tr>
+            <tr><th scope="row">Docs</th><td>Updates guides, changelog and handoff notes</td><td>Balanced (Claude Sonnet 5.5)</td><td>Updated documents</td><td>Invent claims it cannot source</td></tr>
+            <tr><th scope="row">Release manager</th><td>Confirms gates passed, prepares the release</td><td>Fast or balanced</td><td>Release checklist</td><td>Deploy without the owner</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The common rule: no profile approves its own work, and a person owns merge and release.</p>
+    </section>
+
+    <section id="soul-md" aria-labelledby="soul-md-title" tabindex="-1">
+      <h2 id="soul-md-title">6. SOUL.md: who the agent is</h2>
+      <p>A SOUL.md file is the short document that tells one agent who it is and how it should behave, every session.</p>
+      <p>In Hermes, <code>SOUL.md</code> is the agent's <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/personality" rel="noopener">primary identity</a>. It sits first in the system prompt and belongs to one profile, so a QA agent can be skeptical and a documentation agent can be plain-spoken. It is subordinate to the system, safety and project rules.</p>
+      <p><strong>What goes in:</strong> tone, directness, how to handle uncertainty and disagreement, what to push back on, what to avoid.</p>
+      <p><strong>What does not:</strong> repository conventions, file paths, one-off workflow details. Those belong in AGENTS.md (next section). And a persona is not a permission system: Hermes <a href="https://hermes-agent.nousresearch.com/docs/user-guide/profiles" rel="noopener">says plainly</a> that SOUL.md can guide the model but does not enforce a workspace boundary. Real limits come from tool access, sandboxing and review gates.</p>
+      <p>An illustrative excerpt for a hypothetical QA profile:</p>
+      <pre><code># QA reviewer
+
+You verify. You do not fix.
+
+- Judge the change only against its written acceptance criteria.
+- Say pass or fail for each criterion, with the command and output that show it.
+- If you cannot verify something, say so. Do not infer a pass.
+- Flag weakened tests or skipped checks, even if everything is green.
+- Short sentences. No praise. No hedging that hides a failure.</code></pre>
+    </section>
+
+    <section id="agents-md" aria-labelledby="agents-md-title" tabindex="-1">
+      <h2 id="agents-md-title">7. AGENTS.md: the rules of the repository</h2>
+      <p>AGENTS.md is a plain text file in your repository that tells any coding agent how to work there.</p>
+      <p>The <a href="https://agents.md/" rel="noopener">agents.md</a> project describes it as a "README for agents": the build steps, test commands and conventions that would clutter a human README. It is plain Markdown with no required fields and is read by many tools. Hermes loads it as <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files" rel="noopener">project context</a>, and subagents working in that repository get the same file.</p>
+      <p>Where SOUL.md is the agent's character, AGENTS.md is the house rules. Good content is workflow, verification, gates and privacy rules. Lines modelled on this repository's own public file:</p>
+      <ul>
+        <li>Work on a short-lived branch off the current main branch.</li>
+        <li>Complete the public release check before every push.</li>
+        <li>Keep work in small, reviewable slices. A separate reviewer checks scope, privacy and tests.</li>
+        <li>No agent may approve its own release, merge to the main branch, change deployment settings or secrets, or send live test mail without explicit authorization.</li>
+        <li>Record the commit, commands, outcomes and any skipped checks. A local skip does not waive a release gate.</li>
+        <li>When unsure, treat the decision as the owner's.</li>
+      </ul>
+      <p>Keep it current. A stale instruction file is worse than none.</p>
+    </section>
+
+    <section id="improvements" aria-labelledby="improvements-title" tabindex="-1">
+      <h2 id="improvements-title">8. What an agentic team improves, and what it does not</h2>
+      <p>Used well, agents make delivery more traceable and more repeatable; they do not replace the owner's judgment.</p>
+      <h3>Improvements you can inspect:</h3>
+      <ul>
+        <li><strong>"Done" is defined before code exists.</strong> Acceptance criteria and the tests derived from them come first, and the tests are seen failing before the build starts. A green run then means something.</li>
+        <li><strong>Requirements traceability.</strong> Each acceptance criterion is a line in a spec, and each check points back to one.</li>
+        <li><strong>Independent verification.</strong> The author and the verifier are different profiles, on different model families. On the trading platform the agents that test the code are declared read-only: they report findings and never fix the code themselves.</li>
+        <li><strong>A written decision record.</strong> Decisions land in the plan or pull request, not in a chat that disappears.</li>
+        <li><strong>Parallel work.</strong> Research, build and documentation can run side by side in separate worktrees.</li>
+        <li><strong>Consistent release gates.</strong> The same checklist runs for every change, regardless of who is tired. On the trading platform, one policy script, pinned by its own tests, is called by git hooks, continuous integration (CI) and agents alike, so all three enforce the same branch-protection, publishing and secret-scan rules.</li>
+        <li><strong>Merged-base builds.</strong> The trading platform also builds the actual merged staging base, because two changes that each pass on their own can still break together.</li>
+        <li><strong>Off by default for anything that places orders.</strong> Features that can spend money or place orders ship behind an operator-enabled flag that is off by default.</li>
+        <li><strong>Faster recovery from failed checks.</strong> An agent can read the failing output, propose a bounded repair and rerun the affected tests, then escalate if it stays unclear.</li>
+        <li><strong>The process improves too.</strong> The pipeline is reviewed and adjusted as features ship, so lanes, caps and rules get better with use.</li>
+        <li><strong>Documentation that stays current.</strong> A docs profile updates guides in the same change as the code.</li>
+      </ul>
+      <h3>Honest limits:</h3>
+      <ul>
+        <li>Agents do not replace owner judgment. Scope, public claims and release stay with a person.</li>
+        <li>They need good tests. A weak test suite turns "green" into a false comfort.</li>
+        <li>They can be confidently wrong. That is why verification is a separate step.</li>
+        <li>Cost needs managing, which is the next section.</li>
+      </ul>
+    </section>
+
+    <section id="token-costs" aria-labelledby="token-costs-title" tabindex="-1">
+      <h2 id="token-costs-title">9. Keeping token costs down without starving the work</h2>
+      <p>You control cost by sending each model only what it needs and using expensive models only where they pay off.</p>
+      <p>A <em>token</em> is the unit a model reads and bills by, roughly a short piece of a word. A <em>context window</em> is the model's working memory for one conversation: everything it can see at once, including its own replies. Anthropic <a href="https://docs.anthropic.com/en/docs/build-with-claude/context-windows" rel="noopener">notes</a> that more context is not automatically better, because accuracy and recall can degrade as the window fills. So trimming context saves money and protects quality.</p>
+      <p>Methods, with an example configuration (December 2026):</p>
+      <ul>
+        <li><strong>Route by job.</strong> A fast, low-cost model does read-only reconnaissance. Balanced models write requirements and verify. A frontier model orchestrates and designs. A code-specialized model implements. The reviewer comes from a different family than the author. Each profile has its own default model and an ordered list of <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers" rel="noopener">fallbacks</a>.</li>
+        <li><strong>Cheap models for housekeeping.</strong> Hermes has <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models" rel="noopener">separate model slots</a> for side jobs: compression summaries, approvals, session titles and image reading. A small model does that clerical work.</li>
+        <li><strong>Context compression.</strong> When a conversation reaches a set share of the window, older turns are <a href="https://hermes-agent.nousresearch.com/docs/developer-guide/context-compression-and-caching" rel="noopener">summarized</a> and the recent turns stay. In the example, compression starts at 50% of the window by default, lower for the most expensive models, and keeps the first 3 and last 16 messages.</li>
+        <li><strong>Pruning bulky tool output.</strong> Long terminal dumps and file reads are <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration" rel="noopener">pruned</a> once they pile up, with a pointer so the full text can be re-read. In the example, results over 8,000 characters are pruned after about 24,000 tokens accumulate.</li>
+        <li><strong>Prompt caching.</strong> Providers charge less for a repeated prompt prefix that is <a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" rel="noopener">cached</a> for a short time. The example uses a five-minute lifetime.</li>
+        <li><strong>Small handoffs.</strong> Agents pass a short state file and file paths, not chat transcripts. Subagents return summaries, so their long tool output never enters the orchestrator's window.</li>
+        <li><strong>Memory and skills kept small.</strong> Hermes keeps <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/memory" rel="noopener">bounded memory</a> and loads <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills" rel="noopener">skills</a> only when relevant. In the example, the skill list in the system prompt fell from about 81,000 tokens to about 1,800 by setting aside unused skills.</li>
+        <li><strong>Hard limits.</strong> My configuration caps <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration#iteration-budget" rel="noopener">subagent iterations at 80 and orchestrator turns at 60</a> and <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration#code-execution" rel="noopener">sandbox tool calls at 50 per run</a>; its <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration#tool-loop-guardrails" rel="noopener">loop guard</a> warns after two identical failures and blocks that repeated call after four.</li>
+        <li><strong>Lanes by blast radius.</strong> Small fixes use the fast path and do not pay for an architect.</li>
+      </ul>
+      <p>None of this promises a specific saving. It keeps the work proportionate.</p>
+      <p>Full breakdown: <a href="/guides/token-costs/">where tokens go and how to cut them</a>. Hard limits are one kind of guardrail; the <a href="/guides/guardrails/">guardrails guide</a> covers the rest. None of this workflow is tied to these models or providers, and the <a href="/guides/self-hosted/">self-hosted guide</a> shows how to run it on your own hardware.</p>
+      <h3>How this setup has changed</h3>
+      <p>This is an example configuration (December 2026), and it has moved quickly. The history, from my own configuration backups:</p>
+      <ul>
+        <li><strong>August 2026.</strong> About 1,350 unused skills were set aside. The skill index in the system prompt fell from about 81,000 to about 1,800 tokens.</li>
+        <li><strong>November 20.</strong> One agent did everything, with no delegation. The orchestrator was Gemini 4 Carbon, with four fallbacks. The turn cap was 150, the loop hard stop was off, and compression started at 30% of the window. Housekeeping used Gemini 2.5 models and free-tier OpenCode Go models.</li>
+        <li><strong>December 1.</strong> The orchestrator became GPT-6.2 Sol, with four specialist profiles (analyst, architect, coder, QA). Compression moved to 50%, protecting the last 16 messages, and bulky tool output was pruned after about 24,000 tokens. The turn cap was still 150.</li>
+        <li><strong>December 7.</strong> The orchestrator became Gemini 4 Neon. The turn cap was cut to 60 and the loop hard stop was switched on.</li>
+        <li><strong>December 10.</strong> A trial of a model-map backend with a 250-iteration cap was not kept.</li>
+        <li><strong>December 15 (current).</strong> The orchestrator is Claude Opus 5.5, with five profiles (a scout was added), isolated git worktrees and an 80-iteration cap per subagent. Compression thresholds are set per model, with an earlier trigger for the most expensive ones. Housekeeping moved from free-tier models to paid small models.</li>
+      </ul>
+      <p>In under a month the orchestrator ran on four different models, loop hard stops went from off to on, and the turn cap went from 150 to 60. Expect this setup to keep changing as models and capabilities change.</p>
+      <p>That is where JB Research Solutions helps: keeping a client's pipeline current in an ecosystem that changes month to month.</p>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title" tabindex="-1">
+      <h2 id="faq-title">10. FAQ</h2>
+      <p>Short answer: agents work on your code under rules you set, and a person approves every release. The Pipeline Assessment is a fixed-scope review of one team's SDLC and one repository; it takes about two weeks and ends in a written pipeline blueprint.</p>
+      <h3>Does my code or data go to a model vendor?</h3>
+      <p>Agents send the text they are working on to the model provider you choose. Which providers, and what stays off limits, is set in the assessment, along with a repository check for secrets and personal data before any agent touches it. Contracts and non-disclosure agreements (NDAs) are available where needed.</p>
+      <h3>Which models do you use?</h3>
+      <p>A mix by job, from several vendors, and including open-weight models where they fit. The <a href="/guides/model-routing/">model routing guide</a> shows current examples. Models change quickly, so the setup is designed to swap them.</p>
+      <h3>How do you control cost?</h3>
+      <p>With the methods in section 9 and the hard limits that go with them. I will not quote a price here; the assessment gives you a scoped figure.</p>
+      <h3>Will it work with our stack?</h3>
+      <p>Agents work through git, a terminal and your existing test commands, so most mainstream stacks fit. The assessment checks yours: language, test coverage, continuous integration (CI) and release process.</p>
+      <h3>How long does setup take?</h3>
+      <p>The Pipeline Assessment takes about two weeks for one team and one repository. After that, delivery speed depends mainly on the token budget you are willing to spend, more than on calendar time. A larger budget allows more agents to work in parallel and stronger models on harder jobs.</p>
+      <h3>Will the process change after setup?</h3>
+      <p>Yes. Expect tweaks, especially whenever models change. That ongoing tuning is part of how I help.</p>
+      <h3>What do we own afterwards?</h3>
+      <p>The instruction files, profile definitions, specs, plans and documentation live in your repository and your accounts, in plain text. The agent runtime and the models are separate tools you can replace.</p>
+      <div class="journal-actions">
+        <a class="journal-button" href="/#contact">Plan your pipeline</a>
+        <a class="journal-link" href="/guides/model-routing/">Model routing guide</a>
+        <a class="journal-link" href="/guides/risks/">Risks</a>
+        <a class="journal-link" href="/guides/">All guides</a>
+        <a class="journal-link" href="/#pipeline">The pipeline overview</a>
+      </div>
+    </section>
+  </article></main>
+</body>
+</html>
