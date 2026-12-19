@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 145">
-  <rect width="320" height="145" fill="#0f110d"/>
-  <g fill="none" stroke="#7d8670" stroke-width="1">
+  <rect width="320" height="145" fill="#141814"/>
+  <g fill="none" stroke="#7f8a81" stroke-width="1">
     <path d="M53 23H267M53 72H267M53 122H267"/>
   </g>
-  <g fill="none" stroke="#bdb8a8" stroke-width="2.5">
+  <g fill="none" stroke="#a8b2aa" stroke-width="2.5">
     <path d="M53 23C149 23 154 122 267 122"/>
     <path d="M53 122C148 122 151 23 267 23"/>
     <path d="M53 72C125 6 194 9 267 72"/>
     <path d="M53 72C161 147 215 114 267 72"/>
     <path d="M53 122C125 72 192 50 267 72" stroke-dasharray="5 5"/>
   </g>
-  <g fill="#bdb8a8">
+  <g fill="#a8b2aa">
     <circle cx="53" cy="23" r="5"/><circle cx="53" cy="72" r="5"/><circle cx="53" cy="122" r="5"/>
     <circle cx="267" cy="23" r="5"/><circle cx="267" cy="72" r="5"/><circle cx="267" cy="122" r="5"/>
   </g>

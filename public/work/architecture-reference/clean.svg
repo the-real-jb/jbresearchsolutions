@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 145">
-  <rect width="320" height="145" fill="#0f110d"/>
+  <rect width="320" height="145" fill="#141814"/>
   <g fill="none" stroke="#6fd3be" stroke-width="2.5">
     <path d="M53 23H267M53 72H267M53 122H267"/>
   </g>
@@ -7,7 +7,7 @@
     <circle cx="53" cy="23" r="5"/><circle cx="53" cy="72" r="5"/><circle cx="53" cy="122" r="5"/>
     <circle cx="267" cy="23" r="5"/><circle cx="267" cy="72" r="5"/><circle cx="267" cy="122" r="5"/>
   </g>
-  <g fill="#0f110d" stroke="#6fd3be" stroke-width="2.5">
+  <g fill="#141814" stroke="#6fd3be" stroke-width="2.5">
     <rect x="154" y="17" width="12" height="12" rx="2"/><rect x="154" y="66" width="12" height="12" rx="2"/><rect x="154" y="116" width="12" height="12" rx="2"/>
   </g>
 </svg>

@@ -17,7 +17,7 @@
 .guide-table-region caption { padding: .75rem 1rem; text-align: left; color: var(--text-2); }
 .guide-table-region :is(th, td) { padding: .75rem 1rem; text-align: left; vertical-align: top; border-top: 1px solid var(--separator); }
 .guide-table-region :is(thead, th[scope="rowgroup"]) { background: var(--surface-2); }
-.guide-table-region tbody tr:target { background: var(--surface-3); }
+.guide-table-region tbody tr:target { background: var(--surface-2); }
 .guide-table-region tbody td { color: var(--text-2); }
 .guide-table-region tbody th { min-width: 10rem; }
 .model-guide code { font: var(--text-sm)/var(--lh-sm) var(--font-code); overflow-wrap: anywhere; }
