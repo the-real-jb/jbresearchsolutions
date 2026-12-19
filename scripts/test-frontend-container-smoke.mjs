@@ -17,6 +17,7 @@ const routes = new Map([
   ['/guides/self-hosted/', 'id="how-i-help"'],
   ['/guides/token-costs/', 'id="how-i-help"'],
   ['/guides/model-routing/', 'Which model for which job'],
+  ['/guides/agentic-sdlc/', 'id="what-is-an-agent"'],
   ['/robots.txt', 'Sitemap:'],
   ['/sitemap.xml', '/work/architecture-reference/explorer/\n/guides/model-routing/'],
 ]);

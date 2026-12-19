@@ -14,7 +14,8 @@
         "check:model-guide": "node scripts/render-model-guide.mjs --check",
         "pretest:ci": "npm run check:model-guide && npm run test:public-check && npm run test:container:script && npm run build && npm run check:public",
         "test:ci": "playwright test --config playwright.preview.config.js",
-        "test:container:script": "node --test scripts/test-frontend-container-smoke.mjs",
+        "test:container:script": "node --test scripts/test-frontend-container-smoke.mjs && npm run test:container-markers",
+        "test:container-markers": "node --test scripts/test-container-markers.mjs",
         "test:container:routes": "bash scripts/check-frontend-container.sh",
         "test:e2e:headed": "playwright test --headed",
         "test:e2e:ui": "playwright test --ui"

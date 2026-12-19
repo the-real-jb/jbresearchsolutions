@@ -48,10 +48,33 @@ const rules = [
   ['possible private credential', /-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]{20,}|(?:postgres(?:ql)?|redis|mongodb):\/\/[^\s<>]+:[^\s<>]+@/i],
 ];
 
+// Guides cite vendor and open-source docs, so two rules are narrowed there:
+// API-route and backend/frontend-route paths are checked with external link
+// targets removed, and only the owner's GitHub account counts as a repository
+// link. Local paths and credentials are checked on the full text, as for work pages.
+const externalHref = /href\s*=\s*(["'])https?:\/\/(?!(?:www\.)?jbresearchsolutions\.com[/"'])[^"']*\1/gi;
+const guideRules = [
+  ['raw explorer model', rules[0][1]],
+  ['implementation path or API route', /(?:file:\/\/|\/Users\/|\/home\/)/i],
+  ['implementation path or API route', /(?:\/api\/|(?:backend|frontend)\/routes\/)/i, text => text.replace(externalHref, 'href=""')],
+  ['direct GitHub repository URL', /https?:\/\/(?:www\.)?github\.com\/the-real-jb\/[\w.-]+/i],
+  ['possible private credential', rules[3][1]],
+];
+
 async function main(buildRoot) {
   const root = join(buildRoot, 'work');
-  let count = 0;
+  const guidesRoot = join(buildRoot, 'guides');
+  let workCount = 0;
+  let guideCount = 0;
   const problems = [];
+
+  async function scanText(path, rel, ruleSet = rules) {
+    const text = await readFile(path, 'utf8');
+    const kinds = new Set();
+    for (const [kind, pattern, prepare] of ruleSet) if (pattern.test(prepare ? prepare(text) : text)) kinds.add(kind);
+    for (const kind of kinds) problems.push(rel + ': ' + kind);
+  }
+
   async function walkWork(dir) {
     for (const name of await readdir(dir)) {
       const path = join(dir, name);
@@ -60,22 +83,40 @@ async function main(buildRoot) {
       if (stat.isDirectory() && !name.startsWith('.')) await walkWork(path);
       else if (!stat.isFile() || name.startsWith('.') || !accepted.test(name)) problems.push(rel + ': unexpected artifact');
       else {
-        count++;
-        if (/\.(?:html|svg|css|js)$/i.test(name)) {
-          const text = await readFile(path, 'utf8');
-          for (const [kind, pattern] of rules) if (pattern.test(text)) problems.push(rel + ': ' + kind);
+        workCount++;
+        if (/\.(?:html|svg|css|js)$/i.test(name)) await scanText(path, rel);
+      }
+    }
+  }
+
+  async function walkGuides(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) await walkGuides(path);
+      else if (/\.html$/i.test(entry.name)) {
+        const rel = relative(buildRoot, path);
+        if (!entry.isFile()) problems.push(rel + ': unexpected artifact');
+        else {
+          guideCount++;
+          await scanText(path, rel, guideRules);
         }
       }
     }
   }
+
   try {
     await walkWork(root);
-    if (!count) throw new Error('No work samples in build output');
+    if (!workCount) throw new Error('No work samples in build output');
+    const guides = await lstat(guidesRoot).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (guides?.isDirectory()) await walkGuides(guidesRoot);
+    else if (guides) problems.push('guides: unexpected artifact');
     problems.push(...await findPrivateNameProblems(buildRoot, PRIVATE_NAME_HASHES));
     if (problems.length) { for (const problem of problems) console.error(problem); process.exitCode = 1; }
-    else console.log('Public case-study artifact check passed (' + count + ' files).');
+    else console.log(`Public artifact check passed (${workCount} work files, ${guideCount} guide HTML files).`);
   } catch (error) {
-    console.error('Public case-study artifact check could not run: ' + (error.code ?? error.message));
+    console.error('Public artifact check could not run: ' + (error.code ?? error.message));
     process.exitCode = 1;
   }
 }
