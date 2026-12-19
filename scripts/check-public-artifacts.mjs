@@ -30,6 +30,8 @@ export async function findPrivateNameProblems(buildRoot, deniedHashes) {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) await walk(path);
+      // Symlinks are never followed, so report them instead of skipping what they point at.
+      else if (entry.isSymbolicLink()) problems.push(relative(buildRoot, path) + ': unexpected symlink');
       else if (entry.isFile() && containsPrivateName(await readFile(path, 'utf8'), deniedHashes)) {
         problems.push(relative(buildRoot, path) + ': private name');
       }
@@ -52,7 +54,10 @@ const rules = [
 // API-route and backend/frontend-route paths are checked with external link
 // targets removed, and only the owner's GitHub account counts as a repository
 // link. Local paths and credentials are checked on the full text, as for work pages.
-const externalHref = /href\s*=\s*(["'])https?:\/\/(?!(?:www\.)?jbresearchsolutions\.com[/"'])[^"']*\1/gi;
+// Links to this site (any port), localhost, loopback and private IPv4 ranges are
+// not treated as external, so an internal API path there is still flagged.
+const internalHost = String.raw`(?:(?:www\.)?jbresearchsolutions\.com|localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\]|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?=[:/"'])`;
+const externalHref = new RegExp(String.raw`href\s*=\s*(["'])https?:\/\/(?!${internalHost})[^"']*\1`, 'gi');
 const guideRules = [
   ['raw explorer model', rules[0][1]],
   ['implementation path or API route', /(?:file:\/\/|\/Users\/|\/home\/)/i],
@@ -93,6 +98,7 @@ async function main(buildRoot) {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) await walkGuides(path);
+      else if (entry.isSymbolicLink()) problems.push(relative(buildRoot, path) + ': unexpected artifact');
       else if (/\.html$/i.test(entry.name)) {
         const rel = relative(buildRoot, path);
         if (!entry.isFile()) problems.push(rel + ': unexpected artifact');
