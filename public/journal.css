@@ -87,6 +87,7 @@
   --text-display-1: 7rem;
   --lh-display-1: 1.02;
   --track-display-1: -.025em;
+  --display-word-spacing: .09em;
   --text-display-2: clamp(2rem, 4.5vw, 3.75rem);
   --lh-display-2: 1.06;
   --text-display-3: clamp(1.25rem, 2.5vw, 1.875rem);
@@ -139,6 +140,7 @@ body {
 }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 h1, h2, h3, h4, h5, h6, .journal-wordmark { font-family: var(--font-display); }
+h1, h2, h3, .journal-wordmark, .footer-brand { word-spacing: var(--display-word-spacing); }
 @media (max-width: 1199px) { :root { --text-display-1: 4.5rem; } }
 @media (max-width: 749px) { :root { --text-display-1: 3.75rem; } }
 a { color: var(--accent); text-underline-offset: .22em; }
@@ -285,7 +287,7 @@ a:not(.journal-button):focus-visible { border-radius: var(--radius-input); }
   .trace-static { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding-block: var(--space-3); }
 }
 @media (max-width: 749px) {
-  .portfolio-intro h1 { max-width: 17ch; }
+  .portfolio-intro h1 { --display-word-spacing: .04em; max-width: 17ch; }
   .portfolio-intro .journal-actions { gap: var(--space-2); }
   .intro-cta { width: 100%; }
 }

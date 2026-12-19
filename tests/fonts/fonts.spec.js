@@ -30,6 +30,27 @@ test('each public route uses only locally hosted Archivo and Atkinson for headin
   expect(await license.text()).toContain('SIL OPEN FONT LICENSE');
 });
 
+test('the Home display heading has a word gap of at least 0.18em', async ({ page }) => {
+  await visit(page, '/', 1440);
+  const gapInEm = await page.getByRole('heading', { level: 1 }).evaluate(heading => {
+    const probe = document.createElement('span');
+    Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'nowrap' });
+    const samples = ['your team', 'your', 'team'].map(text => {
+      const span = document.createElement('span');
+      span.style.display = 'inline-block';
+      span.textContent = text;
+      return span;
+    });
+    probe.append(...samples);
+    heading.append(probe);
+    const [phrase, firstWord, secondWord] = samples.map(span => span.getBoundingClientRect().width);
+    probe.remove();
+    return (phrase - firstWord - secondWord) / parseFloat(getComputedStyle(heading).fontSize);
+  });
+  await test.info().attach('Home heading word gap (em)', { body: String(gapInEm), contentType: 'text/plain' });
+  expect(gapInEm).toBeGreaterThanOrEqual(0.18);
+});
+
 test('the desktop explorer loads fonts without changing its sandbox', async ({ page }) => {
   await visit(page, '/', 1440);
   const embed = page.getByTestId('architecture-explorer-frame');
