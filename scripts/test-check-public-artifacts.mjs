@@ -141,6 +141,20 @@ test('still treats public hosts that only look like private ranges as external',
   assert.equal(result.code, 0, result.out.join('\n'));
 });
 
+for (const [label, href, isInternal] of [
+  ['expanded unspecified IPv6', 'https://[0:0:0:0:0:0:0:0]/api/orders', true],
+  ['expanded IPv4-mapped IPv6', 'https://[0:0:0:0:0:ffff:7f00:1]/api/orders', true],
+  ['partially compressed IPv6 loopback', 'https://[0::1]/api/orders', true],
+  ['external hostname with localhost in userinfo', 'https://localhost:pw@docs.example.com/api/docs', false],
+]) {
+  test(`guide host parser classifies ${label}`, async t => {
+    const path = 'guides/host/index.html';
+    const result = await runCheck(t, { [path]: `<a href="${href}">reference</a>` });
+    assert.equal(result.code, isInternal ? 1 : 0, result.out.join('\n'));
+    if (isInternal) assert.deepEqual(result.out, [`${path}: implementation path or API route`]);
+  });
+}
+
 test('rejects a symlinked directory under guides instead of skipping it', async t => {
   const outside = await mkdtemp(join(tmpdir(), 'public-check-outside-'));
   t.after(() => rm(outside, { recursive: true, force: true }));
