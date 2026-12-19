@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -66,6 +66,59 @@ async function runCheck(t, files, prepare) {
     return { code: error.code, out: error.stderr.trim().split('\n').sort() };
   }
 }
+
+async function makeEntryFixture(t, workHtml) {
+  const temp = await mkdtemp(join(tmpdir(), 'public-check-entry-'));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const fixture = await realpath(temp);
+  const build = join(fixture, 'dist');
+  await mkdir(join(build, 'work'), { recursive: true });
+  await writeFile(join(build, 'work', 'index.html'), workHtml);
+  return { fixture, build };
+}
+
+const invalidWorkHtml = '<a href="/api/example">example</a>';
+
+async function makeSymlinkedEntry(fixture, type) {
+  const dir = join(fixture, 'scripts');
+  const filename = 'check-public-artifacts.mjs';
+  const script = join(dir, filename);
+  await mkdir(dir);
+  await copyFile(new URL(`./${filename}`, import.meta.url), script);
+  const alias = join(fixture, type === 'dir' ? 'linked-scripts' : 'linked-check.mjs');
+  await symlink(type === 'dir' ? dir : script, alias, type);
+  return type === 'dir' ? join(alias, filename) : alias;
+}
+
+for (const [label, type] of [['directory', 'dir'], ['script-file', 'file']]) {
+  test(`CLI through a ${label} symlink reports an invalid build`, async t => {
+    const { fixture, build } = await makeEntryFixture(t, invalidWorkHtml);
+    const script = await makeSymlinkedEntry(fixture, type);
+    await assert.rejects(promisify(execFile)(process.execPath, [script, build]), error => {
+      assert.equal(error.code, 1);
+      assert.equal(error.stderr.trim(), 'index.html: implementation path or API route');
+      return true;
+    }, 'expected the scanner to reject the invalid build');
+  });
+
+  test(`CLI through a ${label} symlink prints the success receipt`, async t => {
+    const { fixture, build } = await makeEntryFixture(t, '<p>Public work</p>');
+    const script = await makeSymlinkedEntry(fixture, type);
+    const { stdout, stderr } = await promisify(execFile)(process.execPath, [script, build]);
+    assert.equal(stdout.trim(), 'Public artifact check passed (1 work files, 0 guide HTML files).');
+    assert.equal(stderr, '');
+  });
+}
+
+test('CLI is quiet when dynamically imported by another entry point', async t => {
+  const { fixture, build } = await makeEntryFixture(t, invalidWorkHtml);
+  const importer = join(fixture, 'importer.mjs');
+  const checkerUrl = new URL('./check-public-artifacts.mjs', import.meta.url);
+  await writeFile(importer, `await import(${JSON.stringify(checkerUrl.href)});`);
+  const { stdout, stderr } = await promisify(execFile)(process.execPath, [importer, build]);
+  assert.equal(stdout, '');
+  assert.equal(stderr, '');
+});
 
 test('allows guide citations that link to external vendor and project docs', async t => {
   const result = await runCheck(t, {
