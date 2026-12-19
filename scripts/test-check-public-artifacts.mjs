@@ -120,6 +120,18 @@ test('flags guide links to local, private-network and own-site-with-port hosts',
   assert.deepEqual(result.out, hosts.map((_, i) => `guides/h${i}/index.html: implementation path or API route`).sort());
 });
 
+test('flags internal hosts hidden behind userinfo, query, fragment, trailing dot or long IPv6 forms', async t => {
+  const links = [
+    'https://user@localhost/api/orders', 'http://user:pw@localhost:8000/api/orders',
+    'http://localhost?next=/api/orders', 'http://localhost#/api/orders', 'http://localhost./api/orders',
+    'http://[0:0:0:0:0:0:0:1]/api/orders', 'http://[::ffff:127.0.0.1]/api/orders', 'http://[::]/api/orders',
+  ];
+  const files = Object.fromEntries(links.map((href, i) => [`guides/x${i}/index.html`, `<a href="${href}">internal</a>`]));
+  const result = await runCheck(t, files);
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.out, links.map((_, i) => `guides/x${i}/index.html: implementation path or API route`).sort());
+});
+
 test('still treats public hosts that only look like private ranges as external', async t => {
   const result = await runCheck(t, {
     'guides/a/index.html': '<a href="https://10.example.com/api/docs">public host</a>'
