@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -48,7 +48,7 @@ test('reports only file paths and rule labels for private names across build out
   assert.equal(problems.join('\n').includes(syntheticName), false);
 });
 
-async function runCheck(t, files) {
+async function runCheck(t, files, prepare) {
   const root = await mkdtemp(join(tmpdir(), 'public-check-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'work'));
@@ -57,6 +57,7 @@ async function runCheck(t, files) {
     await mkdir(join(root, path, '..'), { recursive: true });
     await writeFile(join(root, path), body);
   }
+  if (prepare) await prepare(root);
   const script = fileURLToPath(new URL('./check-public-artifacts.mjs', import.meta.url));
   try {
     const { stdout } = await promisify(execFile)(process.execPath, [script, root]);
@@ -105,6 +106,50 @@ test('keeps the strict rules for work pages that link vendor docs', async t => {
     'vendor/index.html: direct GitHub repository URL',
     'vendor/index.html: implementation path or API route',
   ]);
+});
+
+test('flags guide links to local, private-network and own-site-with-port hosts', async t => {
+  const hosts = [
+    'http://localhost:3000', 'http://127.0.0.1:8000', 'http://0.0.0.0:8080', 'http://[::1]:3000',
+    'http://10.1.2.3', 'http://192.168.1.20', 'http://172.16.0.5', 'http://172.31.255.1',
+    'https://jbresearchsolutions.com:8443', 'https://www.jbresearchsolutions.com:8443',
+  ];
+  const files = Object.fromEntries(hosts.map((host, i) => [`guides/h${i}/index.html`, `<a href="${host}/api/orders">internal</a>`]));
+  const result = await runCheck(t, files);
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.out, hosts.map((_, i) => `guides/h${i}/index.html: implementation path or API route`).sort());
+});
+
+test('still treats public hosts that only look like private ranges as external', async t => {
+  const result = await runCheck(t, {
+    'guides/a/index.html': '<a href="https://10.example.com/api/docs">public host</a>'
+      + '<a href="https://172.32.0.1/api/docs">outside 172.16/12</a>'
+      + '<a href="https://localhost.example.com/api/docs">public host</a>',
+  });
+  assert.equal(result.code, 0, result.out.join('\n'));
+});
+
+test('rejects a symlinked directory under guides instead of skipping it', async t => {
+  const outside = await mkdtemp(join(tmpdir(), 'public-check-outside-'));
+  t.after(() => rm(outside, { recursive: true, force: true }));
+  await writeFile(join(outside, 'index.html'), '<a href="/api/orders">hidden behind a symlink</a>');
+  const result = await runCheck(t, {}, async root => {
+    await mkdir(join(root, 'guides'), { recursive: true });
+    await symlink(outside, join(root, 'guides', 'linked'), 'dir');
+  });
+  assert.equal(result.code, 1);
+  assert.ok(result.out.includes('guides/linked: unexpected artifact'), result.out.join('\n'));
+});
+
+test('reports symlinks in build output instead of skipping them in the private-name scan', async t => {
+  const temp = await mkdtemp(join(tmpdir(), 'public-check-'));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const root = join(temp, 'dist');
+  const outside = join(temp, 'outside');
+  await mkdir(root); await mkdir(outside);
+  await writeFile(join(outside, 'page.html'), syntheticName);
+  await symlink(outside, join(root, 'linked'), 'dir');
+  assert.deepEqual(await findPrivateNameProblems(root, hashes), ['linked: unexpected symlink']);
 });
 
 test('rejects credential and implementation-path patterns in nested guide HTML', async t => {
