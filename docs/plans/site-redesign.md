@@ -1,6 +1,6 @@
 # Site redesign: Signal room design system across every page
 
-Status: plan approved by the owner (2026-12-15), pending frontend-design review. No production code changed yet.
+Status: plan approved by the owner (2026-12-15). Frontend-design review returned APPROVE WITH CHANGES; the changes are folded in below (see "Design review changes"). Two styling questions from the review are open for the owner. No production code changed yet.
 Issue: #46.
 Branch: docs/site-redesign-plan (this plan only). Each slice below gets its own issue, branch and PR from current origin/master.
 Base: origin/master 8d383ec. PR #40 (agentic SDLC primer) is open and must merge first; its guide page is in scope for slice 6.
@@ -35,10 +35,13 @@ Tokens, named by role. Values are the mockup's starting point; slice 1 tunes the
 | Panel | --surface-1 | #20261F |
 | Raised control | --surface-2 | #2B332A |
 | Hairline | --separator | #343E36 |
-| Text | --text-1 / --text-2 / --text-3 | #E8EAE3 / #A8B2AA / #7E8981 (text-3 only for non-essential labels, must still pass AA where used as text) |
+| Text | --text-1 / --text-2 / --text-3 | #E8EAE3 / #A8B2AA / #959F97 (text-3 raised from the mockup's #7E8981, which fails AA on band, panel and raised surfaces) |
+| Control edge | --control-edge | TBD in slice 1; at least 3:1 against the control fill and the surface behind it (the mockup's input and unselected-card borders measure about 1.6:1) |
+| Focus ring | --focus-ring | TBD in slice 1; visible against every adjacent colour |
+| Ink on fills | --on-accent / --on-human | #10130F unless slice 1 measures otherwise |
 | Agents (accent) | --accent | #6FD3BE |
 | Human (release owner) | --human | #E0B252 |
-| Status pass/fail/unverified | existing --status-* | unchanged, always paired with a text label |
+| Status pass/fail/unverified | existing --status-* | pass and fail unchanged; unverified moves from #D8B25C to a neutral labelled badge, because it is visually almost the same as the human amber. Always paired with a text label |
 
 Rules:
 - Amber is reserved for the human: the approval promise, the human gate, the approve action. It never decorates.
@@ -56,6 +59,22 @@ Components (shared, defined once in `journal.css`, used by the SPA and static pa
 - Option card: large clickable card with icon, title, example and action text; radio group semantics with arrow keys.
 - Record: label/value list for Before, Change, Evidence, Limits and the release record.
 - Footer.
+- Mobile menu: below the nav breakpoint the header shows a menu button. It closes with Escape and returns focus to the button. The mockup hid the links with no replacement.
+
+Reading and state spec (needed for case pages, guides and the explorer; reuse existing patterns where they work, and do not put every artifact in a console):
+- Surfaces: map the existing inset and raised surfaces onto the new tokens. Agent tint and human tint are defined as tokens, not ad hoc alphas.
+- Links: prose links stay underlined, with default, visited, hover and focus states defined.
+- Buttons and forms: default, hover, focus, disabled, pending, error and success. The real contact handler and its states stay; the mockup's fake submit is not copied.
+- Long-form: prose measure 65 to 72ch, table of contents, captions, inline code and code blocks, callouts, and captioned tables with contained, keyboard-scrollable overflow.
+- Status badges are labelled. Tabs are distinguished from pressed toggles.
+- Explorer: SVG node, edge and focus styles, zoom controls, inspector, ledger, and its text equivalent.
+
+Typography guidance:
+- Home display: Archivo 750 to 780 at width 70 to 74.
+- Article and guide headings: less compression and looser leading than Home.
+- Body: Atkinson Hyperlegible Next 400 at 17 to 18px, line-height about 1.6.
+- The repo ships Atkinson 400 only. Slice 1 adds a real bold face if bold body text is used, instead of relying on synthesized bold.
+- Refit the Archivo fallback metrics, then check delayed-font CLS, heading wraps and fold placement with the real pairing. The mockup used Archivo for body text, so its line wraps do not validate this pairing.
 
 ## Information architecture
 
@@ -65,13 +84,13 @@ Components (shared, defined once in `journal.css`, used by the SPA and static pa
 - `/work/architecture-reference/explorer/` standalone explorer, aligned to the tokens.
 - `/guides/` and six guide pages plus the primer from #40, restyled.
 
-Inbound links: case and guide pages carry 17 links to `/#work` and `/#contact` (counted on master 8d383ec). `/#contact` stays. `/#work` links are updated to `/work/` in slice 4, and Home keeps an element with `id="work"` (the portfolio teaser) so old bookmarks still land somewhere sensible.
+Inbound links: case and guide pages carry 17 links to `/#work` and `/#contact` (counted on master 8d383ec). `/#contact` stays. `/#work` links are updated to `/work/` in slice 3 (portfolio), and Home keeps an element with `id="work"` (the portfolio teaser) through and after the slice 4 cutover, so old bookmarks still land somewhere sensible.
 
 ## Slices (one issue and PR each, test-first, merge in this order)
 
-1. Tokens and fonts. Replace `journal.css` tokens with the table above, self-host Archivo, set the radius and heading scale, keep every page's layout. Gate: contrast walk on every page in every interactive state, no overflow at 320/390/768/1440, font bytes and CLS measured against base. Touches every page, so screenshots of all 14 routes before and after go in the PR.
-2. Shared chrome. New header (Contact button, aria-current), footer, seam and closing band components; applied to the SPA and all static pages. Static pages repeat header markup per file, so this slice updates each file's header the same way (or moves the header into the static renderer if that is simpler; decided in the slice spec).
-3. Portfolio index. New `/work/` page in the record format; case summaries move here from Home; progression and explorer introduced as artifact cards; sitemap, container smoke check and marker test updated; `/#work` links re-pointed. Merges before slice 4 so no proof is lost from the site at any point.
+1. Tokens and fonts. Replace `journal.css` tokens with the table above, self-host Archivo, set the radius and heading scale, keep every page's layout. The explorer does not load `journal.css` and its CSP (`style-src 'unsafe-inline'`) would block it, so slice 1 also maps the explorer's local palette and inline SVG colours to the new token values inside the page. Gate: contrast walk on every page in every interactive state (including hover, selected, alpha and gradient backgrounds and form states), control edges at least 3:1, no overflow at 320/390/768/1440, font bytes and CLS measured against base. Touches every page, so screenshots of all 14 routes before and after go in the PR, and the review set must include a case page, a table-heavy guide and an explorer state, not just Home.
+2. Shared chrome. New header (Contact button, aria-current, mobile menu), footer, seam and closing band components; applied to the SPA and all static pages, and the explorer's own header. Static pages repeat header markup per file, so this slice updates each file's header the same way (or moves the header into the static renderer if that is simpler; decided in the slice spec).
+3. Portfolio index. New `/work/` page in the record format; case summaries move here from Home; progression and explorer introduced as artifact cards; sitemap, container smoke check and marker test updated. This slice owns re-pointing the 17 `/#work` links to `/work/`. Merges before slice 4 so no proof is lost from the site at any point.
 4. Home rebuild. Hero, concept demo, engagement entry, closing contact band; removes Signal trace, Pipeline list, Tailoring, Record, WorkSample, Progression and the explorer embed from Home; updates title, og and twitter meta and the static no-JS fallback.
 5. Case pages. `case-study.css` restyle to the record and console components; consistent hero band and closing band on all four.
 6. Guides and explorer. `guides.css` and `model-routing/guide.css` restyle; primer page (after #40); explorer chrome aligned to tokens. Then a whole-site calibration pass and dead-CSS cleanup.
@@ -82,8 +101,8 @@ Each slice: spec ACs in its plan section, failing test first, implementation, in
 
 - AC1: Every route in the sitemap uses the shared header, footer and tokens; the header has a Contact button on every route and viewport.
 - AC2: 0 WCAG AA contrast failures across visible text on every route, including each interactive state (demo steps, option cards, tabs, open mobile menu).
-- AC3: No horizontal overflow at 320, 390, 768 and 1440 on any route; tap targets at least 44px at narrow widths; no main text under 14px.
-- AC4: Amber appears only on human-approval elements (checked by a test that lists elements whose computed color or background uses the amber token).
+- AC3: No horizontal overflow at 320, 390, 768 and 1440 on any route; tap targets at least 44px at narrow widths (the mockup's 40px Contact and release buttons and 36px Replay button must grow); no main text under 14px, including status badges (13px in the mockup).
+- AC4: Amber appears only on human-approval elements. The test checks text and background colours, tints, borders, gradients and SVG fills and strokes, not just exact token matches.
 - AC5: Visible container and button radii are within {8, 14, 22, pill}.
 - AC6: Home at 1440x900 shows the headline, primary CTA and the start of the promise strip without scrolling; at 390x844 the headline and primary CTA are visible without scrolling.
 - AC7: Home is at most 4,800px tall at 1440 and contains no iframe; the portfolio, explorer and repair walkthrough are each one click away.
@@ -111,3 +130,29 @@ Each slice: spec ACs in its plan section, failing test first, implementation, in
 2. Fonts: Archivo for display and headings, Atkinson Hyperlegible Next for body.
 3. Portfolio URL: `/work/`.
 4. Nav label: "Work Portfolio".
+
+## Design review changes (frontend-design review of 007710b, 2026-12-18)
+
+Verdict: APPROVE WITH CHANGES. The reviewer kept the split, headline, palette, font pairing and CTA, and called the agent track ending at a separate human gate distinctive enough to carry the design. Applied above:
+- Blocker: text-3 raised to #959F97. Per the review's measurements, #7E8981 measured 4.37, 4.26 and 3.59 to 1 on band, panel and raised surfaces. Control-edge and focus tokens were added with a 3:1 rule. Slice 1 re-measures everything in the browser, because these numbers come from the review.
+- Unverified status moved off amber, because it is almost the same colour as the human amber.
+- Reading and state spec added: links, forms, long-form, tables, code, callouts, badges, tabs and the explorer.
+- Explorer token mapping moved into slice 1 and its header into slice 2, because of its CSP.
+- Slice 3 owns the `/#work` rewrites, and the `id="work"` element stays through the cutover.
+- Mobile menu added. Tap-target and badge-size limits were tightened in AC3. AC4 now covers tints, borders, gradients and SVG.
+- Typography guidance added.
+
+Demo and contact fixes for slice 4 (verified in the mockup source):
+- Show the selected card with a persistent cue. The CSS radio marker was removed from the DOM, so only the border shows now.
+- Replace "Running below" once the run completes.
+- Label both outcomes as simulated, and drop "with your notes" (there is no notes input).
+- Make the demo's portfolio sentence flow inline.
+- Use the real contact handler with pending, error and success states.
+- Name the real destinations for the placeholder nav and portfolio links.
+
+## Open owner questions from the review
+
+These change the approved look, so they are the owner's call:
+
+1. Mint on generic actions. The review recommends keeping mint for agent signals only and giving the main CTA, focus ring and contact-step numbers a neutral treatment. The approved mockup uses a mint CTA. Recommendation: keep the mint primary CTA (it is the strongest action on the page and the owner liked it), and move only the focus ring and step numbers to neutral.
+2. Template tells. The review flags the mint word "actually" in the headline, the window-dot title bar, the background grid and glow, hover lifts and the audience pill as common template patterns. Recommendation: drop the window dots and limit the glow to the hero. Keep the grid, the pill and the mint "actually" unless the owner wants them gone.
