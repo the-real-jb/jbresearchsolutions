@@ -22,11 +22,22 @@ const routes = new Map([
   ['/sitemap.xml', '/work/architecture-reference/explorer/\n/guides/model-routing/'],
 ]);
 
-async function withServer(t, { resetAtStartup = false, missingStatus = 404 } = {}) {
+async function withServer(t, { resetAtStartup = false, missingStatus = 404, corsOnLicense = false } = {}) {
   let attempts = 0;
   const server = createServer((req, res) => {
     if (++attempts === 1 && resetAtStartup) {
       req.socket.resetAndDestroy();
+      return;
+    }
+    if (req.method === 'HEAD') {
+      const font = req.url === '/fonts/archivo-latin-v1.woff2';
+      const license = req.url === '/fonts/LICENSE-archivo.txt';
+      res.statusCode = routes.has(req.url) || font || license ? 200 : missingStatus;
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+      if (font || (license && corsOnLicense)) res.setHeader('Access-Control-Allow-Origin', '*');
+      res.end();
       return;
     }
     res.statusCode = routes.has(req.url) ? 200 : missingStatus;
@@ -46,6 +57,11 @@ test('waits through a startup reset before checking the routes', async (t) => {
 test('still rejects a homepage fallback for a missing route', async (t) => {
   const smoke = await withServer(t, { missingStatus: 200 });
   await assert.rejects(smoke, { code: 1, stderr: /expected 404, received 200/ });
+});
+
+test('rejects a font license served with a CORS header', async (t) => {
+  const smoke = await withServer(t, { corsOnLicense: true });
+  await assert.rejects(smoke, { code: 1, stderr: /LICENSE-archivo\.txt: unexpected Access-Control-Allow-Origin/ });
 });
 
 test('every successful container route marker exists in its static source', async () => {

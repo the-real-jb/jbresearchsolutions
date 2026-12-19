@@ -43,3 +43,28 @@ check /robots.txt 200 'Sitemap:'
 check /sitemap.xml 200 '/work/architecture-reference/explorer/'
 check /sitemap.xml 200 '/guides/model-routing/'
 check /jbr-intentionally-missing-route 404
+
+check_headers() {
+  local route=$1 cors=$2 headers header
+  headers=$(curl -fsSI --max-time 5 -H 'Origin: null' "$base$route" | tr -d '\r')
+  for header in 'X-Content-Type-Options: nosniff' 'X-Frame-Options: SAMEORIGIN' \
+    'Referrer-Policy: strict-origin-when-cross-origin'; do
+    if ! grep -Fixq -- "$header" <<< "$headers"; then
+      printf '%s: expected %s\n' "$route" "$header" >&2
+      return 1
+    fi
+  done
+  if [[ "$cors" == '*' ]]; then
+    if ! grep -Fixq 'Access-Control-Allow-Origin: *' <<< "$headers"; then
+      printf '%s: expected Access-Control-Allow-Origin: *\n' "$route" >&2
+      return 1
+    fi
+  elif grep -iq '^Access-Control-Allow-Origin:' <<< "$headers"; then
+    printf '%s: unexpected Access-Control-Allow-Origin\n' "$route" >&2
+    return 1
+  fi
+  printf 'Headers OK %s\n' "$route"
+}
+check_headers /fonts/archivo-latin-v1.woff2 '*'
+check_headers /fonts/LICENSE-archivo.txt none
+check_headers / none
