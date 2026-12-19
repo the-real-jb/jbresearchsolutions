@@ -55,8 +55,12 @@ const rules = [
 // targets removed, and only the owner's GitHub account counts as a repository
 // link. Local paths and credentials are checked on the full text, as for work pages.
 // Links to this site (any port), localhost, loopback and private IPv4 ranges are
-// not treated as external, so an internal API path there is still flagged.
-const internalHost = String.raw`(?:(?:www\.)?jbresearchsolutions\.com|localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\]|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?=[:/"'])`;
+// not treated as external, so an internal API path there is still flagged. The host
+// may follow userinfo (user@) and may end with a trailing dot, a port, path, query or
+// fragment. Integer, hex and shortened IPv4 spellings (127.1, 0x7f.0.0.1) are out of
+// scope for this authoring check.
+const ipv6Loopback = String.raw`\[(?:(?:0{1,4}:){7}0{0,3}1|::0{0,3}1|::|::ffff:[0-9a-f.:]+)\]`;
+const internalHost = String.raw`(?:[^/?#@"'\s]*@)?(?:(?:www\.)?jbresearchsolutions\.com|localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|${ipv6Loopback}|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})\.?(?=[:/?#"'])`;
 const externalHref = new RegExp(String.raw`href\s*=\s*(["'])https?:\/\/(?!${internalHost})[^"']*\1`, 'gi');
 const guideRules = [
   ['raw explorer model', rules[0][1]],
