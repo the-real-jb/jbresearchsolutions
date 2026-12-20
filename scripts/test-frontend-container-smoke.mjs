@@ -9,6 +9,7 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const routes = new Map([
   ['/', 'id="root"'],
+  ['/work/', 'Evidence from the reference builds'],
   ['/work/architecture-reference/', 'From a tangled web to a clean architecture'],
   ['/work/architecture-reference/explorer/', 'Public walkthrough'],
   ['/guides/', '<h1>Guides</h1>'],
@@ -19,7 +20,7 @@ const routes = new Map([
   ['/guides/model-routing/', 'Which model for which job'],
   ['/guides/agentic-sdlc/', 'id="what-is-an-agent"'],
   ['/robots.txt', 'Sitemap:'],
-  ['/sitemap.xml', '/work/architecture-reference/explorer/\n/guides/model-routing/'],
+  ['/sitemap.xml', '<loc>https://jbresearchsolutions.com/work/</loc>\n/work/architecture-reference/explorer/\n/guides/model-routing/'],
 ]);
 
 async function withServer(t, { resetAtStartup = false, missingStatus = 404, corsOnLicense = false } = {}) {
@@ -51,6 +52,7 @@ async function withServer(t, { resetAtStartup = false, missingStatus = 404, cors
 test('waits through a startup reset before checking the routes', async (t) => {
   const smoke = await withServer(t, { resetAtStartup: true });
   const { stdout } = await smoke();
+  assert.match(stdout, /^200 \/work\/$/m);
   assert.match(stdout, /^404 \/jbr-intentionally-missing-route$/m);
 });
 

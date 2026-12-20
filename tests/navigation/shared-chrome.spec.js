@@ -55,8 +55,12 @@ for (const route of routes) {
       expect(await header.locator(':scope > div > :is(a, button, nav)').evaluateAll(nodes => nodes.map(el => el.tagName)))
         .toEqual(['A', 'BUTTON', 'NAV']);
       const current = nav.locator('[aria-current]');
-      await expect(current).toHaveCount(route.startsWith('/guides/') ? 1 : 0);
+      await expect(current).toHaveCount(route === '/work/' || route.startsWith('/guides/') ? 1 : 0);
       if (route.startsWith('/guides/')) await expect(current).toHaveText('Guides');
+      if (route === '/work/') {
+        await expect(current).toHaveText('Work Portfolio');
+        await expect(current).toHaveAttribute('aria-current', 'page');
+      }
       const toggle = header.getByRole('button', { name: 'Open navigation menu', includeHidden: true });
       if (width < 768) {
         await expect(toggle).toHaveCount(1);

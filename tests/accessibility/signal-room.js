@@ -8,6 +8,7 @@ export async function routes(request) {
   const paths = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => new URL(url).pathname);
   expect(paths).toContain('/');
+  expect(paths).toContain('/work/');
   expect(paths).toContain('/guides/model-routing/');
   return [...new Set([...paths, explorer])];
 }
