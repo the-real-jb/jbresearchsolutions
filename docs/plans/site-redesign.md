@@ -1,9 +1,27 @@
 # Site redesign: Signal room design system across every page
 
-Status: plan approved by the owner (2026-12-15). Frontend-design review returned APPROVE WITH CHANGES; the changes are folded in below (see "Design review changes"). Two styling questions from the review were decided on 2026-12-18 (see "Owner calls on the review questions"). No production code changed yet.
+Status: plan approved by the owner (2026-12-15). Frontend-design review returned APPROVE WITH CHANGES; the changes are folded in below (see "Design review changes"). Two styling questions from the review were decided on 2026-12-18 (see "Owner calls on the review questions").
 Issue: #46.
 Branch: docs/site-redesign-plan (this plan only). Each slice below gets its own issue, branch and PR from current origin/master.
 Base: origin/master 8d383ec. PR #40 (agentic SDLC primer) is open and must merge first; its guide page is in scope for slice 6.
+
+## Outcome (2026-12-20)
+
+Delivered. All six slices merged to master, and #46 is closed. The record of what shipped is in the PRs; the planning text below is kept as written.
+
+| Slice | Issue | PR |
+| --- | --- | --- |
+| 1. Tokens and fonts | #50 | #53 |
+| Amber and radius check hardening | #51 | #60 |
+| 2. Shared chrome | #54 | #61 |
+| 3. Portfolio index at `/work/` | #55 | #62 |
+| 4. Home | #56 | #63 |
+| 5. Case pages | #57 | #64 |
+| 6. Guides, explorer and whole-site calibration | #58 | #65 |
+
+AC1 to AC12 were verified on the integrated build. The evidence table is in the #65 description. Verification ran in Chromium only.
+
+Follow-ups outside this plan: #66 (social card and og:image alt), #67 (contact toast copy), #68 (Firefox and WebKit run), #59 (amber check for oklch, color-mix and color()) and #28 (exact sitemap check).
 
 ## Owner decisions (2026-12-15)
 
