@@ -36,8 +36,12 @@ test('W2: static case records preserve all approved fields, marks, and proof in 
     await expect(record).toBeVisible();
     await expect(record.locator('dt')).toHaveText(['Before', 'Change', 'Evidence', 'Limits']);
     const values = record.locator('dd');
-    const marked = items => items.map(({ status, text }) => status ? `${marks[status]} ${straight(text)}` : straight(text)).join(' ');
-    await expect(values).toHaveText([straight(entry.before), straight(entry.change), marked(entry.evidence), marked(entry.limits)]);
+    await expect(values.nth(0)).toHaveText(straight(entry.before));
+    await expect(values.nth(1)).toHaveText(straight(entry.change));
+    const marked = ({ status, text }) => status ? `${marks[status]} ${straight(text)}` : straight(text);
+    await expect(values.nth(2).getByRole('listitem')).toHaveText(entry.evidence.map(marked));
+    if (entry.limits.length === 1) await expect(values.nth(3)).toHaveText(marked(entry.limits[0]));
+    else await expect(values.nth(3).getByRole('listitem')).toHaveText(entry.limits.map(marked));
     await expect(record.locator('[data-status] .status')).toHaveText([...entry.evidence, ...entry.limits]
       .filter(item => item.status).map(item => marks[item.status]));
     const link = record.getByRole('link', { name: entry.link.label, exact: true });

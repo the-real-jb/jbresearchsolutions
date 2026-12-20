@@ -40,7 +40,7 @@ export default function Header() {
           className="journal-menu-toggle">{open ? 'Close' : 'Menu'}</button>
         <nav className="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
           {primaryLinks.map(([label, href]) => (
-            <a key={href} href={href} onClick={selectSection}
+            <a key={href} href={href} onClick={href.startsWith('#') ? selectSection : undefined}
               className={href === '#contact' ? 'journal-nav-contact' : 'journal-navlink'}>{label}</a>
           ))}
         </nav>

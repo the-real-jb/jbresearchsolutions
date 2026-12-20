@@ -12,7 +12,7 @@ const subscribe = callback => {
 const narrowSnapshot = () => getNarrow().matches;
 const serverSnapshot = () => false;
 
-function ArchitectureProof({ interactive }) {
+export function ArchitectureProof({ interactive, portfolio = false }) {
   const isNarrow = useSyncExternalStore(subscribe, narrowSnapshot, serverSnapshot);
   const segmented = interactive && isNarrow;
   const [after, setAfter] = useState(false);
@@ -30,14 +30,14 @@ function ArchitectureProof({ interactive }) {
         <figcaption>Conceptual comparison, not an internal system map. The cleaner design is the goal, not a deployed result.</figcaption>
       </figure>
       <div className="proof-links">
-        {interactive && <a className="journal-link" href="#progression">Follow the repair step by step</a>}
+        {(interactive || portfolio) && <a className="journal-link" href={portfolio ? '/work/architecture-reference/explorer/?view=repair' : '#progression'}>Follow the repair step by step</a>}
         <a className="journal-link" href={interactive ? '#live-demo' : '/work/architecture-reference/explorer/'}>Open the explorer</a>
       </div>
     </>
   );
 }
 
-function LabProof() {
+export function LabProof() {
   // Source: public OBD lab case excerpt. The caption is a DRAFT trim of its caveat.
   return (
     <figure className="lab-proof">
