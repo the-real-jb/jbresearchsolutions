@@ -1,4 +1,4 @@
-.model-guide main { width: min(76rem, calc(100% - clamp(2rem, 8vw, 7rem))); }
+.model-guide { --article-shell-max: 76rem; }
 .model-guide :is(h1, .lead, section > p, .lifecycle-steps) { max-width: var(--measure-body); }
 .model-guide .lead { max-width: var(--measure-lead); }
 .model-guide h1 { max-width: 18ch; text-wrap: wrap; }

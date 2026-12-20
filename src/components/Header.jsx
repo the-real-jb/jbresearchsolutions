@@ -35,8 +35,9 @@ export default function Header() {
     <header className="journal-header" data-menu-enhanced="" onKeyDown={onMenuKey}>
       <div className="journal-chrome-shell journal-header-layout">
         <a href="#hero" onClick={selectSection} className="journal-wordmark">{siteName}</a>
-        <button ref={toggle} type="button" aria-label="Open navigation menu" aria-expanded={open} aria-controls="mobile-nav"
-          onClick={() => setOpen(!open)} className="journal-menu-toggle">Menu</button>
+        <button ref={toggle} type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}
+          className="journal-menu-toggle">{open ? 'Close' : 'Menu'}</button>
         <nav className="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
           {primaryLinks.map(([label, href]) => (
             <a key={href} href={href} onClick={selectSection}

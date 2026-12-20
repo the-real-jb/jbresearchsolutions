@@ -49,7 +49,9 @@ body[data-embed] :is(.journal-header,.journal-footer,.journal-seam){display:none
 :root{--font-display:Archivo,"Archivo fallback",system-ui,sans-serif;--text-3:#959f97;--surface-band:#1d241e;--on-accent:#10130f;--accent-strong:#91e4d1;--radius-pill:999px}
 html{scroll-padding-top:5rem}
 .journal-header{margin-bottom:1rem}
-main{max-width:1000px;margin:auto}
+body{--explorer-shell-max:1000px}
+main{max-width:var(--explorer-shell-max);margin:auto}
+@media (min-width:768px){body .journal-chrome-shell{max-width:var(--explorer-shell-max);width:100%}}
 h1,h2,p,figure{margin:0}
 h1,h2{font-family:Archivo,"Archivo fallback",system-ui,sans-serif}
 h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.2}
@@ -86,7 +88,7 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 #trace-list button{margin:.2rem 0;text-align:left}
 @media print{.controls,.tools,.portfolio-back{display:none}.viewport{overflow:visible}}
 /* inline chrome:start */
-.journal-chrome-shell { width: min(1176px, calc(100% - clamp(2rem, 6vw, 4rem))); margin-inline: auto; }
+.journal-shell, .journal-chrome-shell { width: min(1232px, calc(100% - clamp(2rem, 7vw, 6rem))); margin-inline: auto; }
 .journal-header { background: var(--surface-0); border-bottom: 1px solid var(--separator); }
 .journal-header[data-menu-enhanced] { position: sticky; top: 0; z-index: 40; }
 .journal-header-layout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 72px; gap: 0 12px; }
@@ -99,8 +101,8 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
   text-decoration: none;
 }
 .journal-wordmark::before { content: ''; flex: 0 0 12px; height: 12px; border-radius: var(--radius-pill); background: var(--accent); }
-.journal-site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(8px, 1.5vw, 22px); }
-.journal-header .journal-navlink { color: var(--text-2); padding-inline: 8px; border-radius: var(--radius-input); text-decoration: none; }
+.journal-site-nav { --nav-link-inset: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(8px, 1.5vw, 22px); }
+.journal-header .journal-navlink { color: var(--text-2); padding-inline: var(--nav-link-inset); border-radius: var(--radius-input); text-decoration: none; }
 .journal-header .journal-navlink:hover, .journal-header [aria-current] { color: var(--text-1); text-decoration: underline; text-underline-offset: .24em; }
 .journal-header .journal-nav-contact, .journal-header .journal-nav-contact:focus-visible {
   justify-content: center; padding-inline: 18px; border-radius: var(--radius-pill);
@@ -113,10 +115,11 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
   .journal-header[data-menu-enhanced] .journal-menu-toggle { display: inline-flex; }
   .journal-site-nav { width: 100%; padding-bottom: 12px; }
   .journal-header[data-menu-enhanced] .journal-site-nav {
-    display: grid; position: absolute; inset: calc(100% + 4px) 16px auto;
+    display: grid; position: absolute; inset: 100% 16px auto;
     width: auto; max-height: calc(100dvh - 84px); overflow: auto;
-    padding: 8px; background: var(--surface-1); border: 1px solid var(--separator); border-radius: var(--radius-control);
+    padding: 8px; background: var(--surface-band); border: 1px solid var(--separator); border-radius: var(--radius-control);
   }
+  .journal-header[data-menu-enhanced] .journal-nav-contact { justify-self: start; margin-inline-start: var(--nav-link-inset); }
   .journal-header[data-menu-enhanced] .journal-menu-toggle[aria-expanded='false'] + .journal-site-nav { display: none; }
 }
 .journal-footer { padding-block: 24px; border-top: 1px solid var(--separator); background: var(--surface-0); }
@@ -124,6 +127,7 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 .journal-footer .footer-brand { margin: 0; font: 700 1rem/1.5 var(--font-display); color: var(--text-1); }
 .footer-links { display: flex; flex-wrap: wrap; gap: 0 14px; list-style: none; margin: 0; padding: 0; }
 .journal-footer a { padding-inline: .25rem; text-decoration: underline; color: var(--text-2); }
+@media (max-width: 767px) { .journal-footer a { padding-inline: 0; } }
 .journal-footer a:hover { color: var(--text-1); }
 .journal-footer .footer-note { margin: 0; color: var(--text-3); font-size: .9375rem; flex-basis: 100%; }
 .journal-seam { position: relative; isolation: isolate; min-height: 56px; display: grid; place-items: center; }
@@ -170,7 +174,11 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
   const header = document.querySelector('.journal-header');
   if (!header) return;
   const toggle = header.querySelector('button[aria-controls]');
-  const setOpen = open => toggle.setAttribute('aria-expanded', String(open));
+  const setOpen = open => {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    toggle.textContent = open ? 'Close' : 'Menu';
+  };
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   header.addEventListener('keydown', event => {
     if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true' && toggle.getClientRects().length) {
