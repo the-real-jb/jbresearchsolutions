@@ -38,6 +38,16 @@ test('the guide is served, listed in the sitemap, and links to contact and home'
   await expect(anthropic.getByRole('heading', { level: 3 })).toBeInViewport();
 });
 
+test('the guide footer actions keep their compact layout', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(path);
+  const actions = page.locator('.guide-footer .journal-actions');
+  await expect.soft(actions).toHaveCSS('border-top-width', '0px');
+  await expect.soft(actions).toHaveCSS('padding-top', '0px');
+  // The single row of actions measured 48px at this width on dcdc569.
+  await expect.poll(async () => (await actions.boundingBox())?.height).toBe(48);
+});
+
 test('all catalog IDs appear once per provider, with evidence or a catalog-only label', async ({ page }) => {
   await page.goto(path);
   await expect(page.getByRole('table', { name: / model catalog$/ })).toHaveCount(Object.keys(modelsByProvider).length);
