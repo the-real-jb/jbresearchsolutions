@@ -110,6 +110,7 @@ for (const [name, css, markup, target] of [
   ['a ::before radius of 5px', '#paint-probe::before { content: "Probe"; border-radius: 5px; }', undefined, '#paint-probe::before'],
   ['an ::after radius of 5px', '#paint-probe::after { content: "Probe"; border-radius: 5px; }', undefined, '#paint-probe::after'],
   ['clip-path inset round 5px', '#paint-probe { clip-path: inset(0 round 5px); }', undefined, '#paint-probe'],
+  ['clip-path inset round 5px with a geometry box', '#paint-probe { clip-path: inset(0 round 5px) padding-box; }', undefined, '#paint-probe'],
   ['SVG rect rx=3 outside .node', '', '<svg width="32" height="32"><rect id="paint-probe" width="32" height="32" rx="3" /></svg>', '#paint-probe'],
 ]) {
   test(`guide paint probe flags ${name}`, async ({ page }) => {
