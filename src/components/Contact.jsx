@@ -217,7 +217,7 @@ const Contact = () => {
             Please don't include passwords, credentials, or confidential files.
           </p>
         </form>
-        <p id="about" className="home-byline">I’m a software quality engineer based in Greenville, South Carolina.</p>
+        <p id="about" className="home-byline">I'm a software quality engineer based in Greenville, South Carolina.</p>
       </div>
     </section>
   );

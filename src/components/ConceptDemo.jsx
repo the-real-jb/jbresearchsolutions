@@ -36,23 +36,23 @@ function Step({ number, title, hint, children }) {
 }
 
 export default function ConceptDemo() {
-  const [run, setRun] = useState({ index: 0, step: -1, decision: null });
+  const [run, setRun] = useState({ index: 0, step: -1, decision: null, asked: false });
   const cards = useRef(null);
   const started = useRef(false);
   const lane = lanes[run.index];
-  const { step, decision } = run;
+  const { step, decision, asked } = run;
   const finished = step === lane.run.length;
   const skipped = stations.slice(0, 5).filter((_, index) => !lane.run.includes(index));
 
-  function start(index) {
+  function start(index, asked = true) {
     started.current = true;
-    setRun({ index, step: window.matchMedia(motionQuery).matches ? lanes[index].run.length : 0, decision: null });
+    setRun({ index, step: window.matchMedia(motionQuery).matches ? lanes[index].run.length : 0, decision: null, asked });
   }
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) {
-        if (!started.current) start(0);
+        if (!started.current) start(0, false);
         observer.disconnect();
       }
     });
@@ -98,7 +98,7 @@ export default function ConceptDemo() {
   }
 
   const note = `${lane.run.length} of 5 agents needed, then it comes to you`;
-  const announcement = decision ? decisions[decision][1] : finished
+  const announcement = decision ? decisions[decision][1] : asked && finished
     ? `Simulated run: ${lane.run.length} agents finished, ${skipped.length} skipped. Waiting for your approval.` : '';
 
   return (

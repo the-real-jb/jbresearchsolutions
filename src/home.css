@@ -60,6 +60,11 @@
 .home-promises { display: grid; margin-top: clamp(2.5rem, 6vw, 5rem); border-block-start: 1px solid var(--separator); }
 .home-promises li { display: grid; grid-template-columns: 40px 1fr; gap: 3px var(--space-3); padding: var(--space-4) 0; }
 .home-promises li + li { border-block-start: 1px solid var(--separator); }
+@media (min-width: 1024px) {
+  /* Keep the whole promise strip above a 900px fold. */
+  .home-hero { padding-block-start: clamp(2.5rem, 4vw, 3.5rem); }
+  .home-promises { margin-top: var(--space-6); }
+}
 .home-promises svg { width: 36px; height: 36px; padding: 6px; grid-row: span 2; border: 1px solid var(--separator); border-radius: var(--radius-input); color: var(--accent); }
 .home-promises svg[data-human-approval] { color: var(--human); }
 .home-promises p { font-size: 1rem; color: var(--text-2); }
