@@ -22,6 +22,17 @@ test('the frontend container smoke checks the portfolio and its sitemap entry', 
     marker === '<loc>https://jbresearchsolutions.com/work/</loc>'), 'Missing exact portfolio sitemap marker');
 });
 
+test('the frontend container smoke checks all four case pages', () => {
+  const caseRoutes = [
+    '/work/agentic-sdlc/',
+    '/work/architecture-reference/',
+    '/work/contact-recovery/',
+    '/work/obd-lab/',
+  ];
+  const missing = caseRoutes.filter(route => !staticChecks.some(check => check.route === route));
+  assert.deepEqual(missing, [], 'Missing case page route checks');
+});
+
 for (const { route, marker } of staticChecks) {
   test(`${route} has its container smoke marker in the served source`, async () => {
     const source = route === '/' ? 'index.html' : `public${route}${route.endsWith('/') ? 'index.html' : ''}`;

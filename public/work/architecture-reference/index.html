@@ -36,11 +36,17 @@
 <script defer src="/site-menu.js"></script>
 <!-- site-header:end -->
   <main><article>
+    <header class="journal-hero case-hero">
+      <div class="journal-shell">
     <p class="case-context">Architecture reference for a private full-stack product</p>
     <h1>From a tangled web to a clean architecture</h1>
     <p class="lead">A person starting a scan wants a plain answer: is it still running, did it find anything, or did it fail? In a private full-stack product, those answers could get blurred. I used that gap between the user’s need and the screen’s behavior to decide which part of the web to untangle first.</p>
 
     <p><a class="journal-button" href="/work/architecture-reference/explorer/">Try the interactive walkthrough</a></p>
+      </div>
+    </header>
+    <div class="journal-shell case-reading">
+    <div class="record">
     <figure class="architecture-figure">
       <div class="architecture-diagrams">
         <div><p class="case-context">Tangled path</p><img src="tangled.svg" alt="" width="320" height="145"><p>A slow or failed scan could be mistaken for an empty result.</p></div>
@@ -48,6 +54,7 @@
       </div>
       <figcaption>Conceptual illustration of one workflow. The main application’s topology is not shown.</figcaption>
     </figure>
+    </div>
 
     <h2>Start with the symptom</h2>
     <p>I traced the user’s steps from starting a scan to reading the result. The screen didn’t reliably tell the user whether the work was still running, had finished, or had failed.</p>
@@ -62,10 +69,13 @@
     <h2>Use what worked to draw the next map</h2>
     <p>I built the bigger architecture reference to compare the tangled paths with a cleaner target and order the next changes. The goal is a clear map from each user need to one owned feature path, with a check that proves the handoff. In this example, unifying overlapping scan paths is a design target, separate from the status repair already integrated.</p>
     <p class="note"><strong>Public scope:</strong> The walkthrough reconstructs one observed workflow with generalized diagrams. It does not publish source paths, API routes, infrastructure, or the full architecture map.</p>
+    </div>
     <div class="journal-seam" aria-hidden="true"><span>Work Portfolio</span></div>
     <div class="journal-actions journal-close">
+      <div class="journal-shell journal-actions case-close-actions">
       <a class="journal-button" href="/#contact">Discuss your project</a>
       <a class="journal-link" href="/work/">Back to the case files</a>
+      </div>
     </div>
   </article></main>
 <!-- site-footer:start -->

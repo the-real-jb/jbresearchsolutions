@@ -36,12 +36,18 @@
 <script defer src="/site-menu.js"></script>
 <!-- site-header:end -->
   <main><article>
+    <header class="journal-hero case-hero">
+      <div class="journal-shell">
     <p class="case-context">Agent-assisted software delivery for a private full-stack product</p>
     <h1>I rebuilt my software workflow around specialized AI agents</h1>
     <p class="lead">I use <a href="https://hermes-agent.nousresearch.com/docs/guides/delegation-patterns">Hermes Agent</a> and multiple agent profiles to handle work across the software development lifecycle. Planning and coding aren’t the only jobs: separate profiles review changes, investigate failed checks, and keep documentation current.</p>
+      </div>
+    </header>
+    <div class="journal-shell case-reading">
 
     <h2>Give each agent a job, not the whole project</h2>
     <p>I route each task to the profile and model that fit it. A reasoning model can investigate a difficult code change; routine documentation doesn’t need the same model. Independent tasks can run side by side, while work that depends on a code change waits for it.</p>
+    <div class="record">
     <ol class="lifecycle-steps">
       <li><strong>Plan.</strong> Investigate an issue, define what a fix should accomplish, and split work that can happen independently.</li>
       <li><strong>Build.</strong> Give an implementation profile a scoped task and a separate branch so its changes can be reviewed on their own.</li>
@@ -49,6 +55,7 @@
       <li><strong>Recover.</strong> When a check fails, have an agent inspect the evidence, propose a bounded repair, and rerun the affected tests. If it’s still unclear, escalate rather than treating a green result as the only goal.</li>
       <li><strong>Document and release.</strong> Have a documentation profile update the notes and handoff. Promote reviewed work through staging before production.</li>
     </ol>
+    </div>
 
     <h2>What “self-healing” looks like in practice</h2>
     <p>A documented test repair shows the kind of recovery this workflow is designed to support. During one staging promotion review, a failed regression run exposed a missing test fixture. The repair restored the fixture without changing application runtime code. The offline backend suite then passed with known skips.</p>
@@ -57,10 +64,13 @@
     <p>A repository audit found that some work existed only on local branches or temporary worktrees. CI couldn’t protect work that never reached GitHub. I added shared branch-promotion rules that local hooks, agents, and CI could use, so basic safeguards didn’t depend on every profile remembering the same instructions.</p>
     <p class="note"><strong>Scope:</strong> Self-healing here means diagnosing and checking repairs in a branch. It does not mean bypassing a failing check, approving its own changes for production, or deploying unattended.</p>
 
+    </div>
     <div class="journal-seam" aria-hidden="true"><span>Work Portfolio</span></div>
     <div class="journal-actions journal-close">
+      <div class="journal-shell journal-actions case-close-actions">
       <a class="journal-button" href="/#contact">Discuss your release</a>
       <a class="journal-link" href="/work/">Back to the case files</a>
+      </div>
     </div>
   </article></main>
 <!-- site-footer:start -->

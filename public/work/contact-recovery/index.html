@@ -36,9 +36,15 @@
 <script defer src="/site-menu.js"></script>
 <!-- site-header:end -->
   <main><article>
+    <header class="journal-hero case-hero">
+      <div class="journal-shell">
     <p class="case-context">Production incident, <time datetime="2026-12">December 2026</time></p>
     <h1>The site was up. Inquiries weren’t getting through.</h1>
     <p class="lead">The JB Research Solutions homepage loaded normally while the contact form couldn’t deliver inquiries. Checking only the website would have missed the outage.</p>
+      </div>
+    </header>
+    <div class="journal-shell case-reading">
+    <div class="record">
 <figure class="case-evidence">
   <figcaption class="case-context">Inquiry path</figcaption>
   <ol>
@@ -47,6 +53,7 @@
     <li><span>Test email received</span><strong class="status status--pass"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m3 8 3 3 7-7"/></svg>Delivered</strong></li>
   </ol>
 </figure>
+    </div>
 <h2>What failed</h2>
 <p>The form depended on a separately deployed backend. That service lacked required runtime settings for email delivery. Local configuration wasn’t the source of production settings.</p>
 <h2>What changed</h2>
@@ -54,10 +61,13 @@
 <h2>How I verified recovery</h2>
 <p>The public health endpoint returned healthy JSON, and the browser’s cross-origin preflight succeeded. I submitted one labeled inquiry through the live form and verified it reached the intended inbox. The browser’s success message alone wasn’t the finish line.</p>
 <p class="note"><strong>What the checks prove:</strong> Health showed the API was reachable. The test email verified real delivery for that submission, not delivery for every future inquiry.</p>
+    </div>
     <div class="journal-seam" aria-hidden="true"><span>Work Portfolio</span></div>
     <div class="journal-actions journal-close">
+      <div class="journal-shell journal-actions case-close-actions">
       <a class="journal-button" href="/#contact">Discuss your release</a>
       <a class="journal-link" href="/work/">Back to the case files</a>
+      </div>
     </div>
   </article></main>
 <!-- site-footer:start -->

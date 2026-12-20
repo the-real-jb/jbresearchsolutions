@@ -14,6 +14,109 @@
 .case-page .lead { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--text-2); }
 .case-page .note { background: var(--surface-1); border-left: 3px solid var(--accent); padding: .8rem 1rem; border-radius: var(--radius-input); }
 .case-page main a:not(.journal-button) { color: var(--accent); text-underline-offset: .2em; }
-.case-page .journal-actions { border-top: 1px solid var(--separator); padding-top: 1rem; }
+.case-page:where(:not(:has(.case-reading))) .journal-actions { border-top: 1px solid var(--separator); padding-top: 1rem; }
 .lifecycle-steps { padding-left: 1.4rem; }
 .lifecycle-steps li { margin-bottom: .65rem; padding-left: .15rem; }
+
+/* The guides still use the legacy article shell. Only wrapped case studies opt in. */
+.case-page:has(.case-reading) {
+  --article-shell-width: min(1232px, calc(100% - clamp(2rem, 7vw, 6rem)));
+}
+.case-page main:has(.case-reading) { width: auto; padding: 0; }
+
+.case-hero {
+  border-block-end: 1px solid var(--separator);
+  background-color: var(--surface-band);
+  background-image:
+    radial-gradient(ellipse at 24% 0%, var(--agent-tint), transparent 65%),
+    linear-gradient(var(--separator) 1px, transparent 1px),
+    linear-gradient(90deg, var(--separator) 1px, transparent 1px);
+  background-size: auto, var(--space-8) var(--space-8), var(--space-8) var(--space-8);
+}
+.case-hero .case-context {
+  display: inline-block;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  background: var(--surface-0);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-pill);
+  line-height: var(--lh-sm);
+}
+.case-hero h1 {
+  max-inline-size: 23ch;
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  font-variation-settings: 'wdth' 85;
+  letter-spacing: var(--track-display-1);
+}
+.case-hero .lead { max-inline-size: var(--measure-lead); line-height: var(--lh-lead); margin-block: 0; }
+.case-hero p:has(.journal-button) { margin-block: var(--space-5) 0; }
+
+.case-reading { padding-block: clamp(var(--space-6), 5vw, var(--space-8)); }
+.case-reading > * { max-inline-size: var(--measure-body); }
+.case-reading > :first-child { margin-block-start: 0; }
+.case-reading > :last-child { margin-block-end: 0; }
+.case-reading h2 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  margin-block: var(--space-7) var(--space-2);
+  text-wrap: pretty;
+}
+.case-reading p, .case-reading li { line-height: var(--lh-body); }
+.case-reading p { margin-block: 0 var(--space-4); }
+.case-reading .note {
+  margin-block: var(--space-5);
+  border-inline-start: 3px solid var(--control-edge);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-2);
+}
+.case-reading .note strong { color: var(--text-1); }
+.case-reading .record { margin-block: var(--space-5); padding: clamp(var(--space-4), 3vw, var(--space-5)); }
+.case-reading .record .lifecycle-steps { margin-block: 0; }
+.case-reading .lifecycle-steps li + li { padding-block-start: var(--space-2); border-block-start: 1px solid var(--separator); }
+.case-reading .lifecycle-steps li:last-child { margin-block-end: 0; }
+.case-reading .architecture-diagrams p { margin-block: 0 var(--space-2); }
+.case-reading :is(figcaption, caption) {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.case-reading .case-evidence figcaption { margin: 0 0 var(--space-2); }
+.case-reading .lab-proof pre { border: 1px solid var(--separator); }
+.case-reading :not(pre) > code {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-input);
+  background: var(--surface-2);
+  font: var(--text-sm)/var(--lh-body) var(--font-code);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 539px) {
+  .case-reading .architecture-diagrams { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+
+.case-reading .case-table-region {
+  overflow-x: auto;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-input);
+  background: var(--surface-1);
+  margin-block: var(--space-5);
+}
+.case-table-region table { border-collapse: collapse; inline-size: 100%; min-inline-size: 32rem; }
+.case-table-region :is(caption, th, td) { text-align: start; padding: var(--space-3); }
+.case-table-region thead { background: var(--surface-2); }
+.case-table-region tbody tr { border-block-start: 1px solid var(--separator); }
+
+.case-page main :is(.case-hero, .case-reading) a:not(.journal-button) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: .08em;
+  text-underline-offset: .22em;
+}
+.case-page main :is(.case-hero, .case-reading) a:not(.journal-button):visited { color: var(--text-2); }
+.case-page main :is(.case-hero, .case-reading) a:not(.journal-button):hover {
+  color: var(--accent-strong);
+  text-decoration-thickness: .13em;
+}
+.case-page main :is(.case-hero, .case-reading) a:not(.journal-button):focus-visible { color: var(--text-1); }
+
+.case-reading + .journal-seam { width: var(--article-shell-width); margin-inline: auto; }
+.case-reading ~ .journal-actions.journal-close { display: block; padding: var(--space-5) 0; }
+.case-close-actions { margin-block: 0; }
