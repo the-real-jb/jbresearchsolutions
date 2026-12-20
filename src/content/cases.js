@@ -14,6 +14,25 @@ export const cases = [
     link: { href: '/work/agentic-sdlc/', label: 'Read the agent-assisted SDLC case study' }, // source: original WorkSample
   },
   {
+    slug: 'execution-risk-review', // source: public case route
+    tab: 'Execution risk', // DRAFT: short selector label
+    title: 'The risk checks passed. The numbers weren’t real.', // source: case h1
+    context: 'Reference build review', // source: case header
+    date: { iso: '2026-11', label: 'November 2026' }, // source: case header
+    before: 'A pre-trade risk gate compared its check against a value that was not a number. That comparison is always false, so corrupt account data satisfied a gate meant to block unsafe orders.', // source: case lead
+    change: 'Six findings each got a regression test that failed first, then a fix. Non-finite values are rejected, unknown risk blocks the order, and closes are verified against real fills.', // DRAFT trim of case change
+    evidence: [
+      { status: 'fail', text: 'Review probes confirmed corrupt values passed the pre-trade gate.' }, // DRAFT wording: case What failed
+      { status: 'pass', text: '31 regression tests failed at the first red run, then passed with their fixes.' }, // DRAFT wording: case verification
+      { status: 'pass', text: 'The full backend suite passed with zero failures after the last fix.' }, // DRAFT wording: case verification
+    ],
+    limits: [
+      { status: 'unverified', text: 'The fixes merged to the integration branch; production promotion is a separate gated step.' }, // source: case verification note
+      { text: 'The checks reject this class of bad input. They do not prove every defect was found.' }, // source: case verification note
+    ],
+    link: { href: '/work/execution-risk-review/', label: 'Read the execution risk review case study' }, // source: original WorkSample
+  },
+  {
     slug: 'architecture-reference', // source: public case route
     tab: 'Architecture', // DRAFT: short selector label
     title: 'From a tangled web to a clean architecture', // source: case h1

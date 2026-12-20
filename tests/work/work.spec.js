@@ -10,7 +10,7 @@ test('all three engagements and the contact recovery case study are accessible',
   }
   await page.getByRole('link', { name: 'See the work portfolio' }).click();
   const work = page.getByRole('region', { name: 'Case records' });
-  await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(4);
+  await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(5);
   await work.getByTestId('selected-work-record-contact-recovery').getByRole('link', { name: 'Read the contact recovery case study' }).click();
   await expect(page).toHaveURL(/\/work\/contact-recovery\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The site was up. Inquiries weren’t getting through.');
@@ -26,7 +26,7 @@ test('discovery files and social image are served as files, not homepage HTML', 
   expect(sitemap.ok()).toBeTruthy();
   expect(sitemap.headers()['content-type']).toContain('xml');
   const sitemapXml = await sitemap.text();
-  for (const slug of ['agentic-sdlc', 'architecture-reference', 'contact-recovery', 'obd-lab']) {
+  for (const slug of ['agentic-sdlc', 'execution-risk-review', 'architecture-reference', 'contact-recovery', 'obd-lab']) {
     expect(sitemapXml).toContain(`<loc>https://jbresearchsolutions.com/work/${slug}/</loc>`);
   }
   const image = await request.get('/social-card.png');
@@ -46,6 +46,7 @@ for (const width of [320, 390, 1440]) {
     const selectedWork = page.getByRole('region', { name: 'Case records' });
     for (const [name, path, title] of [
       ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
+      ['execution risk review', 'execution-risk-review', 'The risk checks passed. The numbers weren’t real.'],
       ['architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
       ['contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
       ['OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],

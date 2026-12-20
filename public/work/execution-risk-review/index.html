@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12140f">
+  <meta name="color-scheme" content="dark">
+  <link rel="preload" href="/fonts/archivo-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <title>The risk checks passed. The numbers weren’t real. | JB Research Solutions</title>
+  <meta name="description" content="How an independent review caught a paper-trading risk gate that passed on corrupt data, and how every fix landed with a failing test first.">
+  <link rel="canonical" href="https://jbresearchsolutions.com/work/execution-risk-review/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/case-study.css">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jbresearchsolutions.com/work/execution-risk-review/">
+  <meta property="og:title" content="The risk checks passed. The numbers weren’t real.">
+  <meta property="og:description" content="How an independent review caught a paper-trading risk gate that passed on corrupt data, and how every fix landed with a failing test first.">
+  <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
+</head>
+<body class="case-page">
+<!-- site-header:start -->
+<header class="journal-header">
+  <div class="journal-chrome-shell journal-header-layout">
+    <a class="journal-wordmark" href="/">JB Research Solutions</a>
+    <button class="journal-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+      <a class="journal-navlink" href="/#demo">How it works</a>
+      <a class="journal-navlink" href="/work/">Work Portfolio</a>
+      <a class="journal-navlink" href="/guides/">Guides</a>
+      <a class="journal-nav-contact" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<script defer src="/site-menu.js"></script>
+<!-- site-header:end -->
+  <main><article>
+    <header class="journal-hero case-hero">
+      <div class="journal-shell">
+    <p class="case-context">Reference build review, <time datetime="2026-11">November 2026</time></p>
+    <h1>The risk checks passed. The numbers weren’t real.</h1>
+    <p class="lead">A pre-trade risk gate on a private full-stack trading platform compared its check against a value that was not a number. That comparison is always false, so corrupt account data satisfied a gate meant to block unsafe orders.</p>
+      </div>
+    </header>
+    <div class="journal-shell case-reading">
+    <div class="record">
+<figure class="case-evidence">
+  <figcaption class="case-context">Risk path</figcaption>
+  <ol>
+    <li><span>Corrupt buying power passed the pre-trade gate</span><strong class="status status--fail"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m4 4 8 8M12 4l-8 8"/></svg>Wrongly passed</strong></li>
+    <li><span>Every fix landed with its failing test first</span><strong class="status status--pass"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m3 8 3 3 7-7"/></svg>Test-first</strong></li>
+    <li><span>Exit-path checks run in CI on every change</span><strong class="status status--pass"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m3 8 3 3 7-7"/></svg>In CI</strong></li>
+  </ol>
+</figure>
+    </div>
+<h2>What failed</h2>
+<p>An independent review probed the platform’s paper-trading stack with a mocked broker and its own option-order rules, and confirmed eight findings, five of them high severity. The sharpest one: a readiness check compared account buying power against a value that was not a number. Any such comparison is false, so the gate reported passed on corrupt data instead of blocking the order. Prices and quantities that were not finite numbers could reach the execution adapter, and one route could close a single option leg, leaving the other side of a spread uncovered.</p>
+<p>The review also rejected how opening risk was charged. A debit was treated as proof that a strategy’s loss was capped, so a probe spread with an uncovered short leg reported 50 dollars of maximum risk on a 50-cent debit. A spread is a strategy built from more than one option contract; its legs are the individual contracts. Closing one leg alone can leave real exposure behind.</p>
+<h2>What changed</h2>
+<p>The platform stayed on its paper account, which is all the review allowed for. Six paper-execution findings were then closed in four small changes, and each one got a regression test that failed before its fix: values that are not finite numbers are rejected with a standard validation response, an order whose maximum loss cannot be computed is blocked instead of guessed, a close is verified against real fills before it reports success, and the legacy route refuses option contracts outright.</p>
+<h2>How I verified it</h2>
+<p>The first red run for the boundary fixes showed 31 failing tests, which then passed with their fixes. Probes with a mocked broker confirmed the refusal paths made no broker calls at all. The full backend suite ended at 2,082 passing with no failures after the last fix. When one finding later reached the integration branch because its exit-path browser tests ran only by hand, those tests moved into CI, so a position type with no working close fails the build instead of shipping.</p>
+<p class="note"><strong>What the checks prove:</strong> The gates reject this class of bad input, and the checks run on every change. They do not prove every defect was found. The fixes merged to the platform’s integration branch; production promotion is a separate gated step. The account is a paper account, and the platform has no live-trading path.</p>
+    </div>
+    <div class="journal-seam" aria-hidden="true"><span>Work Portfolio</span></div>
+    <div class="journal-actions journal-close">
+      <div class="journal-shell journal-actions case-close-actions">
+      <a class="journal-button" href="/#contact">Discuss your release</a>
+      <a class="journal-link" href="/work/">Back to the case files</a>
+      </div>
+    </div>
+  </article></main>
+<!-- site-footer:start -->
+<footer class="journal-footer">
+  <div class="journal-chrome-shell footer-layout">
+    <p class="footer-brand">JB Research Solutions</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-links" role="list">
+        <li><a href="/#offers">Engagements</a></li>
+        <li><a href="/work/">Selected work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#contact-privacy">Contact privacy</a></li>
+        <li><a href="https://github.com/the-real-jb" rel="noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="footer-note">© 2026 JB Research Solutions. Greenville, SC.</p>
+  </div>
+</footer>
+<!-- site-footer:end -->
+</body>
+</html>
