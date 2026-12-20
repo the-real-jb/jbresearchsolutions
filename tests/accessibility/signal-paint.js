@@ -121,7 +121,7 @@ export function auditPaint() {
       if (el.value) text(el, css, 'control value');
       else if (el.placeholder) text(el, getComputedStyle(el, '::placeholder'), 'placeholder');
     }
-    if (el.matches('.journal-input, .demo-cards button, .home-outline:not(.demo-approve), .pipeline-options input:not(:checked) + span, .case-tabs button[aria-selected=false], .proof-toggle button[aria-pressed=false], body:has(#ledger-filter) :is(button:not([aria-pressed=true]), input)')) {
+    if (el.matches('.journal-input, .demo-cards button, .home-outline:not(.demo-approve), .pipeline-options input:not(:checked) + span, body:has(#ledger-filter) :is(button:not([aria-pressed=true]), input)')) {
       for (const side of borderSides) {
         const edge = parse(css[`border${side}Color`]);
         check('edge', el, edge, [...backgrounds(el), ...backgrounds(el.parentElement)], 3, `${side} border against fill and surrounding surface`);

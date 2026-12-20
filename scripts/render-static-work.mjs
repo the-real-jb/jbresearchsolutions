@@ -8,7 +8,7 @@ import { cases } from '../src/content/cases.js';
 const writeWork = process.argv.includes('--write-work');
 if (!writeWork) await syncStaticChrome({ check: true });
 
-// Render the same data and records as the client, without interactive-only controls.
+// Render the portfolio from the case data and proof components.
 const vite = await createServer({
   configFile: false,
   esbuild: { jsx: 'automatic' },
@@ -21,7 +21,7 @@ try {
   const records = cases.map(entry => renderToStaticMarkup(createElement(EvidenceRecord, {
     ...entry,
     date: undefined,
-    proof: entry.slug === 'architecture-reference' ? createElement(ArchitectureProof, { interactive: false, portfolio: true }) :
+    proof: entry.slug === 'architecture-reference' ? createElement(ArchitectureProof) :
       entry.slug === 'obd-lab' ? createElement(LabProof) : null,
   })).replace(/[’‘]/g, '&#x27;').replace(/[“”]/g, '&quot;')).join('\n    ');
   const portfolio = new URL('../public/work/index.html', import.meta.url);
@@ -120,7 +120,7 @@ ${block('site-header', siteHeader(route))}
       </article>
     </div>
   </section>
-  ${seam(title)}
+  ${seam(title, 'journal-shell')}
   <div class="journal-close portfolio-close">
     <div class="journal-shell"><a class="journal-button" href="/#contact">Discuss your project</a></div>
   </div>
