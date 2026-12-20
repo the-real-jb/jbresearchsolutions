@@ -27,6 +27,7 @@ for (const width of [390, 1440]) {
         expect.soft(findings.text, `${path} ${state}: visible text`).toEqual([]);
         expect.soft(findings.edge, `${path} ${state}: control edges`).toEqual([]);
         expect.soft(findings.amber, `${path} ${state}: amber outside human approval`).toEqual([]);
+        expect.soft(findings.radius, `${path} ${state}: radius scale`).toEqual([]);
         measurements.push({ path, state, ...minima });
       };
       await measure('default');
