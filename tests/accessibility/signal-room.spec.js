@@ -78,6 +78,52 @@ for (const width of [390, 1440]) {
   });
 }
 
+async function paintProbe(page, css, markup = '<div id="paint-probe">Paint probe</div>') {
+  await visit(page, '/guides/model-routing/', 390);
+  await page.locator('body').evaluate((body, html) => body.insertAdjacentHTML('afterbegin', html), markup);
+  if (css) await page.addStyleTag({ content: css });
+  return page.evaluate(auditPaint);
+}
+
+for (const [name, css, markup] of [
+  ['outline-color', '#paint-probe { outline: 2px solid var(--human); }'],
+  ['box-shadow', '#paint-probe { box-shadow: 0 0 1px #fff, inset 0 0 2px var(--human); }'],
+  ['text-decoration-color', '#paint-probe { text-decoration: underline var(--human); }'],
+  ['caret-color', '#paint-probe { caret-color: var(--human); }', '<input id="paint-probe" type="text" aria-label="Paint probe">'],
+  ['orange near hue 28', '#paint-probe { background-color: hsl(28 80% 55%); }'],
+]) {
+  test(`guide paint probe flags ${name} outside human approval`, async ({ page }) => {
+    const { findings } = await paintProbe(page, css, markup);
+    expect(findings.amber).toContainEqual(expect.stringContaining('#paint-probe'));
+  });
+}
+
+test('guide paint probe allows amber on human approval only', async ({ page }) => {
+  const { findings } = await paintProbe(page, '#paint-probe { color: var(--human); }',
+    '<button id="paint-probe">Approve</button>');
+  expect(findings.amber).toContainEqual(expect.stringContaining('#paint-probe'));
+  await page.getByRole('button', { name: 'Approve', exact: true }).evaluate(el => el.setAttribute('data-human-approval', ''));
+  expect((await page.evaluate(auditPaint)).findings.amber).not.toContainEqual(expect.stringContaining('#paint-probe'));
+});
+
+for (const [name, css, markup, target] of [
+  ['a ::before radius of 5px', '#paint-probe::before { content: "Probe"; border-radius: 5px; }', undefined, '#paint-probe::before'],
+  ['an ::after radius of 5px', '#paint-probe::after { content: "Probe"; border-radius: 5px; }', undefined, '#paint-probe::after'],
+  ['clip-path inset round 5px', '#paint-probe { clip-path: inset(0 round 5px); }', undefined, '#paint-probe'],
+  ['SVG rect rx=3 outside .node', '', '<svg width="32" height="32"><rect id="paint-probe" width="32" height="32" rx="3" /></svg>', '#paint-probe'],
+]) {
+  test(`guide paint probe flags ${name}`, async ({ page }) => {
+    const { findings } = await paintProbe(page, css, markup);
+    expect(findings.radius).toContainEqual(expect.stringContaining(target));
+  });
+}
+
+test('guide paint probe allows status pass and fail tokens', async ({ page }) => {
+  const { findings } = await paintProbe(page, '',
+    '<span id="paint-probe-pass" class="status status--pass">Pass</span> <span id="paint-probe-fail" class="status status--fail">Fail</span>');
+  expect(findings.amber).not.toContainEqual(expect.stringContaining('#paint-probe-'));
+});
+
 test('the independent explorer uses the same palette as the journal', async ({ page }) => {
   const tokens = ['surface-0', 'surface-1', 'surface-2', 'text-1', 'text-2', 'separator', 'control-edge', 'focus-ring', 'accent'];
   const read = () => page.evaluate(names => names.map(name => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim().toLowerCase()), tokens);
