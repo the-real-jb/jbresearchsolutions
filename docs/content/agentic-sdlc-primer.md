@@ -219,4 +219,4 @@ Yes. Expect tweaks, especially whenever models change. That ongoing tuning is pa
 **What do we own afterwards?**
 The instruction files, profile definitions, specs, plans and documentation live in your repository and your accounts, in plain text. The agent runtime and the models are separate tools you can replace.
 
-[Plan your pipeline](/#contact) · [Model routing guide](/guides/model-routing/) · [Risks](/guides/risks/) · [All guides](/guides/) · [The pipeline overview](/#pipeline)
+[Plan your pipeline](/#contact) · [Model routing guide](/guides/model-routing/) · [Risks](/guides/risks/) · [All guides](/guides/) · [The pipeline overview](/#demo)

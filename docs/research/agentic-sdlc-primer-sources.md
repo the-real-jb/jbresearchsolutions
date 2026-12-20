@@ -108,4 +108,4 @@ Still open:
 2. Is the "different model family" claim for QA fine to publish as a design choice (the catalog notes it is a judgment call, not a vendor claim)?
 3. "Subordinate to system, safety and project rules" is the owner's wording; Hermes docs do not state it in those words (claim 11).
 4. FAQ answers on data privacy and ownership describe the intended engagement. They are not drawn from a contract or the homepage. Owner should confirm they match what is actually offered.
-5. Sibling pages `/guides/model-routing/` and `/#pipeline` are link targets that may not exist until the other PRs merge.
+5. Sibling pages `/guides/model-routing/` and `/#demo` are link targets that may not exist until the other PRs merge.

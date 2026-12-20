@@ -13,7 +13,7 @@ for (const route of routes) {
     await page.goto(route);
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     const primary = [
-      ['How it works', '#pipeline'], ['Work Portfolio', '/work/'], ['Guides', '/guides/'], ['Contact', '#contact'],
+      ['How it works', '#demo'], ['Work Portfolio', '/work/'], ['Guides', '/guides/'], ['Contact', '#contact'],
     ];
     for (const [name, destination] of primary) {
       await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href',
@@ -29,6 +29,7 @@ for (const route of routes) {
       footer.getByRole('link', { name: 'Selected work', exact: true })];
     if (casePage) workLinks.push(page.getByRole('main').getByRole('link', { name: 'Back to the case files', exact: true }));
     for (const link of workLinks) await expect(link).toHaveAttribute('href', '/work/');
+    await expect(page.locator('a[href="#pipeline"], a[href="/#pipeline"]')).toHaveCount(0);
     await expect(page.locator('a[href="#work"], a[href="/#work"]')).toHaveCount(0);
     const contactLinks = await page.locator('main a[href="/#contact"]').evaluateAll(nodes => nodes.map(a => a.href));
     const expectedContact = casePage || route === '/work/' || /^\/guides\/[^/]+\/$/.test(route) ? 1 : 0;

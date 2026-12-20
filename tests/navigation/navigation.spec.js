@@ -12,7 +12,7 @@ test('desktop navigation links update the URL and focus each destination', async
   await page.goto('/');
   const header = page.getByRole('banner');
   await expect(header.getByRole('link')).toHaveText(['JB Research Solutions', 'How it works', 'Work Portfolio', 'Guides', 'Contact']);
-  for (const [name, hash] of [['JB Research Solutions', 'hero'], ['How it works', 'pipeline'], ['Contact', 'contact']]) {
+  for (const [name, hash] of [['JB Research Solutions', 'hero'], ['How it works', 'demo'], ['Contact', 'contact']]) {
     await header.getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp('#' + hash + '$'));
     await expect(page.locator('#' + hash)).toBeFocused();

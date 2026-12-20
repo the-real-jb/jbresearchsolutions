@@ -1,7 +1,7 @@
 export const siteName = 'JB Research Solutions';
 
 export const primaryLinks = [
-  ['How it works', '#pipeline'],
+  ['How it works', '#demo'],
   ['Work Portfolio', '/work/'],
   ['Guides', '/guides/'],
   ['Contact', '#contact'],
