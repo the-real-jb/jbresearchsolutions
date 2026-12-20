@@ -1,58 +1,116 @@
-.guide-page main { overflow-wrap: anywhere; }
-.guide-page h1 { font-size: clamp(2.4rem, 6vw, 4rem); }
-.guide-page section { margin-block-start: var(--space-7); }
-.guide-page section > h2 { margin-block-start: 0; }
-.guide-page section:focus-visible { outline: none; }
-.guide-page section:focus-visible > h2 {
+/* Reading surfaces shared by the directory, guide articles and the primer. */
+:is(.guide-page, .primer-page) { --article-shell-max: 60rem; }
+:is(.guide-page, .primer-page, .model-guide) main { overflow-wrap: anywhere; }
+:is(.guide-page, .primer-page, .model-guide) h1 {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  line-height: 1.12;
+  margin-block-end: var(--space-4);
+}
+:is(.guide-page, .primer-page, .model-guide) main :is(p, ul, ol):not(table *) {
+  max-inline-size: var(--measure-body);
+}
+:is(.guide-page, .primer-page, .model-guide) .lead { margin-block: 0 var(--space-3); }
+:is(.guide-page, .primer-page, .model-guide) .case-context {
+  line-height: var(--lh-sm);
+  margin-block: 0 var(--space-5);
+}
+:is(.guide-page, .primer-page, .model-guide) main section { margin-block-start: var(--space-7); }
+:is(.guide-page, .primer-page, .model-guide) main section > h2 { margin-block-start: 0; }
+:is(.guide-page, .primer-page, .model-guide) main section:focus-visible { outline: none; }
+:is(.guide-page, .primer-page, .model-guide) main section:focus-visible > :is(h2, h3) {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
-.guide-page h3 {
-  font: var(--weight-display) 1.2rem/var(--lh-display-3) var(--font-display);
+:is(.guide-page, .primer-page, .model-guide) main h3 {
+  font: var(--weight-display) var(--text-display-3)/var(--lh-display-3) var(--font-display);
   margin-block: var(--space-5) var(--space-2);
 }
-.guide-page section :is(ul, ol) { padding-inline-start: 1.4rem; }
-.guide-page section li + li { margin-block-start: var(--space-2); }
-.guide-page code { font-family: var(--font-code); }
+:is(.guide-page, .primer-page) section :is(ul, ol) { padding-inline-start: 1.4rem; }
+:is(.guide-page, .primer-page) section li + li { margin-block-start: var(--space-2); }
 
-.guide-toc {
+:is(.guide-page, .primer-page, .model-guide) main a[href]:not(.journal-button) {
+  color: var(--accent);
+  text-decoration: underline .07em;
+  text-underline-offset: .24em;
+}
+:is(.guide-page, .primer-page, .model-guide) main a[href]:not(.journal-button):visited { color: var(--text-2); }
+:is(.guide-page, .primer-page, .model-guide) main a[href]:not(.journal-button):is(:hover, :focus-visible) {
+  color: var(--accent-strong);
+  text-decoration-thickness: .13em;
+}
+
+:is(.guide-toc, .primer-toc, .model-guide .guide-nav) {
   border-block: 1px solid var(--separator);
-  padding-block: var(--space-4);
-  margin-block-start: var(--space-6);
+  padding-block: var(--space-3);
+  margin-block-start: var(--space-5);
 }
-.guide-toc h2 { margin-block-start: 0; }
-.guide-toc ol { margin: 0; padding-inline-start: 2rem; }
-.guide-toc a { display: inline-block; min-height: 44px; padding-block: var(--space-2); }
+:is(.guide-toc, .primer-toc) h2 { font-size: var(--text-display-3); margin-block-start: 0; }
+:is(.guide-toc, .primer-toc) ol { margin: 0; padding-inline-start: 2rem; }
+:is(.guide-toc, .primer-toc) a {
+  display: inline-block;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-block: var(--space-2);
+}
 @media (min-width: 640px) {
-  .guide-toc ol { columns: 2; column-gap: var(--space-7); }
-  .guide-toc li { break-inside: avoid; }
+  :is(.guide-toc, .primer-toc) ol { columns: 2; column-gap: var(--space-6); }
+  :is(.guide-toc, .primer-toc) li { break-inside: avoid; }
 }
 
-.guide-table-region {
+:is(.guide-table-region, .primer-table-region) {
   overflow-x: auto;
   background: var(--surface-1);
   border: 1px solid var(--control-edge);
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-control);
 }
-.guide-table-hint { font-size: var(--text-sm); color: var(--text-2); }
-@media (min-width: 768px) { .guide-table-hint { display: none; } }
+:is(.guide-table-hint, .primer-table-hint) { font-size: var(--text-sm); color: var(--text-2); }
+@media (min-width: 768px) { :is(.guide-table-hint, .primer-table-hint) { display: none; } }
 @media (min-width: 1000px) {
-  .guide-table-region { inline-size: 58rem; margin-inline: calc((100% - 58rem) / 2); }
+  :is(.guide-page .guide-table-region, .primer-table-region) { max-inline-size: 58rem; }
 }
-.guide-table-region table {
+:is(.guide-table-region, .primer-table-region) table {
   border-collapse: collapse;
   inline-size: 100%;
-  min-inline-size: 44rem;
+  min-inline-size: var(--guide-table-min, 44rem);
+  overflow-wrap: normal;
   font-size: 1rem;
+  line-height: var(--lh-sm);
 }
-.guide-table-region caption, .guide-table-region :is(th, td) {
-  padding: var(--space-3);
+:is(.guide-table-region, .primer-table-region) :is(caption, th, td) {
+  padding: var(--space-3) var(--space-4);
   text-align: start;
   vertical-align: top;
 }
-.guide-table-region caption { font-size: var(--text-sm); color: var(--text-2); }
-.guide-table-region thead { background: var(--surface-2); }
-.guide-table-region tbody tr { border-block-start: 1px solid var(--separator); }
+:is(.guide-table-region, .primer-table-region) caption {
+  caption-side: top;
+  color: var(--text-2);
+  font-weight: var(--weight-body-strong);
+}
+:is(.guide-table-region, .primer-table-region) thead { background: var(--surface-2); }
+:is(.guide-table-region, .primer-table-region) tbody tr { border-block-start: 1px solid var(--separator); }
+
+:is(.guide-page, .primer-page, .model-guide) main code { font: var(--text-sm)/var(--lh-sm) var(--font-code); }
+:is(.guide-page, .primer-page, .model-guide) main :not(pre) > code {
+  background: var(--surface-2);
+  border-radius: var(--radius-input);
+  padding: .1em .25em;
+  overflow-wrap: anywhere;
+}
+:is(.guide-page, .primer-page, .model-guide) main pre {
+  background: var(--surface-1);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-control);
+  padding: var(--space-4);
+  white-space: pre-wrap;
+}
+:is(.guide-page, .primer-page, .model-guide) main pre code { font: inherit; }
+:is(.guide-page, .primer-page, .model-guide) main :is(.note, .primer-decision, .guide-example) {
+  background: var(--surface-1);
+  border: 1px solid var(--separator);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-control);
+  padding: var(--space-4);
+}
 
 .guide-page .guide-checklist { list-style: none; padding-inline-start: 0; }
 .guide-checklist label {
@@ -65,10 +123,9 @@
 }
 .guide-checklist input { accent-color: var(--accent); margin: .45em 0 0; }
 
-.guide-directory { list-style: none; margin: var(--space-6) 0 0; padding: 0; }
-.guide-directory li { border-block-start: 1px solid var(--separator); padding-block: var(--space-3); }
+.guide-directory { list-style: none; margin: var(--space-5) 0 0; padding: 0; }
+.guide-directory li { border-block-start: 1px solid var(--separator); padding-block: var(--space-3) var(--space-4); }
 .guide-directory li:last-child { border-block-end: 1px solid var(--separator); }
-.guide-directory h2 { font-size: 1.5rem; margin: 0; }
-.guide-directory a { text-decoration-thickness: 1px; text-wrap: balance; }
-.guide-directory a:hover { text-decoration-thickness: .13em; }
-.guide-directory p { color: var(--text-2); margin: 0 0 var(--space-2); text-wrap: pretty; }
+.guide-directory h2 { font-size: var(--text-display-3); margin: 0; }
+.guide-directory a { display: inline-flex; align-items: center; min-block-size: 44px; }
+.guide-directory p { color: var(--text-2); margin: var(--space-1) 0 0; text-wrap: pretty; }

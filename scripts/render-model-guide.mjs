@@ -163,6 +163,7 @@ const html = `<!doctype html>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/journal.css">
   <link rel="stylesheet" href="/work/case-study.css">
+  <link rel="stylesheet" href="/guides/guides.css">
   <link rel="stylesheet" href="/guides/model-routing/guide.css">
 </head>
 <body class="case-page model-guide">

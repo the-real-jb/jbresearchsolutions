@@ -46,17 +46,15 @@ unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+
 }
 *{box-sizing:border-box}
 :root{color-scheme:dark;--surface-0:#141814;--surface-1:#20261f;--surface-2:#2b332a;--text-1:#e8eae3;--text-2:#a8b2aa;--separator:#343e36;--control-edge:#7f8a81;--focus-ring:#e8eae3;--accent:#6fd3be;--radius-input:8px;--radius-control:14px;--radius-frame:22px}
-body{background:var(--surface-0);color:var(--text-1);margin:0;padding:clamp(.75rem,3vw,2rem);font:400 1rem/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif}
+body{--explorer-shell-max:1000px;--explorer-gutter:clamp(16px,3vw,32px);--explorer-shell:min(var(--explorer-shell-max),calc(100% - 2 * var(--explorer-gutter)));background:var(--surface-0);color:var(--text-1);margin:0;font:400 1rem/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif}
 body[data-embed]{padding:.75rem}
-body[data-embed] main{max-width:900px}
-body[data-embed] .detail{margin-top:.5rem}
+body[data-embed] main{width:auto;max-width:900px}
+body[data-embed] .detail{margin-top:.5rem;padding:.7rem}
 :is(html,body)[data-embed] :is(.journal-header,.journal-footer,.journal-seam){display:none}
 :root{--font-display:Archivo,"Archivo fallback",system-ui,sans-serif;--text-3:#959f97;--surface-band:#1d241e;--on-accent:#10130f;--accent-strong:#91e4d1;--radius-pill:999px}
-html{scroll-padding-top:5rem}
+html{scroll-padding-top:5rem;scrollbar-color:var(--control-edge) var(--surface-0)}
 .journal-header{margin-bottom:1rem}
-body{--explorer-shell-max:1000px}
-main{max-width:var(--explorer-shell-max);margin:auto}
-@media (min-width:768px){body .journal-chrome-shell{max-width:var(--explorer-shell-max);width:100%}}
+main,body .journal-chrome-shell{width:var(--explorer-shell);margin-inline:auto}
 h1,h2,p,figure{margin:0}
 h1,h2{font-family:Archivo,"Archivo fallback",system-ui,sans-serif}
 h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.2}
@@ -64,6 +62,9 @@ h2{font-size:1.15rem}
 p,figcaption{color:var(--text-2)}
 input::placeholder{color:var(--text-2);opacity:1}
 a{color:var(--accent)}
+.portfolio-back{text-decoration:underline .07em;text-underline-offset:.24em}
+.portfolio-back:visited{color:var(--text-2)}
+.portfolio-back:is(:hover,:focus-visible){color:var(--accent-strong);text-decoration-thickness:.13em}
 .eyebrow{font-size:.875rem;margin:.55rem 0 .3rem}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .lead{max-width:68ch;margin:.45rem 0 1rem}
@@ -73,12 +74,13 @@ a{color:var(--accent)}
 .tools{margin:.65rem 0;font-size:.9rem}
 button,select,input,summary{padding:.4rem .6rem;min-width:44px;min-height:44px;border:1px solid var(--control-edge);border-radius:var(--radius-input);background:var(--surface-2);color:var(--text-1);font:inherit}
 button,summary{cursor:pointer}
-button[aria-pressed=true]{border:2px solid var(--accent);padding:calc(.4rem - 1px) calc(.6rem - 1px);font-weight:750}
+main :is(button,summary):hover{border-color:var(--accent-strong)}
+.controls button[aria-pressed=true]{background:var(--surface-0);border:2px solid var(--accent);padding:calc(.4rem - 1px) calc(.6rem - 1px);font-weight:700}
 :focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
 .portfolio-back{display:inline-flex;align-items:center;min-height:44px}
 .grid{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
 figure,.detail,.ledger{background:var(--surface-1);border:1px solid var(--separator);border-radius:var(--radius-frame);padding:.7rem;min-width:0}
-figcaption{font-weight:750;margin-bottom:.45rem}
+figcaption{color:var(--text-1);font-weight:700;margin-bottom:.45rem}
 .viewport{overflow:auto;background:var(--surface-0);border-radius:var(--radius-input);margin-bottom:.5rem}
 svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 .node rect{fill:var(--surface-2);stroke:var(--control-edge);stroke-width:1.4}
@@ -86,8 +88,9 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 .node:hover rect,.node:focus rect,.node[aria-pressed=true] rect{stroke:var(--accent);stroke-width:2.8}
 .node{cursor:pointer}
 .detail,.ledger{margin-top:.75rem}
+.detail{background:var(--surface-2);border-inline-start:3px solid var(--accent);padding:clamp(.75rem,2vw,1.25rem)}
 .detail p{margin:.25rem 0;max-width:70ch}
-.detail button{margin-top:.4rem}
+.detail button{margin-top:.4rem;background:var(--surface-0)}
 #ledger-filter{width:min(100%,18rem);margin:.45rem 0}
 #trace-list{padding-left:1.3rem}
 #trace-list button{margin:.2rem 0;text-align:left}
