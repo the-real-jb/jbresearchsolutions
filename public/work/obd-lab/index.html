@@ -36,21 +36,31 @@
 <script defer src="/site-menu.js"></script>
 <!-- site-header:end -->
   <main><article>
+    <header class="journal-hero case-hero">
+      <div class="journal-shell">
     <p class="case-context">F-150 OBD lab</p>
     <h1>A diagnostic console that starts in read-only mode</h1>
     <p class="lead">A vehicle diagnostics console shouldn’t start by passing every command to the adapter. For my F-150 lab I designed the default mode around inspection, not changes.</p>
+      </div>
+    </header>
+    <div class="journal-shell case-reading">
 <h2>The default is explicit</h2>
 <p>The terminal tool starts in read-only mode. It checks commands locally against an allowlist before passing them to the serial adapter. Clearing diagnostic codes is blocked in this mode. A separate unrestricted mode requires explicit confirmation, uses a distinct prompt, and is not saved across sessions.</p>
+    <div class="lab-proof">
 <pre aria-label="Illustration of default console behavior"><code>mode: READ-ONLY
 clear diagnostic codes: blocked</code></pre>
+    </div>
 <h2>Make the session traceable</h2>
 <p>Python handles adapter communication while the terminal interface handles mode selection. The tool prefers a stable serial device identifier when available and records application events, command audit data, and probe output for troubleshooting.</p>
 <p class="note"><strong>Scope:</strong> This is a lab project for an ELM327-compatible adapter and a 2004 F-150. The excerpt illustrates the documented behavior; it is not a captured session or evidence of compatibility with other vehicles.</p>
 
+    </div>
     <div class="journal-seam" aria-hidden="true"><span>Work Portfolio</span></div>
     <div class="journal-actions journal-close">
+      <div class="journal-shell journal-actions case-close-actions">
       <a class="journal-button" href="/#contact">Discuss your release</a>
       <a class="journal-link" href="/work/">Back to the case files</a>
+      </div>
     </div>
   </article></main>
 <!-- site-footer:start -->
