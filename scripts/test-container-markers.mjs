@@ -22,11 +22,12 @@ test('the frontend container smoke checks the portfolio and its sitemap entry', 
     marker === '<loc>https://jbresearchsolutions.com/work/</loc>'), 'Missing exact portfolio sitemap marker');
 });
 
-test('the frontend container smoke checks all four case pages', () => {
+test('the frontend container smoke checks all five case pages', () => {
   const caseRoutes = [
     '/work/agentic-sdlc/',
     '/work/architecture-reference/',
     '/work/contact-recovery/',
+    '/work/execution-risk-review/',
     '/work/obd-lab/',
   ];
   const missing = caseRoutes.filter(route => !staticChecks.some(check => check.route === route));

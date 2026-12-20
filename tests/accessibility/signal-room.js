@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 
 export const explorer = '/work/architecture-reference/explorer/';
 export const caseRoutes = [
-  '/work/agentic-sdlc/', '/work/architecture-reference/', '/work/contact-recovery/', '/work/obd-lab/',
+  '/work/agentic-sdlc/', '/work/execution-risk-review/', '/work/architecture-reference/', '/work/contact-recovery/', '/work/obd-lab/',
 ];
 
 export async function routes(request) {

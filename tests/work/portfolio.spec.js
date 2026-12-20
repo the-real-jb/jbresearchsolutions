@@ -51,12 +51,13 @@ test('W2: static case records preserve all approved fields, marks, and proof in 
     expect(await destination.text()).toContain('<h1>');
     await expect(record.getByRole('link')).toHaveCount(entry.slug === 'architecture-reference' ? 3 : 1);
   }
-  const architecture = records.getByRole('figure').filter({ hasText: 'Conceptual comparison' });
+  const architectureRecord = records.filter({ hasText: 'From a tangled web to a clean architecture' });
+  const architecture = architectureRecord.getByRole('figure').filter({ hasText: 'Conceptual comparison' });
   await expect(architecture.locator('figcaption')).toHaveText('Conceptual comparison, not an internal system map. The cleaner design is the goal, not a deployed result.');
   for (const [name, href] of [['Follow the repair step by step', '/work/architecture-reference/explorer/?view=repair'], ['Open the explorer', '/work/architecture-reference/explorer/']]) {
-    await expect(records.nth(1).getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+    await expect(architectureRecord.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
   }
-  const excerpt = records.nth(3).getByRole('figure');
+  const excerpt = records.filter({ hasText: 'A diagnostic console that starts in read-only mode' }).getByRole('figure');
   await expect(excerpt.locator('figcaption')).toHaveText('Illustrative excerpt, not a captured session.');
   await expect(excerpt.locator('code')).toHaveText('mode: READ-ONLY\nclear diagnostic codes: blocked');
 });

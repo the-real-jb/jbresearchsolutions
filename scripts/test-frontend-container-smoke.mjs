@@ -14,6 +14,7 @@ const routes = new Map([
   ['/work/architecture-reference/', 'From a tangled web to a clean architecture'],
   ['/work/architecture-reference/explorer/', 'Public walkthrough'],
   ['/work/contact-recovery/', '<h1>The site was up. Inquiries'],
+  ['/work/execution-risk-review/', '<h1>The risk checks passed'],
   ['/work/obd-lab/', 'A diagnostic console that starts in read-only mode'],
   ['/guides/', '<h1>Guides</h1>'],
   ['/guides/risks/', 'id="how-i-help"'],

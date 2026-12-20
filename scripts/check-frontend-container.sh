@@ -35,6 +35,7 @@ check /work/agentic-sdlc/ 200 'I rebuilt my software workflow around specialized
 check /work/architecture-reference/ 200 'From a tangled web to a clean architecture'
 check /work/architecture-reference/explorer/ 200 'Public walkthrough'
 check /work/contact-recovery/ 200 '<h1>The site was up. Inquiries'
+check /work/execution-risk-review/ 200 '<h1>The risk checks passed'
 check /work/obd-lab/ 200 'A diagnostic console that starts in read-only mode'
 check /guides/ 200 '<h1>Guides</h1>'
 check /guides/risks/ 200 'id="how-i-help"'

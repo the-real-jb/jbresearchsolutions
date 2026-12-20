@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const slugs = ['agentic-sdlc', 'architecture-reference', 'contact-recovery', 'obd-lab'];
+const slugs = ['agentic-sdlc', 'execution-risk-review', 'architecture-reference', 'contact-recovery', 'obd-lab'];
 const record = (page, slug) => page.getByTestId(`selected-work-record-${slug}`);
 
 async function openArchitectureRecord(page) {
@@ -13,7 +13,7 @@ async function openArchitectureRecord(page) {
 test('portfolio records preserve case order, keyboard entry and evidence status', async ({ page }) => {
   await page.goto('/work/');
   const cases = page.getByRole('region', { name: 'Case records' });
-  await expect(cases.getByRole('article')).toHaveCount(4);
+  await expect(cases.getByRole('article')).toHaveCount(5);
   for (const [index, slug] of slugs.entries()) await expect(cases.getByRole('article').nth(index)).toHaveAttribute('id', `case-${slug}`);
   await expect(record(page, 'obd-lab').getByText('Not verified', { exact: true })).toBeVisible();
   await expect(record(page, 'obd-lab').locator('[data-status="unverified"] svg')).toBeVisible();
@@ -27,12 +27,12 @@ test('portfolio records preserve case order, keyboard entry and evidence status'
 
 test.describe('no JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('Home’s public proof link opens all four records without scripting', async ({ page }) => {
+  test('Home’s public proof link opens all five records without scripting', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'See the work portfolio' }).press('Enter');
     await expect(page).toHaveURL(/\/work\/$/);
     const work = page.getByRole('region', { name: 'Case records' });
-    await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(4);
+    await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(5);
     for (const slug of slugs) {
       const entry = record(page, slug);
       await expect(entry.getByRole('term')).toHaveText(['Before', 'Change', 'Evidence', 'Limits']);
