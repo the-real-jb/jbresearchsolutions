@@ -68,15 +68,40 @@ export function auditPaint() {
     const spread = Math.max(r, g, b) - Math.min(r, g, b);
     if (a === 0 || spread < 12 || r < g || g <= b) return false;
     const hue = 60 * (g - b) / spread;
-    return hue >= 35 && hue <= 60;
+    // Include orange near 28 degrees without classifying the status tokens
+    // as amber: fail is red-orange below this window, and pass is green.
+    return hue >= 26 && hue <= 60;
   }
   const borderSides = ['Top', 'Right', 'Bottom', 'Left'];
   function inspectAmber(el, css, pseudo = '') {
-    const paints = { color: css.color, background: css.backgroundColor, gradient: css.backgroundImage };
+    if (el.closest('[data-human-approval]')) return;
+    const paints = {
+      color: css.color,
+      background: css.backgroundColor,
+      gradient: css.backgroundImage,
+      'box-shadow': css.boxShadow,
+    };
+    // These properties default to currentColor, already checked above.
+    for (const prop of ['outline-color', 'text-decoration-color', 'caret-color']) {
+      const value = css.getPropertyValue(prop);
+      if (value !== css.color) paints[prop] = value;
+    }
     for (const side of borderSides) if (parseFloat(css[`border${side}Width`])) paints[`border${side}`] = css[`border${side}Color`];
     if (el instanceof SVGElement) Object.assign(paints, { fill: css.fill, stroke: css.stroke });
     for (const [prop, value] of Object.entries(paints)) {
-      if (stops(value).some(amber) && !el.closest('[data-human-approval]')) findings.amber.push(`${label(el)}${pseudo}: ${prop} ${value}`);
+      if (stops(value).some(amber)) findings.amber.push(`${label(el)}${pseudo}: ${prop} ${value}`);
+    }
+  }
+  const cornerRadii = ['0px', '8px', '14px', '22px', '999px'];
+  function inspectRadius(el, css, pseudo = '') {
+    const target = `${label(el)}${pseudo}`;
+    for (const corner of ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight']) {
+      const radius = css[`border${corner}Radius`];
+      if (!cornerRadii.includes(radius)) findings.radius.push(`${target} ${corner}: ${radius}`);
+    }
+    const clipRadii = css.clipPath.match(/\binset\(.*?\sround\s+(.+)\)$/)?.[1];
+    if (clipRadii?.split(/[\s/]+/).filter(Boolean).some(radius => !cornerRadii.includes(radius))) {
+      findings.radius.push(`${target} clip-path: ${css.clipPath}`);
     }
   }
   for (const el of document.querySelectorAll('body *')) {
@@ -85,7 +110,12 @@ export function auditPaint() {
     inspectAmber(el, css);
     for (const pseudo of ['::before', '::after', '::marker']) {
       const paint = getComputedStyle(el, pseudo);
-      if (pseudo === '::marker' ? css.display === 'list-item' : !['none', 'normal'].includes(paint.content)) inspectAmber(el, paint, pseudo);
+      if (pseudo === '::marker' ? css.display === 'list-item' : !['none', 'normal'].includes(paint.content)) {
+        inspectAmber(el, paint, pseudo);
+        if (pseudo !== '::marker' && paint.display !== 'none' && paint.visibility === 'visible' && Number(paint.opacity) > 0) {
+          inspectRadius(el, paint, pseudo);
+        }
+      }
     }
     if (el.matches('input:not([type=range], [type=radio]), textarea, select')) {
       if (el.value) text(el, css, 'control value');
@@ -99,11 +129,13 @@ export function auditPaint() {
     }
     // Zero is a square corner. The radio indicator, which is not a
     // container or a button, and the platform-native range UI are untouched.
-    for (const corner of ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight']) {
-      const radius = css[`border${corner}Radius`];
-      if (!['0px', '8px', '14px', '22px', '999px'].includes(radius)) findings.radius.push(`${label(el)} ${corner}: ${radius}`);
+    inspectRadius(el, css);
+    if (el instanceof SVGRectElement) {
+      const isNode = el.matches('.node rect');
+      const allowed = isNode ? ['8px', '14px', '22px'] : ['auto', ...cornerRadii];
+      if (!allowed.includes(css.rx)) findings.radius.push(`${label(el)} rx: ${css.rx}`);
+      if (css.ry !== 'auto' && !allowed.includes(css.ry)) findings.radius.push(`${label(el)} ry: ${css.ry}`);
     }
-    if (el.matches('.node rect') && !['8px', '14px', '22px'].includes(css.rx)) findings.radius.push(`${label(el)} rx: ${css.rx}`);
   }
   return { findings: Object.fromEntries(Object.entries(findings).map(([key, values]) => [key, [...new Set(values.map(v => JSON.stringify(v)))].map(v => JSON.parse(v))])), minima };
 }
