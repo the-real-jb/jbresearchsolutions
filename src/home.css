@@ -155,6 +155,7 @@
 .home-offer-grid h3 { font-size: 1.25rem; }
 .home-offer-grid .journal-link { margin-top: var(--space-2); }
 .home-offers .engagements-more { margin-top: var(--space-5); }
+.home-offers .engagements-terms { margin-top: var(--space-4); }
 .home-work { padding-block: 0 var(--space-7); }
 .home-work-panel { padding: clamp(16px, 4vw, 48px); border: 1px solid var(--separator); border-radius: var(--radius-frame); background: var(--surface-1); }
 .home-work h2 { font-size: clamp(1.8rem, 4vw, 3rem); margin-bottom: var(--space-2); }
