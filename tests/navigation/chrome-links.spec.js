@@ -13,7 +13,7 @@ for (const route of routes) {
     await page.goto(route);
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     const primary = [
-      ['How it works', '#pipeline'], ['Work Portfolio', '#work'], ['Guides', '/guides/'], ['Contact', '#contact'],
+      ['How it works', '#pipeline'], ['Work Portfolio', '/work/'], ['Guides', '/guides/'], ['Contact', '#contact'],
     ];
     for (const [name, destination] of primary) {
       await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href',
@@ -24,16 +24,23 @@ for (const route of routes) {
     for (const [name, fragment] of homeFragments) {
       await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('href', route === '/' ? fragment : `/${fragment}`);
     }
-    const legacyLinks = await page.locator('main a[href="/#work"], main a[href="/#contact"]').evaluateAll(nodes => nodes.map(a => a.href));
-    const expectedLegacy = /^\/work\/[^/]+\/$/.test(route) ? 2 :
-      /^\/guides\/[^/]+\/$/.test(route) ? 1 : 0;
-    expect(legacyLinks).toHaveLength(expectedLegacy);
+    const casePage = /^\/work\/[^/]+\/$/.test(route);
+    const workLinks = [nav.getByRole('link', { name: 'Work Portfolio', exact: true }),
+      footer.getByRole('link', { name: 'Selected work', exact: true })];
+    if (casePage) workLinks.push(page.getByRole('main').getByRole('link', { name: 'Back to the case files', exact: true }));
+    for (const link of workLinks) await expect(link).toHaveAttribute('href', '/work/');
+    await expect(page.locator('a[href="#work"], a[href="/#work"]')).toHaveCount(0);
+    const contactLinks = await page.locator('main a[href="/#contact"]').evaluateAll(nodes => nodes.map(a => a.href));
+    const expectedContact = casePage || route === '/work/' || /^\/guides\/[^/]+\/$/.test(route) ? 1 : 0;
+    expect(contactLinks).toHaveLength(expectedContact);
     const guides = await request.get('/guides/');
     expect(guides.ok()).toBe(true);
     expect(await guides.text()).toContain('<main');
     const destinationPage = await context.newPage();
+    expect((await destinationPage.goto('/work/')).status()).toBe(200);
+    await expect(destinationPage.getByRole('heading', { level: 1, name: 'Evidence from the reference builds' })).toBeVisible();
     const homeLinks = [...primary, ...homeFragments].filter(([, href]) => href.startsWith('#')).map(([, href]) => `/${href}`);
-    for (const href of new Set([...legacyLinks, ...homeLinks])) {
+    for (const href of new Set([...contactLinks, ...homeLinks])) {
       const url = new URL(href, page.url());
       const response = await destinationPage.goto(url.href);
       if (response) expect(response.ok()).toBe(true);

@@ -4,7 +4,7 @@ import { footerLinks, primaryLinks, routeHref, siteName } from '../src/site-chro
 
 const assets = new URL('../public/', import.meta.url);
 const explorerRoute = '/work/architecture-reference/explorer/';
-const block = (name, content) => `<!-- ${name}:start -->\n${content}\n<!-- ${name}:end -->`;
+export const block = (name, content) => `<!-- ${name}:start -->\n${content}\n<!-- ${name}:end -->`;
 const year = 2026; // Keep committed HTML reproducible across calendar years.
 const explorerEmbed = `<script>
 if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = '';
@@ -14,8 +14,8 @@ export const seam = label => `<div class="journal-seam" aria-hidden="true"><span
 
 export function siteHeader(route, inlineScript) {
   const links = primaryLinks.map(([label, href]) => {
-    const current = href === '/guides/' && route.startsWith('/guides/')
-      ? ` aria-current="${route === '/guides/' ? 'page' : 'location'}"` : '';
+    const current = href === route ? ' aria-current="page"' :
+      href === '/guides/' && route.startsWith('/guides/') ? ' aria-current="location"' : '';
     return `      <a class="${href === '#contact' ? 'journal-nav-contact' : 'journal-navlink'}" href="${routeHref(href, route === '/')}"${current}>${label}</a>`;
   }).join('\n');
   return `<header class="journal-header">

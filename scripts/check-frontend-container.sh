@@ -30,6 +30,7 @@ check() {
   printf '%s %s\n' "$status" "$route"
 }
 check / 200 'id="root"'
+check /work/ 200 'Evidence from the reference builds'
 check /work/architecture-reference/ 200 'From a tangled web to a clean architecture'
 check /work/architecture-reference/explorer/ 200 'Public walkthrough'
 check /guides/ 200 '<h1>Guides</h1>'
@@ -40,6 +41,7 @@ check /guides/token-costs/ 200 'id="how-i-help"'
 check /guides/model-routing/ 200 'Which model for which job'
 check /guides/agentic-sdlc/ 200 'id="what-is-an-agent"'
 check /robots.txt 200 'Sitemap:'
+check /sitemap.xml 200 '<loc>https://jbresearchsolutions.com/work/</loc>'
 check /sitemap.xml 200 '/work/architecture-reference/explorer/'
 check /sitemap.xml 200 '/guides/model-routing/'
 check /jbr-intentionally-missing-route 404

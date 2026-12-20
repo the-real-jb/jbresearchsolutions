@@ -16,7 +16,11 @@ const staticChecks = checks.flatMap(line => {
   assert.ok(marker, `Missing response marker for ${route}`);
   return [{ route, marker }];
 });
-assert.ok(staticChecks.length, 'No static container route checks found');
+test('the frontend container smoke checks the portfolio and its sitemap entry', () => {
+  assert.ok(staticChecks.some(({ route }) => route === '/work/'), 'Missing /work/ route check');
+  assert.ok(staticChecks.some(({ route, marker }) => route === '/sitemap.xml' &&
+    marker === '<loc>https://jbresearchsolutions.com/work/</loc>'), 'Missing exact portfolio sitemap marker');
+});
 
 for (const { route, marker } of staticChecks) {
   test(`${route} has its container smoke marker in the served source`, async () => {

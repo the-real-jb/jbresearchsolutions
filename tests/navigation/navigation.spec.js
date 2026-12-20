@@ -12,12 +12,15 @@ test('desktop navigation links update the URL and focus each destination', async
   await page.goto('/');
   const header = page.getByRole('banner');
   await expect(header.getByRole('link')).toHaveText(['JB Research Solutions', 'How it works', 'Work Portfolio', 'Guides', 'Contact']);
-  for (const [name, hash] of [['JB Research Solutions', 'hero'], ['How it works', 'pipeline'], ['Work Portfolio', 'work'], ['Contact', 'contact']]) {
+  for (const [name, hash] of [['JB Research Solutions', 'hero'], ['How it works', 'pipeline'], ['Contact', 'contact']]) {
     await header.getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp('#' + hash + '$'));
     await expect(page.locator('#' + hash)).toBeFocused();
     await expect(page.locator('#' + hash)).toBeInViewport();
   }
+  await header.getByRole('link', { name: 'Work Portfolio', exact: true }).click();
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Evidence from the reference builds' })).toBeVisible();
   await header.getByRole('link', { name: 'Guides', exact: true }).click();
   await expect(page).toHaveURL(/\/guides\/$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Guides' })).toBeVisible();
@@ -45,7 +48,8 @@ test('mobile menu closes, hands off keyboard focus, and has no horizontal overfl
   await expect(work).toHaveCSS('border-top-left-radius', '8px');
   await expect(work).toHaveCSS('outline-style', 'solid');
   await work.press('Enter');
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Evidence from the reference builds' })).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#work')).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

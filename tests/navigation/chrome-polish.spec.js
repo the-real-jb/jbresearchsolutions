@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8');
 const routes = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => new URL(url).pathname);
-const mobileRoutes = ['/', '/work/obd-lab/', '/guides/model-routing/', '/work/architecture-reference/explorer/'];
+const mobileRoutes = ['/', '/work/', '/work/obd-lab/', '/guides/model-routing/', '/work/architecture-reference/explorer/'];
 const left = async locator => (await locator.boundingBox()).x;
 const textLeft = locator => locator.evaluate(element => {
   const range = document.createRange();
