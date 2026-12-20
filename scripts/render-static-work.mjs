@@ -120,7 +120,7 @@ ${block('site-header', siteHeader(route))}
       </article>
     </div>
   </section>
-  ${seam(title)}
+  ${seam(title, 'journal-shell')}
   <div class="journal-close portfolio-close">
     <div class="journal-shell"><a class="journal-button" href="/#contact">Discuss your project</a></div>
   </div>

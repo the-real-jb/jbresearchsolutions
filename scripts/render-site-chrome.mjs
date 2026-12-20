@@ -10,7 +10,7 @@ const explorerEmbed = `<script>
 if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = '';
 </script>`;
 
-export const seam = label => `<div class="journal-seam" aria-hidden="true"><span>${label}</span></div>`;
+export const seam = (label, shell = '') => `<div class="journal-seam${shell ? ` ${shell}` : ''}" aria-hidden="true"><span>${label}</span></div>`;
 
 export function siteHeader(route, inlineScript) {
   const links = primaryLinks.map(([label, href]) => {
