@@ -20,7 +20,21 @@
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body class="case-page">
-  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">All case studies</a></nav></header>
+<!-- site-header:start -->
+<header class="journal-header">
+  <div class="journal-chrome-shell journal-header-layout">
+    <a class="journal-wordmark" href="/">JB Research Solutions</a>
+    <button class="journal-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+      <a class="journal-navlink" href="/#pipeline">How it works</a>
+      <a class="journal-navlink" href="/#work">Work Portfolio</a>
+      <a class="journal-navlink" href="/guides/">Guides</a>
+      <a class="journal-nav-contact" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<script defer src="/site-menu.js"></script>
+<!-- site-header:end -->
   <main><article>
     <p class="case-context">Agent-assisted software delivery for a private full-stack product</p>
     <h1>I rebuilt my software workflow around specialized AI agents</h1>
@@ -43,10 +57,29 @@
     <p>A repository audit found that some work existed only on local branches or temporary worktrees. CI couldn’t protect work that never reached GitHub. I added shared branch-promotion rules that local hooks, agents, and CI could use, so basic safeguards didn’t depend on every profile remembering the same instructions.</p>
     <p class="note"><strong>Scope:</strong> Self-healing here means diagnosing and checking repairs in a branch. It does not mean bypassing a failing check, approving its own changes for production, or deploying unattended.</p>
 
-    <div class="journal-actions">
+    <div class="journal-seam" aria-hidden="true"><span>Work Portfolio</span></div>
+    <div class="journal-actions journal-close">
       <a class="journal-button" href="/#contact">Discuss your release</a>
       <a class="journal-link" href="/#work">Back to the case files</a>
     </div>
   </article></main>
+<!-- site-footer:start -->
+<footer class="journal-footer">
+  <div class="journal-chrome-shell footer-layout">
+    <p class="footer-brand">JB Research Solutions</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-links" role="list">
+        <li><a href="/#offers">Engagements</a></li>
+        <li><a href="/#work">Selected work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#contact-privacy">Contact privacy</a></li>
+        <li><a href="https://github.com/the-real-jb" rel="noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="footer-note">© 2026 JB Research Solutions. Greenville, SC.</p>
+  </div>
+</footer>
+<!-- site-footer:end -->
 </body>
 </html>

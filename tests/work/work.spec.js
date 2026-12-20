@@ -39,8 +39,8 @@ for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 840 });
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    if (width < 768) await nav.getByRole('button', { name: 'Open navigation menu' }).click();
-    await nav.getByRole('link', { name: 'Work', exact: true }).click();
+    if (width < 768) await page.getByRole('banner').getByRole('button', { name: 'Open navigation menu' }).click();
+    await nav.getByRole('link', { name: 'Work Portfolio', exact: true }).click();
     const selectedWork = page.getByTestId('selected-work-section');
     await expect(selectedWork.getByRole('heading', { name: 'Evidence from the reference builds' })).toBeInViewport();
     for (const [tab, name, path, title] of [

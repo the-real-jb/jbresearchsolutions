@@ -20,7 +20,21 @@
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body class="case-page">
-  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">All case studies</a></nav></header>
+<!-- site-header:start -->
+<header class="journal-header">
+  <div class="journal-chrome-shell journal-header-layout">
+    <a class="journal-wordmark" href="/">JB Research Solutions</a>
+    <button class="journal-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+      <a class="journal-navlink" href="/#pipeline">How it works</a>
+      <a class="journal-navlink" href="/#work">Work Portfolio</a>
+      <a class="journal-navlink" href="/guides/">Guides</a>
+      <a class="journal-nav-contact" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<script defer src="/site-menu.js"></script>
+<!-- site-header:end -->
   <main><article>
     <p class="case-context">Architecture reference for a private full-stack product</p>
     <h1>From a tangled web to a clean architecture</h1>
@@ -48,10 +62,29 @@
     <h2>Use what worked to draw the next map</h2>
     <p>I built the bigger architecture reference to compare the tangled paths with a cleaner target and order the next changes. The goal is a clear map from each user need to one owned feature path, with a check that proves the handoff. In this example, unifying overlapping scan paths is a design target, separate from the status repair already integrated.</p>
     <p class="note"><strong>Public scope:</strong> The walkthrough reconstructs one observed workflow with generalized diagrams. It does not publish source paths, API routes, infrastructure, or the full architecture map.</p>
-    <div class="journal-actions">
+    <div class="journal-seam" aria-hidden="true"><span>Work Portfolio</span></div>
+    <div class="journal-actions journal-close">
       <a class="journal-button" href="/#contact">Discuss your project</a>
       <a class="journal-link" href="/#work">Back to the case files</a>
     </div>
   </article></main>
+<!-- site-footer:start -->
+<footer class="journal-footer">
+  <div class="journal-chrome-shell footer-layout">
+    <p class="footer-brand">JB Research Solutions</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-links" role="list">
+        <li><a href="/#offers">Engagements</a></li>
+        <li><a href="/#work">Selected work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#contact-privacy">Contact privacy</a></li>
+        <li><a href="https://github.com/the-real-jb" rel="noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="footer-note">© 2026 JB Research Solutions. Greenville, SC.</p>
+  </div>
+</footer>
+<!-- site-footer:end -->
 </body>
 </html>

@@ -20,7 +20,21 @@
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body class="case-page">
-  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">All case studies</a></nav></header>
+<!-- site-header:start -->
+<header class="journal-header">
+  <div class="journal-chrome-shell journal-header-layout">
+    <a class="journal-wordmark" href="/">JB Research Solutions</a>
+    <button class="journal-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+      <a class="journal-navlink" href="/#pipeline">How it works</a>
+      <a class="journal-navlink" href="/#work">Work Portfolio</a>
+      <a class="journal-navlink" href="/guides/">Guides</a>
+      <a class="journal-nav-contact" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<script defer src="/site-menu.js"></script>
+<!-- site-header:end -->
   <main><article>
     <p class="case-context">F-150 OBD lab</p>
     <h1>A diagnostic console that starts in read-only mode</h1>
@@ -33,10 +47,29 @@ clear diagnostic codes: blocked</code></pre>
 <p>Python handles adapter communication while the terminal interface handles mode selection. The tool prefers a stable serial device identifier when available and records application events, command audit data, and probe output for troubleshooting.</p>
 <p class="note"><strong>Scope:</strong> This is a lab project for an ELM327-compatible adapter and a 2004 F-150. The excerpt illustrates the documented behavior; it is not a captured session or evidence of compatibility with other vehicles.</p>
 
-    <div class="journal-actions">
+    <div class="journal-seam" aria-hidden="true"><span>Work Portfolio</span></div>
+    <div class="journal-actions journal-close">
       <a class="journal-button" href="/#contact">Discuss your release</a>
       <a class="journal-link" href="/#work">Back to the case files</a>
     </div>
   </article></main>
+<!-- site-footer:start -->
+<footer class="journal-footer">
+  <div class="journal-chrome-shell footer-layout">
+    <p class="footer-brand">JB Research Solutions</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-links" role="list">
+        <li><a href="/#offers">Engagements</a></li>
+        <li><a href="/#work">Selected work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#contact-privacy">Contact privacy</a></li>
+        <li><a href="https://github.com/the-real-jb" rel="noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="footer-note">© 2026 JB Research Solutions. Greenville, SC.</p>
+  </div>
+</footer>
+<!-- site-footer:end -->
 </body>
 </html>

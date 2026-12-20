@@ -1,13 +1,19 @@
 /* Shared article layout for the project case files. */
 * { box-sizing: border-box; }
-.case-page header { border-bottom: 1px solid var(--separator); padding-block: .45rem; }
-.case-page main { width: min(730px, calc(100% - clamp(2rem, 8vw, 7rem))); margin: auto; padding: clamp(2rem, 6vw, 4.5rem) 0 3.75rem; }
+.case-page {
+  --article-shell-max: 730px;
+  --article-shell-width: min(var(--article-shell-max), calc(100% - clamp(2rem, 8vw, 7rem)));
+}
+.case-page main { width: var(--article-shell-width); margin: auto; padding: clamp(2rem, 6vw, 4.5rem) 0 3.75rem; }
+@media (min-width: 768px) {
+  .case-page .journal-chrome-shell { width: var(--article-shell-width); }
+}
 .case-page h1 { font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1.1; letter-spacing: 0; }
 .case-page h2 { font: var(--weight-display) clamp(1.5rem, 4vw, 2.2rem)/1.16 var(--font-display); margin: 1.55em 0 .45em; }
 .case-page p, .case-page li { line-height: 1.65; }
 .case-page .lead { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--text-2); }
 .case-page .note { background: var(--surface-1); border-left: 3px solid var(--accent); padding: .8rem 1rem; border-radius: var(--radius-input); }
-.case-page a:not(.journal-button) { color: var(--accent); text-underline-offset: .2em; }
+.case-page main a:not(.journal-button) { color: var(--accent); text-underline-offset: .2em; }
 .case-page .journal-actions { border-top: 1px solid var(--separator); padding-top: 1rem; }
 .lifecycle-steps { padding-left: 1.4rem; }
 .lifecycle-steps li { margin-bottom: .65rem; padding-left: .15rem; }

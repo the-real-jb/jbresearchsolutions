@@ -24,9 +24,11 @@ export default function App() {
       <Header />
       <main id="main-content" tabIndex={-1}>
         <Hero />
+        <div className="journal-seam journal-chrome-shell" aria-hidden="true"><span>How it works</span></div>
         <Pipeline />
         <Tailoring />
         <PipelineRecord />
+        <div className="journal-seam journal-chrome-shell" aria-hidden="true"><span>Work Portfolio</span></div>
         <WorkSample />
         <DetanglingProgress>
           <ExplorerDemo />

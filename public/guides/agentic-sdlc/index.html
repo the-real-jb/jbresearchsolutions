@@ -21,7 +21,21 @@
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body class="case-page primer-page">
-  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">JB Research Solutions</a></nav></header>
+<!-- site-header:start -->
+<header class="journal-header">
+  <div class="journal-chrome-shell journal-header-layout">
+    <a class="journal-wordmark" href="/">JB Research Solutions</a>
+    <button class="journal-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+      <a class="journal-navlink" href="/#pipeline">How it works</a>
+      <a class="journal-navlink" href="/#work">Work Portfolio</a>
+      <a class="journal-navlink" href="/guides/" aria-current="location">Guides</a>
+      <a class="journal-nav-contact" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<script defer src="/site-menu.js"></script>
+<!-- site-header:end -->
   <main><article>
     <h1>Agentic software delivery, explained for people who run engineering teams</h1>
     <p class="case-context">Last reviewed: December 2026</p>
@@ -238,7 +252,8 @@ You verify. You do not fix.
       <p>Yes. Expect tweaks, especially whenever models change. That ongoing tuning is part of how I help.</p>
       <h3>What do we own afterwards?</h3>
       <p>The instruction files, profile definitions, specs, plans and documentation live in your repository and your accounts, in plain text. The agent runtime and the models are separate tools you can replace.</p>
-      <div class="journal-actions">
+      <div class="journal-seam" aria-hidden="true"><span>Guides</span></div>
+    <div class="journal-actions journal-close">
         <a class="journal-button" href="/#contact">Plan your pipeline</a>
         <a class="journal-link" href="/guides/model-routing/">Model routing guide</a>
         <a class="journal-link" href="/guides/risks/">Risks</a>
@@ -247,5 +262,23 @@ You verify. You do not fix.
       </div>
     </section>
   </article></main>
+<!-- site-footer:start -->
+<footer class="journal-footer">
+  <div class="journal-chrome-shell footer-layout">
+    <p class="footer-brand">JB Research Solutions</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-links" role="list">
+        <li><a href="/#offers">Engagements</a></li>
+        <li><a href="/#work">Selected work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#contact-privacy">Contact privacy</a></li>
+        <li><a href="https://github.com/the-real-jb" rel="noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="footer-note">© 2026 JB Research Solutions. Greenville, SC.</p>
+  </div>
+</footer>
+<!-- site-footer:end -->
 </body>
 </html>

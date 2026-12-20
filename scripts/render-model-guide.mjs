@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { seam, siteFooter, siteHeader } from './render-site-chrome.mjs';
 
 const catalog = JSON.parse(await readFile(new URL('../docs/research/model-catalog.json', import.meta.url), 'utf8'));
 const output = new URL('../public/guides/model-routing/index.html', import.meta.url);
@@ -165,7 +166,7 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/guides/model-routing/guide.css">
 </head>
 <body class="case-page model-guide">
-  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">Home</a></nav></header>
+${siteHeader('/guides/model-routing/')}
   <main>
     <h1>Which model for which job</h1>
     <p class="lead">Delegation lets each agent run on the model suited to its job. The right choice trades depth, speed, cost, and independence.</p>
@@ -210,7 +211,8 @@ const html = `<!doctype html>
       ${providerSections}
     </section>
 
-    <footer class="guide-footer">
+    ${seam('Guides')}
+    <footer class="guide-footer journal-close">
       <p>Catalog checked: <time datetime="${escape(generated)}">${escape(generated)}</time>, Hermes Agent <code>${escape(hermes_source.commit)}</code></p>
       <p>Model lists from Hermes Agent source, commit ${escape(hermes_source.commit)}</p>
       <div class="journal-actions">
@@ -219,6 +221,7 @@ const html = `<!doctype html>
       </div>
     </footer>
   </main>
+${siteFooter()}
 </body>
 </html>
 `;

@@ -46,8 +46,11 @@ for (const width of [390, 1440]) {
   test(`keyboard Tab stops have a visible outline at ${width}px`, async ({ page, request }) => {
     for (const path of await routes(request)) {
       await visit(page, path, width);
+      // The bound only stops a focus trap from looping forever; ending below it proves
+      // every Tab stop on the page was checked. The model-routing guide has about 206.
+      const maxTabStops = 400;
       let count = 0;
-      for (; count < 200; count++) {
+      for (; count < maxTabStops; count++) {
         await page.keyboard.press('Tab');
         const focus = await page.evaluate(focusOutline);
         if (!focus) break;
@@ -62,7 +65,7 @@ for (const width of [390, 1440]) {
         }
       }
       expect(count, path).toBeGreaterThan(0);
-      expect(count, path).toBeLessThan(200);
+      expect(count, path).toBeLessThan(maxTabStops);
       if (path === '/' && width < 768) {
         const menu = page.getByRole('button', { name: 'Open navigation menu' });
         await menu.press('Enter');

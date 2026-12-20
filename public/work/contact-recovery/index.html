@@ -20,7 +20,21 @@
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body class="case-page">
-  <header><nav class="journal-shell" aria-label="Case study navigation"><a class="journal-link" href="/#work">All case studies</a></nav></header>
+<!-- site-header:start -->
+<header class="journal-header">
+  <div class="journal-chrome-shell journal-header-layout">
+    <a class="journal-wordmark" href="/">JB Research Solutions</a>
+    <button class="journal-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+      <a class="journal-navlink" href="/#pipeline">How it works</a>
+      <a class="journal-navlink" href="/#work">Work Portfolio</a>
+      <a class="journal-navlink" href="/guides/">Guides</a>
+      <a class="journal-nav-contact" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<script defer src="/site-menu.js"></script>
+<!-- site-header:end -->
   <main><article>
     <p class="case-context">Production incident, <time datetime="2026-12">December 2026</time></p>
     <h1>The site was up. Inquiries weren’t getting through.</h1>
@@ -40,10 +54,29 @@
 <h2>How I verified recovery</h2>
 <p>The public health endpoint returned healthy JSON, and the browser’s cross-origin preflight succeeded. I submitted one labeled inquiry through the live form and verified it reached the intended inbox. The browser’s success message alone wasn’t the finish line.</p>
 <p class="note"><strong>What the checks prove:</strong> Health showed the API was reachable. The test email verified real delivery for that submission, not delivery for every future inquiry.</p>
-    <div class="journal-actions">
+    <div class="journal-seam" aria-hidden="true"><span>Work Portfolio</span></div>
+    <div class="journal-actions journal-close">
       <a class="journal-button" href="/#contact">Discuss your release</a>
       <a class="journal-link" href="/#work">Back to the case files</a>
     </div>
   </article></main>
+<!-- site-footer:start -->
+<footer class="journal-footer">
+  <div class="journal-chrome-shell footer-layout">
+    <p class="footer-brand">JB Research Solutions</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-links" role="list">
+        <li><a href="/#offers">Engagements</a></li>
+        <li><a href="/#work">Selected work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#contact-privacy">Contact privacy</a></li>
+        <li><a href="https://github.com/the-real-jb" rel="noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="footer-note">© 2026 JB Research Solutions. Greenville, SC.</p>
+  </div>
+</footer>
+<!-- site-footer:end -->
 </body>
 </html>
