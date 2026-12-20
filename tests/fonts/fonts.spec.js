@@ -12,14 +12,15 @@ test('each public route uses only locally hosted Archivo and Atkinson for headin
     await visit(page, path, 390);
     const fonts = await page.evaluate(() => ({
       body: getComputedStyle(document.body).fontFamily,
-      headings: [...new Set([...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(el => getComputedStyle(el).fontFamily))],
+      // The hero deliberately uses separate fallback metrics, not a separate primary family.
+      headings: [...new Set([...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+        .map(el => getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/^"(.*)"$/, '$1')))],
       loaded: [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family.replaceAll('"', '')),
       retired: [...document.fonts].some(face => /brico[l]age/i.test(face.family)),
       preloads: [...document.querySelectorAll('link[as=font]')].map(link => new URL(link.href).pathname),
     }));
     expect.soft(fonts.body, path).toMatch(/^"?Atkinson Hyperlegible Next/);
-    expect.soft(fonts.headings.length, path).toBeGreaterThan(0);
-    for (const headingFont of fonts.headings) expect.soft(headingFont, path).toMatch(/^"?Archivo[,"]/);
+    expect.soft(fonts.headings, path).toEqual(['Archivo']);
     expect.soft(fonts.loaded, path).toEqual(expect.arrayContaining(['Archivo', 'Atkinson Hyperlegible Next']));
     expect.soft(fonts.preloads, path).toContain('/fonts/archivo-latin-v1.woff2');
     expect.soft(fonts.retired, path).toBe(false);
