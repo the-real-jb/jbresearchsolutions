@@ -119,6 +119,7 @@ ${block('site-header', siteHeader(route))}
   </div>
 </main>
 ${block('site-footer', siteFooter())}
+<script defer src="/record-lamp.js"></script>
 </body>
 </html>
 `;
