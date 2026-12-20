@@ -1,20 +1,16 @@
 import { ExternalLink } from 'lucide-react';
 
-const links = [
-  ['Engagements', '#offers'], ['Selected work', '#work'], ['About', '#about'],
-  ['Contact', '#contact'], ['Contact privacy', '#contact-privacy'],
-  ['GitHub', 'https://github.com/the-real-jb'],
-];
+import { footerLinks, siteName } from '../site-chrome.mjs';
 
 export default function Footer() {
   return (
     <footer className="journal-footer">
-      <div className="journal-shell footer-layout">
-        <p className="footer-brand">JB Research Solutions</p>
+      <div className="journal-chrome-shell footer-layout">
+        <p className="footer-brand">{siteName}</p>
         <nav aria-label="Footer navigation">
           <ul className="footer-links" role="list">
-            {links.map(([label, href]) => (
-              <li key={href}><a href={href}>{label}{label === 'GitHub' && <ExternalLink size={15} aria-hidden="true" />}</a></li>
+            {footerLinks.map(([label, href]) => (
+              <li key={href}><a href={href} rel={label === 'GitHub' ? 'noopener' : undefined}>{label}{label === 'GitHub' && <ExternalLink size={15} aria-hidden="true" />}</a></li>
             ))}
           </ul>
         </nav>

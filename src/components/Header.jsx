@@ -1,18 +1,27 @@
-import { useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
-
-const links = [['Pipeline', '#pipeline'], ['Work', '#work'], ['Engagements', '#offers'], ['About', '#about'], ['Contact', '#contact']];
+import { useEffect, useRef, useState } from 'react';
+import { primaryLinks, siteName } from '../site-chrome.mjs';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const close = () => setOpen(false);
+    desktop.addEventListener('change', close);
+    return () => desktop.removeEventListener('change', close);
+  }, []);
+
   function onMenuKey(event) {
     if (open && event.key === 'Escape') {
       setOpen(false);
       toggle.current?.focus();
     }
   }
+
   function selectSection(event) {
+    if (!event.currentTarget.getAttribute('href').startsWith('#') ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const target = document.getElementById(event.currentTarget.hash.slice(1));
     setOpen(false);
     // Keep keyboard focus at the destination instead of in the collapsed menu.
@@ -21,23 +30,20 @@ export default function Header() {
       target.focus({ preventScroll: true });
     }
   }
+
   return (
-    <header className="journal-header">
-      <nav className="journal-shell py-3" aria-label="Main navigation" onKeyDown={onMenuKey}>
-        <div className="flex min-h-11 items-center justify-between">
-          <a href="#hero" onClick={selectSection} className="journal-wordmark">JB Research Solutions</a>
-          <div className="hidden gap-6 md:flex">
-            {links.map(([label, href]) => <a key={href} href={href} onClick={selectSection} className="journal-navlink">{label}</a>)}
-          </div>
-          <button ref={toggle} type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)} className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-pill)] md:hidden">
-            {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </button>
-        </div>
-        <div id="mobile-nav" hidden={!open} className="md:hidden">
-          {links.map(([label, href]) => <a key={href} href={href} onClick={selectSection} className="block py-3 journal-navlink">{label}</a>)}
-        </div>
-      </nav>
+    <header className="journal-header" data-menu-enhanced="" onKeyDown={onMenuKey}>
+      <div className="journal-chrome-shell journal-header-layout">
+        <a href="#hero" onClick={selectSection} className="journal-wordmark">{siteName}</a>
+        <button ref={toggle} type="button" aria-label="Open navigation menu" aria-expanded={open} aria-controls="mobile-nav"
+          onClick={() => setOpen(!open)} className="journal-menu-toggle">Menu</button>
+        <nav className="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+          {primaryLinks.map(([label, href]) => (
+            <a key={href} href={href} onClick={selectSection}
+              className={href === '#contact' ? 'journal-nav-contact' : 'journal-navlink'}>{label}</a>
+          ))}
+        </nav>
+      </div>
     </header>
   );
 }

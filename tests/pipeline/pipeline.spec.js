@@ -19,8 +19,8 @@ test('the lane selector routes via native keyboard controls and labels skipped s
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  await nav.getByRole('button', { name: 'Open navigation menu' }).press('Enter');
-  await nav.getByRole('link', { name: 'Pipeline' }).press('Enter');
+  await page.getByRole('banner').getByRole('button', { name: 'Open navigation menu' }).press('Enter');
+  await nav.getByRole('link', { name: 'How it works', exact: true }).press('Enter');
   const pipeline = page.getByTestId('pipeline-section');
   await expect(pipeline).toBeFocused();
   const selector = pipeline.getByTestId('pipeline-lane-selector').and(pipeline.getByRole('group', { name: 'Routing lane' }));

@@ -2,6 +2,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { syncStaticChrome } from './render-site-chrome.mjs';
+
+await syncStaticChrome({ check: true });
 
 // Render the same data and records as the client, without interactive-only controls.
 const vite = await createServer({

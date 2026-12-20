@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { auditPaint } from '../accessibility/signal-paint.js';
 
 const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8');
 const routes = [...new Set([
@@ -10,6 +11,20 @@ const names = ['How it works', 'Work Portfolio', 'Guides', 'Contact'];
 const widths = [320, 390, 768, 1440];
 const navFor = page => page.getByRole('navigation', { name: 'Main navigation', includeHidden: true });
 const linksFor = nav => nav.getByRole('link', { includeHidden: true });
+
+test('explorer chrome uses the same tokens and retains its standalone CSP', async ({ page }) => {
+  const tokens = ['surface-0', 'surface-1', 'surface-2', 'surface-band', 'text-1', 'text-2', 'text-3',
+    'separator', 'control-edge', 'focus-ring', 'accent', 'accent-strong', 'on-accent', 'radius-input', 'radius-control', 'radius-pill'];
+  const read = () => page.evaluate(names => names.map(name => getComputedStyle(document.documentElement)
+    .getPropertyValue(`--${name}`).trim()), tokens);
+  await page.goto('/');
+  const journal = await read();
+  expect(journal.every(Boolean)).toBe(true);
+  await page.goto('/work/architecture-reference/explorer/');
+  expect(await read()).toEqual(journal);
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content',
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'");
+});
 
 async function checkFocus(locator) {
   await expect(locator).toBeFocused();
@@ -42,11 +57,23 @@ for (const route of routes) {
       const current = nav.locator('[aria-current]');
       await expect(current).toHaveCount(route.startsWith('/guides/') ? 1 : 0);
       if (route.startsWith('/guides/')) await expect(current).toHaveText('Guides');
-      const toggle = header.getByRole('button', { name: 'Menu', includeHidden: true });
-      if (width < 768) await toggle.click();
-      else await expect(toggle).toBeHidden();
+      const toggle = header.getByRole('button', { name: 'Open navigation menu', includeHidden: true });
+      if (width < 768) {
+        await expect(toggle).toHaveCount(1);
+        await toggle.click();
+        const { findings } = await page.evaluate(auditPaint);
+        expect(findings).toEqual({ text: [], edge: [], radius: [], amber: [] });
+      } else {
+        await expect(toggle).toHaveCount(1);
+        await expect(toggle).toBeHidden();
+      }
       for (const link of await linksFor(nav).all()) await expect(link).toBeVisible();
-      await expect(page.getByRole('contentinfo')).toHaveCount(1);
+      const footer = page.getByRole('contentinfo');
+      await expect(footer).toHaveCount(1);
+      const profile = footer.getByRole('link', { name: 'GitHub', exact: true });
+      await expect(profile).toHaveAttribute('href', 'https://github.com/the-real-jb');
+      await expect(profile).toHaveAttribute('rel', 'noopener');
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     });
 
     test(`${route} ${width}: keyboard navigation, neutral focus and tap targets`, async ({ page }) => {
@@ -60,7 +87,7 @@ for (const route of routes) {
       if (await skip.count()) await page.keyboard.press('Tab');
       await checkFocus(brand);
       const controls = [brand];
-      const toggle = header.getByRole('button', { name: 'Menu' });
+      const toggle = header.getByRole('button', { name: 'Open navigation menu' });
       const nav = navFor(page);
       if (width < 768) {
         await expect(toggle).toHaveAttribute('aria-expanded', 'false', { timeout: 1500 });

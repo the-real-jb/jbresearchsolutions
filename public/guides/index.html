@@ -21,7 +21,21 @@
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body class="case-page guide-page">
-  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">JB Research Solutions</a></nav></header>
+<!-- site-header:start -->
+<header class="journal-header">
+  <div class="journal-chrome-shell journal-header-layout">
+    <a class="journal-wordmark" href="/">JB Research Solutions</a>
+    <button class="journal-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+      <a class="journal-navlink" href="/#pipeline">How it works</a>
+      <a class="journal-navlink" href="/#work">Work Portfolio</a>
+      <a class="journal-navlink" href="/guides/" aria-current="page">Guides</a>
+      <a class="journal-nav-contact" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<script defer src="/site-menu.js"></script>
+<!-- site-header:end -->
   <main>
     <h1>Guides</h1>
     <p class="lead">Practical guides to planning, staffing, testing and controlling the cost of AI-assisted software delivery.</p>
@@ -52,7 +66,26 @@
         <p>Find out what agents reread on every turn and audit what that standing context costs.</p>
       </li>
     </ul>
-    <div class="journal-actions"><a class="journal-link" href="/">Home</a></div>
+    <div class="journal-seam" aria-hidden="true"><span>Guides</span></div>
+    <div class="journal-actions journal-close"><a class="journal-link" href="/">Home</a></div>
   </main>
+<!-- site-footer:start -->
+<footer class="journal-footer">
+  <div class="journal-chrome-shell footer-layout">
+    <p class="footer-brand">JB Research Solutions</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-links" role="list">
+        <li><a href="/#offers">Engagements</a></li>
+        <li><a href="/#work">Selected work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#contact-privacy">Contact privacy</a></li>
+        <li><a href="https://github.com/the-real-jb" rel="noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="footer-note">© 2026 JB Research Solutions. Greenville, SC.</p>
+  </div>
+</footer>
+<!-- site-footer:end -->
 </body>
 </html>

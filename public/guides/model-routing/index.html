@@ -17,7 +17,19 @@
   <link rel="stylesheet" href="/guides/model-routing/guide.css">
 </head>
 <body class="case-page model-guide">
-  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">Home</a></nav></header>
+<header class="journal-header">
+  <div class="journal-chrome-shell journal-header-layout">
+    <a class="journal-wordmark" href="/">JB Research Solutions</a>
+    <button class="journal-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+      <a class="journal-navlink" href="/#pipeline">How it works</a>
+      <a class="journal-navlink" href="/#work">Work Portfolio</a>
+      <a class="journal-navlink" href="/guides/" aria-current="location">Guides</a>
+      <a class="journal-nav-contact" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<script defer src="/site-menu.js"></script>
   <main>
     <h1>Which model for which job</h1>
     <p class="lead">Delegation lets each agent run on the model suited to its job. The right choice trades depth, speed, cost, and independence.</p>
@@ -325,7 +337,8 @@
       </section>
     </section>
 
-    <footer class="guide-footer">
+    <div class="journal-seam" aria-hidden="true"><span>Guides</span></div>
+    <footer class="guide-footer journal-close">
       <p>Catalog checked: <time datetime="2026-12-15">2026-12-15</time>, Hermes Agent <code>2e0157dd930</code></p>
       <p>Model lists from Hermes Agent source, commit 2e0157dd930</p>
       <div class="journal-actions">
@@ -334,5 +347,21 @@
       </div>
     </footer>
   </main>
+<footer class="journal-footer">
+  <div class="journal-chrome-shell footer-layout">
+    <p class="footer-brand">JB Research Solutions</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-links" role="list">
+        <li><a href="/#offers">Engagements</a></li>
+        <li><a href="/#work">Selected work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#contact-privacy">Contact privacy</a></li>
+        <li><a href="https://github.com/the-real-jb" rel="noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="footer-note">© 2026 JB Research Solutions. Greenville, SC.</p>
+  </div>
+</footer>
 </body>
 </html>

@@ -94,7 +94,7 @@ const Contact = () => {
   const inputClass = 'peer journal-input';
 
   return (
-    <section id="contact" className="journal-section contact-section" aria-labelledby="contact-title">
+    <section id="contact" className="journal-section contact-section journal-close" aria-labelledby="contact-title">
       <div className="journal-shell contact-layout">
         <div>
           <h2 id="contact-title">Let’s design your pipeline.</h2>

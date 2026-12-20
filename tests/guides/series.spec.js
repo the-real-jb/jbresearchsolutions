@@ -94,7 +94,7 @@ for (const [slug, sectionIds] of Object.entries(sectionsByGuide)) {
 
     const sources = readFileSync(new URL(`../../docs/research/${slug}-sources.md`, import.meta.url), 'utf8');
     const urls = new Set(sources.match(/https?:\/\/[^\s|)]+/g));
-    const externalLinks = await page.locator('a[href]').evaluateAll(links => links
+    const externalLinks = await page.getByRole('main').locator('a[href]').evaluateAll(links => links
       .filter(link => link.origin !== location.origin && /^https?:$/.test(link.protocol))
       .map(link => ({ href: link.getAttribute('href'), noopener: link.relList.contains('noopener') })));
     expect(externalLinks.length).toBeGreaterThan(0);

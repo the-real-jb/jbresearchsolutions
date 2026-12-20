@@ -21,7 +21,21 @@
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body class="case-page guide-page">
-  <header><nav class="journal-shell" aria-label="Site navigation"><a class="journal-link" href="/">JB Research Solutions</a></nav></header>
+<!-- site-header:start -->
+<header class="journal-header">
+  <div class="journal-chrome-shell journal-header-layout">
+    <a class="journal-wordmark" href="/">JB Research Solutions</a>
+    <button class="journal-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
+      <a class="journal-navlink" href="/#pipeline">How it works</a>
+      <a class="journal-navlink" href="/#work">Work Portfolio</a>
+      <a class="journal-navlink" href="/guides/" aria-current="location">Guides</a>
+      <a class="journal-nav-contact" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<script defer src="/site-menu.js"></script>
+<!-- site-header:end -->
   <main><article>
     <h1>Where tokens go and how to cut them</h1>
     <p class="lead">Most of what an artificial intelligence (AI) agent costs is not the work you asked for, but the standing context it re-reads on every turn. This guide shows what fills that context, how skills, plugins and other add-ons add to it, and what I do about it in my own setup. It is written for chief technology officers, engineering managers and small-business owners.</p>
@@ -146,12 +160,31 @@
         <li>add iteration caps and loop stops, and re-check when models, prices or features change.</li>
       </ul>
       <p>Delivery speed in an agentic setup is bounded mainly by the token budget you choose to spend, not by the calendar. Contracts and nondisclosure agreements (NDAs) are available where needed.</p>
-      <div class="journal-actions">
+      <div class="journal-seam" aria-hidden="true"><span>Guides</span></div>
+    <div class="journal-actions journal-close">
         <a class="journal-button" href="/#contact">Plan your pipeline</a>
         <a class="journal-link" href="/guides/">All guides</a>
         <a class="journal-link" href="/">Home</a>
       </div>
     </section>
   </article></main>
+<!-- site-footer:start -->
+<footer class="journal-footer">
+  <div class="journal-chrome-shell footer-layout">
+    <p class="footer-brand">JB Research Solutions</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-links" role="list">
+        <li><a href="/#offers">Engagements</a></li>
+        <li><a href="/#work">Selected work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#contact-privacy">Contact privacy</a></li>
+        <li><a href="https://github.com/the-real-jb" rel="noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="footer-note">© 2026 JB Research Solutions. Greenville, SC.</p>
+  </div>
+</footer>
+<!-- site-footer:end -->
 </body>
 </html>
