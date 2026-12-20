@@ -19,6 +19,11 @@ for (const route of routes) {
       await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href',
         route === '/' || !destination.startsWith('#') ? destination : `/${destination}`, { timeout: 1500 });
     }
+    const footer = page.getByRole('navigation', { name: 'Footer navigation' });
+    const homeFragments = [['Engagements', '#offers'], ['About', '#about']];
+    for (const [name, fragment] of homeFragments) {
+      await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('href', route === '/' ? fragment : `/${fragment}`);
+    }
     const legacyLinks = await page.locator('main a[href="/#work"], main a[href="/#contact"]').evaluateAll(nodes => nodes.map(a => a.href));
     const expectedLegacy = /^\/work\/[^/]+\/$/.test(route) ? 2 :
       /^\/guides\/[^/]+\/$/.test(route) ? 1 : 0;
@@ -27,7 +32,8 @@ for (const route of routes) {
     expect(guides.ok()).toBe(true);
     expect(await guides.text()).toContain('<main');
     const destinationPage = await context.newPage();
-    for (const href of new Set([...legacyLinks, ...primary.filter(([, href]) => href.startsWith('#')).map(([, href]) => `/${href}`)])) {
+    const homeLinks = [...primary, ...homeFragments].filter(([, href]) => href.startsWith('#')).map(([, href]) => `/${href}`);
+    for (const href of new Set([...legacyLinks, ...homeLinks])) {
       const url = new URL(href, page.url());
       const response = await destinationPage.goto(url.href);
       if (response) expect(response.ok()).toBe(true);

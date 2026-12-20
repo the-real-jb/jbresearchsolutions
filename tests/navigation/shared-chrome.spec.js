@@ -87,7 +87,7 @@ for (const route of routes) {
       if (await skip.count()) await page.keyboard.press('Tab');
       await checkFocus(brand);
       const controls = [brand];
-      const toggle = header.getByRole('button', { name: 'Open navigation menu' });
+      const toggle = header.getByRole('button', { name: /^(Open|Close) navigation menu$/ });
       const nav = navFor(page);
       if (width < 768) {
         await expect(toggle).toHaveAttribute('aria-expanded', 'false', { timeout: 1500 });
