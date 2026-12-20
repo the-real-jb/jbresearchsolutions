@@ -66,6 +66,10 @@ for (const width of [390, 1440]) {
       }
       expect(count, path).toBeGreaterThan(0);
       expect(count, path).toBeLessThan(maxTabStops);
+      if (path === '/guides/model-routing/') {
+        const baseline = width === 390 ? 203 : 206;
+        expect(count, `model-routing Tab stops at ${width}px`).toBeLessThanOrEqual(baseline);
+      }
       if (path === '/' && width < 768) {
         const menu = page.getByRole('button', { name: 'Open navigation menu' });
         await menu.press('Enter');
