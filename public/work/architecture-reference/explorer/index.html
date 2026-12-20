@@ -7,6 +7,11 @@
 <meta name="color-scheme" content="dark">
 <title>Architecture explorer | JB Research Solutions</title>
 <link rel="preload" href="/fonts/archivo-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+<!-- explorer-embed:start -->
+<script>
+if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = '';
+</script>
+<!-- explorer-embed:end -->
 <style>
 @font-face {
 font-family: 'Archivo';
@@ -45,7 +50,7 @@ body{background:var(--surface-0);color:var(--text-1);margin:0;padding:clamp(.75r
 body[data-embed]{padding:.75rem}
 body[data-embed] main{max-width:900px}
 body[data-embed] .detail{margin-top:.5rem}
-body[data-embed] :is(.journal-header,.journal-footer,.journal-seam){display:none}
+:is(html,body)[data-embed] :is(.journal-header,.journal-footer,.journal-seam){display:none}
 :root{--font-display:Archivo,"Archivo fallback",system-ui,sans-serif;--text-3:#959f97;--surface-band:#1d241e;--on-accent:#10130f;--accent-strong:#91e4d1;--radius-pill:999px}
 html{scroll-padding-top:5rem}
 .journal-header{margin-bottom:1rem}

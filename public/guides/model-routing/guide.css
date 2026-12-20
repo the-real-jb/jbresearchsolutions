@@ -33,6 +33,6 @@
 .guide-example dl { margin: 0; }
 .guide-example dt { margin-top: var(--space-3); font-weight: var(--weight-body-strong); }
 .guide-example dd { margin: 0; color: var(--text-2); }
-.guide-footer { margin-top: var(--space-7); padding-top: var(--space-4); border-top: 1px solid var(--separator); }
+.guide-footer { padding-top: var(--space-4); border-top: 1px solid var(--separator); }
 .guide-footer p { color: var(--text-2); }
 .guide-footer .journal-actions { border-top: 0; padding-top: 0; }

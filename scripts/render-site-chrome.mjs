@@ -6,6 +6,9 @@ const assets = new URL('../public/', import.meta.url);
 const explorerRoute = '/work/architecture-reference/explorer/';
 const block = (name, content) => `<!-- ${name}:start -->\n${content}\n<!-- ${name}:end -->`;
 const year = 2026; // Keep committed HTML reproducible across calendar years.
+const explorerEmbed = `<script>
+if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = '';
+</script>`;
 
 export const seam = label => `<div class="journal-seam" aria-hidden="true"><span>${label}</span></div>`;
 
@@ -56,7 +59,9 @@ export async function syncStaticChrome({ check }) {
     const header = block('site-header', siteHeader(route, explorer ? script : undefined));
     const footer = block('site-footer', siteFooter({ closing: explorer }));
     let updated = html;
-    for (const [marker, replacement] of [['site-header', header], ['site-footer', footer]]) {
+    const blocks = [['site-header', header], ['site-footer', footer]];
+    if (explorer) blocks.push(['explorer-embed', block('explorer-embed', explorerEmbed)]);
+    for (const [marker, replacement] of blocks) {
       const pattern = new RegExp(`<!-- ${marker}:start -->[\\s\\S]+?<!-- ${marker}:end -->`);
       if (!pattern.test(updated)) throw new Error(`Missing ${marker} markers in ${route}`);
       updated = updated.replace(pattern, () => replacement);
