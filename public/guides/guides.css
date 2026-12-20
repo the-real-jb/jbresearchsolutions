@@ -6,7 +6,7 @@
   line-height: 1.12;
   margin-block-end: var(--space-4);
 }
-:is(.guide-page, .primer-page, .model-guide) main :is(p, ul, ol):not(table *) {
+:is(.guide-page, .primer-page, .model-guide) main :is(p, ul, ol):not(table *, .guide-directory) {
   max-inline-size: var(--measure-body);
 }
 :is(.guide-page, .primer-page, .model-guide) .lead { margin-block: 0 var(--space-3); }

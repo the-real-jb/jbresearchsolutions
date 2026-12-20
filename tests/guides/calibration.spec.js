@@ -55,6 +55,18 @@ for (const width of [390, 1440]) {
   });
 }
 
+test('guide directory dividers align with the closing seam at 1440px', async ({ page }) => {
+  await visit(page, '/guides/', 1440);
+  const seam = await page.locator('.journal-seam').boundingBox();
+  const rows = page.getByRole('main').getByRole('listitem');
+  expect(await rows.count()).toBeGreaterThan(0);
+  for (const row of await rows.all()) {
+    const { x, width } = await row.boundingBox();
+    expect.soft(x).toBeCloseTo(seam.x, 0);
+    expect.soft(x + width).toBeCloseTo(seam.x + seam.width, 0);
+  }
+});
+
 test('guide prose measures 65 to 72ch at 1440px', async ({ page, request }, info) => {
   const measurements = {};
   for (const path of await guideRoutes(request)) {
