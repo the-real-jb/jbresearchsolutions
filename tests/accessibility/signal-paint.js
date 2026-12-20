@@ -99,7 +99,7 @@ export function auditPaint() {
       const radius = css[`border${corner}Radius`];
       if (!cornerRadii.includes(radius)) findings.radius.push(`${target} ${corner}: ${radius}`);
     }
-    const clipRadii = css.clipPath.match(/\binset\(.*?\sround\s+(.+)\)$/)?.[1];
+    const clipRadii = css.clipPath.match(/\binset\((?:[^()]|\([^()]*\))*?\sround\s+((?:[^()]|\([^()]*\))+)\)/)?.[1];
     if (clipRadii?.split(/[\s/]+/).filter(Boolean).some(radius => !cornerRadii.includes(radius))) {
       findings.radius.push(`${target} clip-path: ${css.clipPath}`);
     }
