@@ -152,12 +152,16 @@ async function main(buildRoot) {
   }
 }
 
-try {
-  // Node can resolve symlinks in the module URL but leave them in argv[1].
-  if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-    await main(resolve(process.argv[2] ?? 'dist'));
+// Node can resolve symlinks in the module URL but leave them in argv[1], so compare
+// realpaths. If argv[1] cannot be resolved, this module was imported by another entry
+// point (Node resolves the script it runs), so stay quiet. main() reports its own errors.
+function isEntryPoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
   }
-} catch (error) {
-  console.error('Public artifact check could not run: ' + (error.code ?? error.message));
-  process.exitCode = 1;
 }
+
+if (isEntryPoint()) await main(resolve(process.argv[2] ?? 'dist'));
