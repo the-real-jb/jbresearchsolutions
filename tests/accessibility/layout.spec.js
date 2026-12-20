@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-import { routes, visit } from './signal-room.js';
+import { caseRoutes, routes, visit } from './signal-room.js';
 
 for (const width of [320, 390, 768, 1440]) {
   test(`all published routes reflow at ${width}px`, async ({ page, request }) => {
@@ -18,6 +18,15 @@ for (const width of [320, 390, 1440]) {
     for (const path of paths) {
       await visit(page, path, width);
       expect(await page.evaluate(textAndTargetIssues), path).toEqual([]);
+    }
+  });
+}
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`case page text, targets and reflow at ${width}px`, async ({ page }) => {
+    for (const path of caseRoutes) {
+      await visit(page, path, width);
+      expect.soft(await page.evaluate(textAndTargetIssues), path).toEqual([]);
     }
   });
 }

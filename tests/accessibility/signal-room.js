@@ -1,6 +1,9 @@
 import { expect } from '@playwright/test';
 
 export const explorer = '/work/architecture-reference/explorer/';
+export const caseRoutes = [
+  '/work/agentic-sdlc/', '/work/architecture-reference/', '/work/contact-recovery/', '/work/obd-lab/',
+];
 
 export async function routes(request) {
   const response = await request.get('/sitemap.xml');
@@ -9,6 +12,7 @@ export async function routes(request) {
     .map(([, url]) => new URL(url).pathname);
   expect(paths).toContain('/');
   expect(paths).toContain('/work/');
+  expect(paths).toEqual(expect.arrayContaining(caseRoutes));
   expect(paths).toContain('/guides/model-routing/');
   return [...new Set([...paths, explorer])];
 }
