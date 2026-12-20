@@ -14,7 +14,7 @@
 .case-page .lead { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--text-2); }
 .case-page .note { background: var(--surface-1); border-left: 3px solid var(--accent); padding: .8rem 1rem; border-radius: var(--radius-input); }
 .case-page main a:not(.journal-button) { color: var(--accent); text-underline-offset: .2em; }
-.case-page:not(:has(.case-reading)) .journal-actions { border-top: 1px solid var(--separator); padding-top: 1rem; }
+.case-page:where(:not(:has(.case-reading))) .journal-actions { border-top: 1px solid var(--separator); padding-top: 1rem; }
 .lifecycle-steps { padding-left: 1.4rem; }
 .lifecycle-steps li { margin-bottom: .65rem; padding-left: .15rem; }
 

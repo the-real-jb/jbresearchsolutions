@@ -10,8 +10,11 @@ const run = promisify(execFile);
 const routes = new Map([
   ['/', 'id="root"'],
   ['/work/', 'Evidence from the reference builds'],
+  ['/work/agentic-sdlc/', 'I rebuilt my software workflow around specialized AI agents'],
   ['/work/architecture-reference/', 'From a tangled web to a clean architecture'],
   ['/work/architecture-reference/explorer/', 'Public walkthrough'],
+  ['/work/contact-recovery/', '<h1>The site was up. Inquiries'],
+  ['/work/obd-lab/', 'A diagnostic console that starts in read-only mode'],
   ['/guides/', '<h1>Guides</h1>'],
   ['/guides/risks/', 'id="how-i-help"'],
   ['/guides/guardrails/', 'id="how-i-help"'],
