@@ -102,3 +102,39 @@ test('record lamp responds to pointer and focus but disappears in reduced motion
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await gradient()).toBe('none');
 });
+
+test.describe('static work portfolio lamp', () => {
+  const lamp = entry => entry.evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+
+  test('record lamp follows the pointer and focus on /work/ and disappears in reduced motion', async ({ page }) => {
+    await page.goto('/work/');
+    const entry = record(page, 'architecture-reference');
+    await entry.scrollIntoViewIfNeeded();
+    await entry.hover({ position: { x: 40, y: 65 } });
+    expect(await lamp(entry)).toContain('at 40px 65px');
+    await page.mouse.move(0, 0);
+    await entry.getByRole('link', { name: 'Read the architecture reference case study' }).focus();
+    expect(await lamp(entry)).toMatch(/at \d+px \d+px/);
+    expect(await lamp(entry)).not.toContain('at 40px 65px');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await lamp(entry)).toBe('none');
+  });
+
+  test('record lamp stays put under reduced motion when the pointer moves on /work/', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/work/');
+    const entry = record(page, 'architecture-reference');
+    await entry.hover({ position: { x: 40, y: 65 } });
+    await expect(entry).toHaveJSProperty('style.cssText', '');
+  });
+
+  test.describe('no JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+    test('record lamp stays centred and inert on /work/', async ({ page }) => {
+      await page.goto('/work/');
+      const entry = record(page, 'architecture-reference');
+      await entry.hover({ position: { x: 40, y: 65 } });
+      expect(await lamp(entry)).not.toMatch(/at \d+px/);
+    });
+  });
+});
