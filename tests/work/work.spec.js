@@ -41,24 +41,24 @@ for (const width of [320, 390, 1440]) {
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     if (width < 768) await page.getByRole('banner').getByRole('button', { name: 'Open navigation menu' }).click();
     await nav.getByRole('link', { name: 'Work Portfolio', exact: true }).click();
-    const selectedWork = page.getByTestId('selected-work-section');
-    await expect(selectedWork.getByRole('heading', { name: 'Evidence from the reference builds' })).toBeInViewport();
-    for (const [tab, name, path, title] of [
-      ['Agent-assisted SDLC', 'agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
-      ['Architecture', 'architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
-      ['Contact recovery', 'contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
-      ['OBD lab', 'OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
+    await expect(page).toHaveURL(/\/work\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Evidence from the reference builds' })).toBeInViewport();
+    const selectedWork = page.getByRole('region', { name: 'Case records' });
+    for (const [name, path, title] of [
+      ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],
+      ['architecture reference', 'architecture-reference', 'From a tangled web to a clean architecture'],
+      ['contact recovery', 'contact-recovery', 'The site was up. Inquiries weren’t getting through.'],
+      ['OBD lab', 'obd-lab', 'A diagnostic console that starts in read-only mode'],
     ]) {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await selectedWork.getByRole('tab', { name: tab, exact: true }).click();
-      await selectedWork.getByTestId(`selected-work-record-${path}`).getByRole('link', { name: `Read the ${name} case study` }).click();
+      await selectedWork.getByRole('link', { name: `Read the ${name} case study`, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`/work/${path}/$`));
       await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.getByRole('link', { name: path === 'architecture-reference' ? 'Discuss your project' : 'Discuss your release' }).click();
       await expect(page).toHaveURL(/#contact$/);
       await expect(page.getByRole('heading', { name: 'Let’s design your pipeline.' })).toBeInViewport();
-      await page.goto('/#work');
+      expect((await page.goto('/work/')).ok()).toBe(true);
     }
   });
 }
