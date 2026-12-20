@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import { readdir, readFile, lstat } from 'node:fs/promises';
 import { isIPv4 } from 'node:net';
 import { join, relative, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 // SHA-256 of private project identifiers; keep plaintext out of the repo.
 export const PRIVATE_NAME_HASHES = new Set([
@@ -151,6 +152,16 @@ async function main(buildRoot) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main(resolve(process.argv[2] ?? 'dist'));
+// Node can resolve symlinks in the module URL but leave them in argv[1], so compare
+// realpaths. If argv[1] cannot be resolved, this module was imported by another entry
+// point (Node resolves the script it runs), so stay quiet. main() reports its own errors.
+function isEntryPoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
 }
+
+if (isEntryPoint()) await main(resolve(process.argv[2] ?? 'dist'));
