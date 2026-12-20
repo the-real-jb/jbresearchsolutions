@@ -17,7 +17,7 @@ const vite = await createServer({
 });
 try {
   const { default: EvidenceRecord } = await vite.ssrLoadModule('/src/components/EvidenceRecord.jsx');
-  const { default: WorkSample, ArchitectureProof, LabProof } = await vite.ssrLoadModule('/src/components/WorkSample.jsx');
+  const { ArchitectureProof, LabProof } = await vite.ssrLoadModule('/src/components/WorkSample.jsx');
   const records = cases.map(entry => renderToStaticMarkup(createElement(EvidenceRecord, {
     ...entry,
     date: undefined,
@@ -33,15 +33,22 @@ try {
       throw new Error('Stale work portfolio. Run node scripts/render-static-work.mjs --write-work.');
     }
     const { default: Hero } = await vite.ssrLoadModule('/src/components/Hero.jsx');
-    const { default: Pipeline } = await vite.ssrLoadModule('/src/components/Pipeline.jsx');
+    const { default: Offers } = await vite.ssrLoadModule('/src/components/Offers.jsx');
+    const { default: PortfolioTeaser } = await vite.ssrLoadModule('/src/components/PortfolioTeaser.jsx');
+    const { contactEmail } = await vite.ssrLoadModule('/src/content/contact.js');
     const html = new URL('../dist/index.html', import.meta.url);
     const template = await readFile(html, 'utf8');
     const marker = '<!-- static-work -->';
     if (!template.includes(marker)) throw new Error('Missing static work marker in built HTML');
     const fallback = renderToStaticMarkup(createElement('main', null,
       createElement(Hero, { interactive: false }),
-      createElement(Pipeline, { interactive: false }),
-      createElement(WorkSample, { interactive: false })));
+      createElement(Offers),
+      createElement(PortfolioTeaser, { showPortfolioLink: false }),
+      createElement('section', { id: 'contact', className: 'journal-section journal-close home-fallback-contact' },
+        createElement('div', { className: 'journal-shell' },
+          createElement('p', null, 'JB Research Solutions. Greenville, SC.'),
+          createElement('p', null, 'The contact form needs JavaScript. Email ',
+            createElement('a', { className: 'journal-link', href: `mailto:${contactEmail}` }, contactEmail), ' instead.')))));
     await writeFile(html, template.replace(marker, () => `<noscript>${fallback}</noscript>`));
   }
 } finally {

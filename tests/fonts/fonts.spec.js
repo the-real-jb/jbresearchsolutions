@@ -52,13 +52,10 @@ test('the Home display heading has a word gap of at least 0.18em', async ({ page
   expect(gapInEm).toBeGreaterThanOrEqual(0.18);
 });
 
-test('the desktop explorer loads fonts without changing its sandbox', async ({ page }) => {
-  await visit(page, '/', 1440);
-  const embed = page.getByTestId('architecture-explorer-frame');
-  await expect(embed).not.toHaveAttribute('sandbox', /allow-same-origin/);
-  await embed.scrollIntoViewIfNeeded();
-  const body = embed.contentFrame().locator('body');
-  await expect(embed.contentFrame().getByRole('heading', { name: 'Node inspector' })).toBeVisible();
+test('the desktop explorer loads both local fonts', async ({ page }) => {
+  await visit(page, '/work/architecture-reference/explorer/', 1440);
+  const body = page.locator('body');
+  await expect(page.getByRole('heading', { name: 'Node inspector' })).toBeVisible();
   const loaded = await body.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family.replaceAll('"', ''));

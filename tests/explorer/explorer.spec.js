@@ -2,29 +2,26 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { containsPrivateName, PRIVATE_NAME_HASHES } from '../../scripts/check-public-artifacts.mjs';
 
-const explorerSection = (page) => page.getByTestId('architecture-explorer-section');
-const explorerFrame = (page) => explorerSection(page).getByTestId('architecture-explorer-frame').contentFrame();
 const standalone = '/work/architecture-reference/explorer/';
 
 test('interactively compares the symptom and repair and supports keyboard inspection', async ({ page }) => {
-  await page.goto('/');
-  const work = page.getByTestId('selected-work-section');
-  await work.getByRole('tab', { name: 'Architecture', exact: true }).click();
-  await work.getByRole('link', { name: 'Follow the repair step by step' }).click();
-  const progression = page.getByTestId('repair-progression-section');
-  await expect(progression.getByRole('heading', { name: 'Start with the user need' })).toBeInViewport();
-  await progression.getByRole('link', { name: /Explore the before and after/ }).click();
-  const frame = explorerFrame(page);
-  await expect(frame.getByRole('button', { name: 'Compare before and repair' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(frame.locator('figure')).toHaveCount(2);
-  await frame.getByRole('button', { name: 'Tangled path' }).click();
-  await frame
+  await page.goto('/work/');
+  const artifacts = page.getByRole('region', { name: 'Artifacts' });
+  const progression = artifacts.getByRole('article').filter({ hasText: 'Start with the user need' });
+  await expect(progression.getByText('Start with the user need')).toBeVisible();
+  await progression.getByRole('link', { name: 'Follow the repair step by step' }).click();
+  await expect(page.getByRole('button', { name: 'Repair', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Compare before and repair' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Compare before and repair' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('figure')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Tangled path' }).click();
+  await page
     .getByRole('group', { name: 'Before: one result could mean two things' })
     .getByRole('button', { name: 'Failure / empty' })
     .press('Enter');
-  await expect(frame.locator('#detail-text')).toContainText('successful scan with no matches');
-  await frame.getByRole('button', { name: 'Clear selection' }).click();
-  await expect(frame.locator('#detail-text')).toContainText('Select a node');
+  await expect(page.locator('#detail-text')).toContainText('successful scan with no matches');
+  await page.getByRole('button', { name: 'Clear selection' }).click();
+  await expect(page.locator('#detail-text')).toContainText('Select a node');
 });
 
 test('mobile walkthrough shows evidence, zooms and filters generalized nodes', async ({ page }) => {
@@ -43,12 +40,11 @@ test('mobile walkthrough shows evidence, zooms and filters generalized nodes', a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('embedded explorer exports a public diagram', async ({ page }) => {
-  await page.goto('/#live-demo');
-  const frame = explorerFrame(page);
-  await frame.getByRole('button', { name: 'Repair', exact: true }).click();
+test('the standalone explorer exports a public diagram', async ({ page }) => {
+  await page.goto(standalone);
+  await page.getByRole('button', { name: 'Repair', exact: true }).click();
   const download = page.waitForEvent('download');
-  await frame.getByRole('button', { name: 'Download diagrams' }).click();
+  await page.getByRole('button', { name: 'Download diagrams' }).click();
   const saved = await download;
   expect(saved.suggestedFilename()).toBe('public-workflow-repair.svg');
   const xml = await readFile(await saved.path(), 'utf8');
@@ -60,8 +56,8 @@ test('embedded explorer exports a public diagram', async ({ page }) => {
 });
 
 test('repair walkthrough deep-link opens without embedding the original architecture', async ({ page, request }) => {
-  await page.goto('/#live-demo');
-  await explorerSection(page).getByRole('link', { name: 'Open the repair walkthrough' }).click();
+  await page.goto('/');
+  await page.locator('#work').getByRole('link', { name: 'Open the repair walkthrough' }).click();
   await expect(page).toHaveURL(/explorer\/\?view=repair$/);
   await expect(page.getByRole('button', { name: 'Repair', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const response = await request.get(standalone);

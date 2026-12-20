@@ -2,15 +2,15 @@ import { test, expect } from '@playwright/test';
 
 test('all three engagements and the contact recovery case study are accessible', async ({ page }) => {
   await page.goto('/');
-  const offers = page.getByTestId('qa-engagements-section');
+  const offers = page.locator('#offers');
   await expect(offers.getByRole('article')).toHaveCount(3);
   for (const offer of ['Pipeline Assessment', 'Pipeline Build', 'Release QA Sprint']) {
     await expect(offers.getByRole('heading', { name: offer, exact: true })).toBeVisible();
     await expect(offers.getByRole('link', { name: 'Ask about ' + offer })).toHaveAttribute('href', `mailto:jb@jbresearchsolutions.com?subject=${encodeURIComponent(offer + ' inquiry')}`);
   }
-  const work = page.getByTestId('selected-work-section');
-  await expect(work.getByRole('link', { name: /^Read the .+ case study$/, includeHidden: true })).toHaveCount(4);
-  await work.getByRole('tab', { name: 'Contact recovery' }).click();
+  await page.getByRole('link', { name: 'See the work portfolio' }).click();
+  const work = page.getByRole('region', { name: 'Case records' });
+  await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(4);
   await work.getByTestId('selected-work-record-contact-recovery').getByRole('link', { name: 'Read the contact recovery case study' }).click();
   await expect(page).toHaveURL(/\/work\/contact-recovery\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The site was up. Inquiries weren’t getting through.');
@@ -57,7 +57,7 @@ for (const width of [320, 390, 1440]) {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.getByRole('link', { name: path === 'architecture-reference' ? 'Discuss your project' : 'Discuss your release' }).click();
       await expect(page).toHaveURL(/#contact$/);
-      await expect(page.getByRole('heading', { name: 'Let’s design your pipeline.' })).toBeInViewport();
+      await expect(page.getByRole('heading', { name: 'Tell me about your team.' })).toBeInViewport();
       expect((await page.goto('/work/')).ok()).toBe(true);
     }
   });

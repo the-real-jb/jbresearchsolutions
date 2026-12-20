@@ -29,32 +29,27 @@ export async function interactiveStates(page, path, width, measure) {
       await measure('open mobile menu');
       await page.keyboard.press('Escape');
     }
-    for (const [selector, state] of [['.case-tabs button', 'work tab'], ['.pipeline-options input', 'lane']]) {
-      const controls = page.locator(selector);
-      const count = await controls.count();
-      expect(count).toBeGreaterThan(1);
-      for (let i = 0; i < count; i++) {
-        const control = controls.nth(i);
-        await control.hover();
-        await measure(`${state} ${i + 1} hover`);
-        await control.click();
-        if (state === 'lane') await expect(control).toBeChecked();
-        else await expect(control).toHaveAttribute(state === 'work tab' ? 'aria-selected' : 'aria-pressed', 'true');
-        await measure(`${state} ${i + 1} selected`);
-        const proof = page.locator('.proof-toggle button:visible');
-        if (state === 'work tab' && await proof.count()) {
-          for (const button of await proof.all()) {
-            await button.hover();
-            const record = button.locator('xpath=ancestor::article[contains(@class,"record")]');
-            await expect.poll(() => record.evaluate(el => getComputedStyle(el, '::before').opacity)).toBe('1');
-            await measure(`proof ${await button.textContent()} hover`);
-            await button.click();
-            await expect(button).toHaveAttribute('aria-pressed', 'true');
-            await measure(`proof ${await button.textContent()} selected`);
-          }
-        }
-      }
+    const cases = page.getByRole('radiogroup', { name: 'Type of change' }).getByRole('radio');
+    await expect(cases).toHaveCount(3);
+    for (const [index, card] of (await cases.all()).entries()) {
+      await card.hover();
+      await measure(`lane ${index + 1} hover`);
+      await card.click();
+      await expect(card).toBeChecked();
+      await measure(`lane ${index + 1} running`);
+      await expect(card.getByText('Selected, run finished')).toBeVisible();
+      await measure(`lane ${index + 1} finished`);
     }
+    const approve = page.getByRole('button', { name: 'Approve release' });
+    await approve.hover();
+    await measure('approve hover');
+    await approve.click();
+    await measure('release outcome');
+    await page.getByRole('button', { name: 'Replay' }).click();
+    const sendBack = page.getByRole('button', { name: 'Send it back' });
+    await expect(sendBack).toBeEnabled();
+    await sendBack.click();
+    await measure('send-back outcome');
     const email = page.locator('#contact-email');
     await page.locator('#contact-name').focus();
     await page.keyboard.press('Tab');
@@ -86,6 +81,16 @@ export async function interactiveStates(page, path, width, measure) {
       await expect(page.getByText(success ? 'Message Sent!' : 'Failed to send message.', { exact: false }).first()).toBeVisible();
       await measure(success ? 'form success' : 'form server error');
     }
+  }
+  if (path === '/work/') {
+    const record = page.getByRole('article', { name: 'From a tangled web to a clean architecture' });
+    await record.hover();
+    await expect.poll(() => record.evaluate(el => getComputedStyle(el, '::before').opacity)).toBe('1');
+    await measure('architecture proof hovered');
+    await record.getByRole('link', { name: 'Read the architecture reference case study' }).focus();
+    await page.mouse.move(0, 0);
+    await expect.poll(() => record.evaluate(el => getComputedStyle(el, '::before').opacity)).toBe('1');
+    await measure('architecture proof focused');
   }
   if (path === explorer) {
     const views = page.getByRole('group', { name: 'Progression view' }).getByRole('button');

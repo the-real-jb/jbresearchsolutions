@@ -31,14 +31,13 @@ test('embedded explorer hides chrome without the main explorer script', async ({
   await expectChrome(page, false);
 });
 
-test('homepage explorer iframe hides its own chrome', async ({ page }) => {
+test('the Home teaser opens the standalone explorer with its own chrome', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const frame = page.getByTitle('Interactive architecture explorer for a private full-stack product');
-  await frame.scrollIntoViewIfNeeded();
-  const embed = frame.contentFrame();
-  await expect(embed.getByRole('group', { name: 'Before: one result could mean two things' })).toBeVisible();
-  await expectChrome(embed, false);
+  await expect(page.locator('main iframe')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Open the interactive explorer' }).click();
+  await expect(page.getByRole('group', { name: 'Before: one result could mean two things' })).toBeVisible();
+  await expectChrome(page, true);
 });
 
 test('standalone explorer keeps its chrome visible', async ({ page }) => {

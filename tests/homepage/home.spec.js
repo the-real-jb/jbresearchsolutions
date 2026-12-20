@@ -205,7 +205,9 @@ for (const width of [320, 390, 768, 1440]) {
     const controls = page.locator('main :is(a,button,input,textarea)').filter({ visible: true });
     for (const control of await controls.all()) {
       const bounds = await control.boundingBox();
-      expect(bounds.height, await control.evaluate(node => node.textContent.trim() || node.name)).toBeGreaterThanOrEqual(44);
+      const label = await control.evaluate(node => node.textContent.trim() || node.name);
+      expect(bounds.height, label).toBeGreaterThanOrEqual(44);
+      expect(bounds.width, label).toBeGreaterThanOrEqual(44);
     }
     await page.keyboard.press('Tab');
     const card = radio(page, 'Small fix');
