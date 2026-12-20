@@ -12,7 +12,7 @@ for (const width of [320, 390, 768, 1440]) {
   });
 }
 
-for (const width of [320, 390, 1440]) {
+for (const width of [320, 390, 768, 1440]) {
   test(`Home and portfolio text, targets and reflow at ${width}px`, async ({ page, request }) => {
     const paths = (await routes(request)).filter(path => path === '/' || path === '/work/');
     for (const path of paths) {
@@ -31,7 +31,7 @@ for (const width of [320, 390, 768, 1440]) {
   });
 }
 
-for (const width of [320, 390, 1440]) {
+for (const width of [320, 390, 768, 1440]) {
   test(`guides and explorer text and standalone targets at ${width}px`, async ({ page, request }) => {
     const paths = (await routes(request)).filter(path => path.startsWith('/guides/') || path === explorer);
     expect(paths).toContain(explorer);
