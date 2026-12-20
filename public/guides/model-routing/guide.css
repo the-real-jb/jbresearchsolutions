@@ -6,6 +6,7 @@
 .model-guide .guide-table-region :is(th[scope="rowgroup"], tr:target) { background: var(--surface-2); }
 .model-guide .guide-table-region tbody td { color: var(--text-2); }
 .model-guide .guide-table-region tbody th { min-inline-size: 10rem; }
+.model-guide .guide-table-region code { white-space: nowrap; }
 .guide-detail { display: block; margin-top: var(--space-1); color: var(--text-2); font-size: var(--text-sm); }
 .guide-scroll-hint { margin-bottom: var(--space-2); }
 @media (min-width: 60rem) { .guide-scroll-hint { display: none; } }

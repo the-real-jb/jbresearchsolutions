@@ -41,6 +41,20 @@ for (const [index, width] of [390, 1440].entries()) {
   });
 }
 
+for (const width of [390, 1440]) {
+  test(`model IDs stay on one line at ${width}px`, async ({ page }) => {
+    await visit(page, '/guides/model-routing/', width);
+    const chips = page.getByRole('main').getByRole('table').locator('code');
+    await expect(chips).toHaveCount(136);
+    const wrapped = await chips.evaluateAll(elements => elements.filter(chip => {
+      const range = document.createRange();
+      range.selectNodeContents(chip);
+      return range.getClientRects().length !== 1;
+    }).map(chip => chip.textContent));
+    expect(wrapped, `${wrapped.length} wrapped model IDs`).toEqual([]);
+  });
+}
+
 test('guide prose measures 65 to 72ch at 1440px', async ({ page, request }, info) => {
   const measurements = {};
   for (const path of await guideRoutes(request)) {
