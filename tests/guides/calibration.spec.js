@@ -74,8 +74,11 @@ test('guide tables have captions and scroll with the keyboard without moving the
     for (const table of tables) {
       const caption = table.locator('caption');
       await expect(caption).toBeVisible();
-      await expect(table).toHaveAccessibleName((await caption.innerText()).trim());
-      const region = page.getByRole('region').filter({ has: table });
+      const name = (await caption.innerText()).trim();
+      await expect(table).toHaveAccessibleName(name);
+      const region = table.locator('..');
+      await expect(region).toHaveRole('region');
+      await expect(region).toHaveAccessibleName(/\S/);
       await expect(region).toHaveAttribute('tabindex', '0');
       await region.press('ArrowRight');
       await expect(region).toBeFocused();
@@ -101,7 +104,7 @@ test('reading links stay underlined in default, visited, hover and focus states'
     const visited = await link.evaluate(el => {
       const rules = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]);
       return rules.some(rule => rule.selectorText?.includes(':visited') && rule.style.color &&
-        rule.selectorText.split(',').some(selector => selector.includes(':visited') && el.matches(selector.replaceAll(':visited', ':any-link'))));
+        el.matches(rule.selectorText.replaceAll(':visited', ':any-link')));
     });
     expect.soft(visited, `${path}: explicit visited state`).toBe(true);
     await link.hover();

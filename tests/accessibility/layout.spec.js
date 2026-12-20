@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-import { caseRoutes, routes, visit } from './signal-room.js';
+import { caseRoutes, explorer, routes, visit } from './signal-room.js';
 
 for (const width of [320, 390, 768, 1440]) {
   test(`all published routes reflow at ${width}px`, async ({ page, request }) => {
@@ -31,13 +31,27 @@ for (const width of [320, 390, 768, 1440]) {
   });
 }
 
-function textAndTargetIssues() {
+for (const width of [320, 390, 1440]) {
+  test(`guides and explorer text and standalone targets at ${width}px`, async ({ page, request }) => {
+    const paths = (await routes(request)).filter(path => path.startsWith('/guides/') || path === explorer);
+    expect(paths).toContain(explorer);
+    for (const path of paths) {
+      await visit(page, path, width);
+      expect.soft(await page.evaluate(textAndTargetIssues, { readingPage: true }), path).toEqual([]);
+    }
+  });
+}
+
+function textAndTargetIssues({ readingPage = false } = {}) {
   const issues = [];
   if (document.documentElement.scrollWidth > innerWidth) issues.push('Horizontal page overflow');
   const visible = (el) => !el.closest('.sr-only, [hidden]') && el.checkVisibility({ visibilityProperty: true });
   for (const el of document.querySelectorAll('a, button, input, select, textarea, summary')) {
     if (!visible(el) || (el.matches('a') && el.closest('p, dd') && !el.closest('.contact-methods'))) continue;
-    const { width, height } = el.getBoundingClientRect();
+    if (readingPage && el.matches('main a:not(.journal-link, .journal-button, .portfolio-back)') &&
+      !el.closest('nav, .guide-directory')) continue; // Inline references in prose and tables.
+    const target = readingPage && el.matches('input[type=checkbox]') ? el.labels[0] ?? el : el;
+    const { width, height } = target.getBoundingClientRect();
     if (width < 44 || height < 44) issues.push(`Target ${el.textContent.trim() || el.id}: ${width}×${height}`);
   }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
