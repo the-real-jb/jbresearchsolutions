@@ -120,6 +120,15 @@ test('CLI is quiet when dynamically imported by another entry point', async t =>
   assert.equal(stderr, '');
 });
 
+test('import stays quiet when the host entry path cannot be resolved', async () => {
+  const checkerUrl = new URL('./check-public-artifacts.mjs', import.meta.url);
+  const code = `await import(${JSON.stringify(checkerUrl.href)}); console.log('exitCode=' + process.exitCode);`;
+  const { stdout, stderr } = await promisify(execFile)(process.execPath,
+    ['--input-type=module', '-e', code, 'no-such-entry-script.mjs']);
+  assert.equal(stdout.trim(), 'exitCode=undefined');
+  assert.equal(stderr, '');
+});
+
 test('allows guide citations that link to external vendor and project docs', async t => {
   const result = await runCheck(t, {
     'guides/example/index.html': [
