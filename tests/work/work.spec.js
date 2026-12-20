@@ -1,13 +1,23 @@
 import { test, expect } from '@playwright/test';
 
-test('all three engagements and the contact recovery case study are accessible', async ({ page }) => {
+test('engagement CTAs lead to the contact form with the offer prefilled, and the contact recovery case study is reachable', async ({ page }) => {
   await page.goto('/');
   const offers = page.locator('#offers');
   await expect(offers.getByRole('article')).toHaveCount(3);
+  await expect(offers.getByText('Contracts and nondisclosure agreements are available where needed.')).toBeVisible();
+  const message = page.locator('#contact-message');
   for (const offer of ['Pipeline Assessment', 'Pipeline Build', 'Release QA Sprint']) {
     await expect(offers.getByRole('heading', { name: offer, exact: true })).toBeVisible();
-    await expect(offers.getByRole('link', { name: 'Ask about ' + offer })).toHaveAttribute('href', `mailto:jb@jbresearchsolutions.com?subject=${encodeURIComponent(offer + ' inquiry')}`);
+    const cta = offers.getByRole('link', { name: 'Ask about ' + offer });
+    await expect(cta).toHaveAttribute('href', '#contact');
+    await cta.click();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.getByRole('heading', { name: 'Tell me about your team.' })).toBeInViewport();
+    await expect(message).toHaveValue(new RegExp(`I'm asking about the ${offer} offer`));
   }
+  await message.fill('We ship payment software.');
+  await offers.getByRole('link', { name: 'Ask about Pipeline Build' }).click();
+  await expect(message).toHaveValue('We ship payment software.');
   await page.getByRole('link', { name: 'See the work portfolio' }).click();
   const work = page.getByRole('region', { name: 'Case records' });
   await expect(work.getByRole('link', { name: /^Read the .+ case study$/ })).toHaveCount(5);

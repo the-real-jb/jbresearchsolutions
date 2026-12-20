@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/use-toast';
 import { contactEmail } from '@/content/contact';
+
+const CONTACT_MESSAGE_MAX_LENGTH = 5000;
 
 const Contact = () => {
   const { toast } = useToast();
@@ -12,6 +14,23 @@ const Contact = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // An offer CTA names the engagement it came from so the visitor does not
+  // have to retype it. A later offer switches an earlier prefill, but text
+  // the visitor typed or edited is never overwritten.
+  const prefilled = useRef('');
+  useEffect(() => {
+    const onOfferInquiry = event => {
+      const draft = `I'm asking about the ${event.detail} offer. `.slice(0, CONTACT_MESSAGE_MAX_LENGTH);
+      setFormData(current => {
+        if (current.message !== '' && current.message !== prefilled.current) return current;
+        prefilled.current = draft;
+        return { ...current, message: draft };
+      });
+    };
+    window.addEventListener('jbr:offer-inquiry', onOfferInquiry);
+    return () => window.removeEventListener('jbr:offer-inquiry', onOfferInquiry);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
