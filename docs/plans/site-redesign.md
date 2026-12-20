@@ -46,7 +46,7 @@ Tokens, named by role. Values are the mockup's starting point; slice 1 tunes the
 Rules:
 - Amber is reserved for the human: the approval promise, the human gate, the approve action. It never decorates.
 - Radius scale: 8 (inputs), 14 (cards, controls), 22 (frames and consoles), pill (buttons and tags only).
-- Type (owner decision): Archivo (variable, width and weight axes) for display and headings; Atkinson Hyperlegible Next (already self-hosted) for body text. Archivo is self-hosted as WOFF2 with its OFL license, Latin subset, `font-display: swap`, preloaded. Martian Mono stays only for real code or captured artifacts. Bricolage Grotesque is retired in slice 1.
+- Type (owner decision): Archivo (variable, width and weight axes) for display and headings; Atkinson Hyperlegible Next (already self-hosted) for body text. Archivo is self-hosted as WOFF2 with its OFL license, Latin subset, `font-display: swap`, preloaded. Martian Mono stays only for real code or captured artifacts. The former display face is retired in slice 1.
 - Heading scale: display 112/72/60 with tight width (wdth 70-74), section h2 60, h3 20 to 30. No more eight identical 60px headings on one page: each page gets one display heading and section headings below it.
 - No all-caps eyebrows, no middle-dot meta strings, no decorative monospace, no arrow-suffixed links.
 
@@ -115,7 +115,7 @@ Each slice: spec ACs in its plan section, failing test first, implementation, in
 ## Risks
 
 - One token file, every page. Slice 1 changes the look of all 14 routes at once. If a token fails contrast on one page's surface, that page regresses. Mitigation: per-route contrast walk and before/after screenshots in the slice 1 PR.
-- Fonts. Replacing Bricolage Grotesque with Archivo for headings changes heading metrics everywhere: line breaks, heading wraps and layout shift. Mitigation: measure CLS with delayed font responses, check heading wraps at all widths, self-host so no third-party request is added (privacy and CSP).
+- Fonts. Replacing the former display face with Archivo for headings changes heading metrics everywhere: line breaks, heading wraps and layout shift. Mitigation: measure CLS with delayed font responses, check heading wraps at all widths, self-host so no third-party request is added (privacy and CSP).
 - Losing proof mid-way. If Home drops its work sections before the portfolio exists, the site has no proof. Mitigation: slice 3 (portfolio) merges before slice 4 (home).
 - Test churn. 16 Playwright spec files load the homepage. Deleting tests to get green would hide regressions. Mitigation: re-point, not delete; QA verifies each re-pointed test fails when its feature breaks.
 - Inbound links and SEO. Removing `#work` content from Home breaks old deep links and changes what search shows. Mitigation: AC9 link check, a kept `id="work"` landing element, meta updated with the hero.

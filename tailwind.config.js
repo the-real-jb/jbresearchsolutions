@@ -18,7 +18,7 @@ module.exports = {
 		extend: {
 			fontFamily: { display: 'var(--font-display)', body: 'var(--font-body)', code: 'var(--font-code)' },
 			colors: {
-				surface: { 0: 'var(--surface-0)', 1: 'var(--surface-1)', 2: 'var(--surface-2)', 3: 'var(--surface-3)', inset: 'var(--surface-inset)' },
+				surface: { 0: 'var(--surface-0)', 1: 'var(--surface-1)', 2: 'var(--surface-2)', band: 'var(--surface-band)' },
 				signal: 'var(--accent)',
 				status: { pass: 'var(--status-pass)', fail: 'var(--status-fail)', unverified: 'var(--status-unverified)' },
 				border: 'var(--separator)',
@@ -43,7 +43,7 @@ module.exports = {
 					foreground: 'var(--text-2)',
 				},
 				accent: {
-					DEFAULT: 'var(--surface-3)',
+					DEFAULT: 'var(--surface-2)',
 					foreground: 'var(--text-1)',
 				},
 				popover: {

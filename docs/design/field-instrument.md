@@ -1,4 +1,6 @@
-# Field Instrument
+# Field Instrument (historical)
+
+Signal room superseded these values. See the [redesign plan](../plans/site-redesign.md) and [shared stylesheet](../../public/journal.css) for current tokens.
 
 Dark-only, with basalt and moss surfaces, bone text, and a verdigris signal. Use [the shared stylesheet](../../public/journal.css) as the source of truth. Keep full-bleed bands and hairlines flat; soften interactive edges and focus outlines instead.
 
@@ -30,7 +32,7 @@ The columns are the five base surfaces and the brightest record-lamp composite. 
 | Inputs, controls, records, frames, pills | `10px`, `16px`, `24px`, `32px`, `999px` |
 | Quick, base, slow motion | `160ms`, `240ms`, `420ms`; `cubic-bezier(.2,.8,.2,1)` |
 | Reduced motion | Disable pointer-following motion and case cross-fades. Keep a static trace comparison; the instant CSS duration is `.01ms`. |
-| Display | Bricolage Grotesque, weight 600 with variable optical sizing, [SIL OFL 1.1](../../public/fonts/LICENSE-bricolage-grotesque.txt) |
+| Display | Former display face, weight 600 with variable optical sizing |
 | Body and captions | Atkinson Hyperlegible Next, 18px/1.6 body and 14px/1.5 captions, [SIL OFL 1.1](../../public/fonts/LICENSE-atkinson-hyperlegible-next.txt) |
 | Evidence readouts | Martian Mono, weight 400, width 75, [SIL OFL 1.1](../../public/fonts/LICENSE-martian-mono.txt) |
 

@@ -1,10 +1,10 @@
 """Vendor pinned Fontsource Latin WOFF2 files for Vite and static case pages.
 
 Run after npm ci with Python 3.12 and fonttools[woff]==4.63.0.
-Fontsource sources: https://fontsource.org/fonts/{bricolage-grotesque,
-atkinson-hyperlegible-next,martian-mono}. Each package ships its OFL 1.1
-license; copy it with the generated fonts. See public/fonts/README.md.
+Download the Archivo source and license listed in public/fonts/README.md.
+Pass the source WOFF2 to --archivo; keep the upstream OFL beside the result.
 """
+from argparse import ArgumentParser
 from pathlib import Path
 from shutil import copyfile
 
@@ -17,7 +17,6 @@ OUT = ROOT / 'public/fonts'
 
 
 LATIN = set(range(0x20, 0x100)) | set(range(0x2000, 0x2070))
-DISPLAY_CORE = set(range(0x20, 0x7F)) | set(range(0x2010, 0x2030))
 
 
 def vendor(family, source, target, axes=None, variable=False, glyphs=LATIN):
@@ -40,8 +39,16 @@ def vendor(family, source, target, axes=None, variable=False, glyphs=LATIN):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    display_axes = {'wght': 600, 'opsz': (32, 32, 80)}
-    vendor('bricolage-grotesque', 'opsz', 'display-v1.woff2', display_axes, variable=True, glyphs=DISPLAY_CORE)
-    vendor('bricolage-grotesque', 'opsz', 'display-latin-extra-v1.woff2', display_axes, variable=True, glyphs=LATIN - DISPLAY_CORE)
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--archivo', type=Path, required=True, help='upstream Latin Archivo WOFF2')
+    args = parser.parse_args()
+    with TTFont(args.archivo) as font:
+        latin = subset.Subsetter(options=subset.Options(hinting=False))
+        latin.populate(unicodes=font.getBestCmap())
+        latin.subset(font)
+        instantiateVariableFont(font, {'wdth': 72, 'wght': (700, 750, 780)}, inplace=True)
+        font.recalcTimestamp = False
+        font.save(OUT / 'archivo-latin-v1.woff2')
     vendor('atkinson-hyperlegible-next', '400', 'body-v1.woff2')
+    vendor('atkinson-hyperlegible-next', '700', 'body-bold-v1.woff2')
     vendor('martian-mono', 'wdth', 'code-v1.woff2', {'wght': 400, 'wdth': 75}, variable=True)
