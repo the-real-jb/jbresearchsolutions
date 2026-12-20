@@ -1,10 +1,12 @@
-import { contactEmail } from '../content/contact.js';
-
 const offers = [
   ['pipeline-assessment', 'Pipeline Assessment', 'Find where agents are safe in your process. You get a map of your SDLC and a written pipeline blueprint, in about two weeks.'],
   ['pipeline-build', 'Pipeline Build', 'Run agents on real work. You get the pipeline installed and tailored on one repository, with one feature taken end to end.'],
   ['qa-sprint', 'Release QA Sprint', 'Get an independent check before a release. You get three critical staging flows tested and a ship-or-hold recommendation. One app, one browser; fixes are out of scope.'],
 ];
+
+const inquireAbout = name => () => {
+  window.dispatchEvent(new CustomEvent('jbr:offer-inquiry', { detail: name }));
+};
 
 export default function Offers() {
   return (
@@ -16,12 +18,13 @@ export default function Offers() {
             <article key={id} id={id}>
               <h3>{name}</h3>
               <p>{summary}</p>
-              <a className="journal-link" href={`mailto:${contactEmail}?subject=${encodeURIComponent(name + ' inquiry')}`}>
+              <a className="journal-link" href="#contact" onClick={inquireAbout(name)}>
                 Ask about {name}
               </a>
             </article>
           ))}
         </div>
+        <p className="engagements-terms">Contracts and nondisclosure agreements are available where needed.</p>
         <p id="services" className="engagements-more">
           I also take on Playwright and CI automation, AI coding-agent evaluation, k6 load testing, AWS testing and ongoing pipeline tuning.{' '}
           <a href="#contact">Ask about other work</a>
