@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { auditPaint } from '../accessibility/signal-paint.js';
 
 const title = 'Ship AI-written code you can trust | JB Research Solutions';
 const heading = 'Ship AI-written code you can actually trust.';
@@ -17,7 +18,7 @@ const approve = page => page.getByRole('button', { name: 'Approve release' });
 test('Home reads from offer to demo to engagements to evidence to contact', async ({ page }) => {
   await page.goto('/');
   expect(await page.locator('main > section').evaluateAll(nodes => nodes.map(node => node.id))).toEqual(['hero', 'demo', 'offers', 'work', 'contact']);
-  await expect(page.locator('#contact #about')).toHaveText('I’m a software quality engineer based in Greenville, South Carolina.');
+  await expect(page.locator('#contact #about')).toHaveText("I'm a software quality engineer based in Greenville, South Carolina.");
   await expect(page.locator('main iframe')).toHaveCount(0);
 });
 
@@ -193,6 +194,8 @@ test('amber is marked only on the release promise icon, human station and approv
   await expect(page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'You', exact: true }) })).toHaveAttribute('data-human-approval', '');
   await expect(approve(page)).toHaveAttribute('data-human-approval', '');
   await expect(approve(page)).toHaveCSS('background-color', 'rgb(224, 178, 82)');
+  const { findings } = await page.evaluate(auditPaint);
+  expect(findings.amber, 'amber painted outside [data-human-approval]').toEqual([]);
 });
 
 for (const width of [320, 390, 768, 1440]) {
@@ -216,3 +219,34 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(card).toHaveCSS('outline-width', '2px');
   });
 }
+
+test('hero promise strip is fully above the fold or fully below it at 1440x900', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const boxes = await page.locator('#hero .home-promises li :is(strong, p)').evaluateAll(nodes => nodes.map(node => {
+    const { top, bottom } = node.getBoundingClientRect();
+    return { text: node.textContent, top, bottom, height: innerHeight };
+  }));
+  expect(boxes).toHaveLength(6);
+  for (const { text, top, bottom, height } of boxes) {
+    expect(top >= 0 && bottom <= height || top >= height, `${text}: ${Math.round(top)} to ${Math.round(bottom)} of ${height}`).toBe(true);
+  }
+});
+
+test('demo announces nothing until the visitor picks or replays a run', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#demo .demo-cards').scrollIntoViewIfNeeded();
+  await expect(radio(page, 'Small fix').getByText('Selected, run finished', { exact: true })).toBeVisible();
+  await expect(live(page)).toHaveText('');
+  await radio(page, 'New feature').click();
+  await expect(live(page)).toHaveText('Simulated run: 3 agents finished, 2 skipped. Waiting for your approval.');
+});
+
+test('demo auto-run stays silent when reduced motion finishes it at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('#demo .demo-cards').scrollIntoViewIfNeeded();
+  await expect(radio(page, 'Small fix').getByText('Selected, run finished', { exact: true })).toBeVisible();
+  await expect(live(page)).toHaveText('');
+});
