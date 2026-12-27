@@ -1,0 +1,64 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-22",
+      "checked": "2026-12-27",
+      "title": "METR tests how well Anthropic can catch its own agents misbehaving",
+      "summary": "METR, an independent AI evaluation group, placed two researchers inside Anthropic and tested the controls on its internal agents. Of 861 planted attack attempts, 15% were blocked automatically, about 2% reached a human reviewer, and none were escalated. METR says Anthropic has shipped fixes for many of the gaps, though none were fully closed as of early December.",
+      "source": {
+        "name": "METR",
+        "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/"
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "checked": "2026-12-27",
+      "title": "Google opens Antigravity's cloud agents to free accounts",
+      "summary": "Version 2.43.0 makes Remote Agents available on every personal Google plan, including Free. The agents run in a Google-managed cloud environment, so long tasks continue after you close your laptop. Scheduled cloud automations still need a higher plan.",
+      "source": {
+        "name": "Google Antigravity changelog",
+        "url": "https://antigravity.google/docs/changelog/"
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "checked": "2026-12-27",
+      "title": "Anthropic releases Claude Opus 5.6 and Sonnet 5.6",
+      "summary": "Anthropic describes Opus 5.6 as able to work for hours on complex jobs with little steering, and Sonnet 5.6 as built for everyday coding. Token prices match the 5.5 models. Before upgrading an integration, note that structured outputs no longer guarantee a schema match on either model.",
+      "source": {
+        "name": "Claude changelog",
+        "url": "https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6"
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "checked": "2026-12-27",
+      "title": "A new benchmark grades coding agents as senior engineers",
+      "summary": "Senior SWE-bench gives agents 100 loosely specified build and debugging tasks, then grades code quality as well as behavior. The best of 46 agent setups got the behavior right 60.7% of the time. Counting code quality too, the best score was 34.6%. This is a preprint.",
+      "source": {
+        "name": "arXiv 2612.35119",
+        "url": "https://arxiv.org/abs/2612.35119"
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "checked": "2026-12-27",
+      "title": "Codex can run cloud tasks from a script",
+      "summary": "Codex CLI 0.175.0 adds codex exec --cloud, which starts a cloud task from a script and streams the results as JSON. The same release removes the older codex cloud and codex apply commands, so scripts that call them need updating.",
+      "source": {
+        "name": "OpenAI Codex changelog",
+        "url": "https://learn.chatgpt.com/docs/changelog"
+      }
+    },
+    {
+      "date": "2026-10-29",
+      "checked": "2026-12-27",
+      "title": "Google is shutting down Jules on December 31",
+      "summary": "Google announced that its Jules coding agent winds down at the end of 2026. It has been due to be read-only since November 11. Code, branches and pull requests stay in GitHub, but settings and session history need to be exported before the shutdown.",
+      "source": {
+        "name": "Jules changelog",
+        "url": "https://jules.google/docs/changelog"
+      }
+    }
+  ]
+}

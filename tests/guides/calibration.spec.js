@@ -8,15 +8,17 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 
 // Built Chromium, dcdc569. Hash ordered visible text nodes without normalizing
 // their whitespace, so punctuation and preformatted examples are checked too.
+// The 1440px hashes were re-recorded when the AI News link joined the header;
+// without that one label the text still matched dcdc569.
 const baseline = {
-  '/guides/': ['18ba6d95629d0a42dee752e06f1189a26e593bf08312877edff6d243cc3c86b8', 'e543914ab03d13350fe7b3fb3e13040ae5422b9be727b8af7c0e07e0b43bc173'],
-  '/guides/risks/': ['b942806688482fe503ee7de5d633b3f8f238729cb1b64d28e0eae34686da5128', '073295ced487158736635782692f763b351a3b4c53c209b2c628fec66929c1e3'],
-  '/guides/guardrails/': ['375ce3ab08d53c6553682f62b5eac79a931b162240de0ffbf9d6b35a2c4b9e2c', 'b00daf8bc8ffb14d414c91d8a232525da911362caa00b7458a6e955fa9afd164'],
-  '/guides/self-hosted/': ['1f14c48a92f83fd3fcc689c14192296c802ee6857e7c937d3c1d17a8eb94e104', '95b676fe9cc5e22b38d386a0d715a5ad641ae983362b5629ecd8b1a24d81c10c'],
-  '/guides/token-costs/': ['d85308b45ca4257a88c54973f86d6589a37cfb02675a92fc3b697c474f7be3de', '5a4ad461e6faa22f9eee8e878c91017c38c3efb20acf02b2f0d258e50af50096'],
-  '/guides/model-routing/': ['da9c9350c51e4c3d2029185b4ff022d25c693fb44fdf3f773b8b9f6595472ac1', 'f72d1dfd8d48bfc38f433cbb60191581212b13873954deab1eb67a4f6f6d771f'],
-  '/guides/agentic-sdlc/': ['f99f8641903f767ff1f9c93f09c79c98f46c62e3ec1e0a185fce332ada62b6d4', '4074923cba6e01184b5d124a5048d6ba8940b054d1513071fc648411d0528a48'],
-  [explorer]: ['aee8be19f6eaf66d26debd7f47881c19246138df95dad9404de3c2c82c1a021e', 'b948d98c17bf9f47215b47ba3527ecd6d7267d4ee6021972312785ffeb5da9d2'],
+  '/guides/': ['18ba6d95629d0a42dee752e06f1189a26e593bf08312877edff6d243cc3c86b8', '824f65014e950bea5341e3067f26eef3e908c79b95254571332659cbaf25d02d'],
+  '/guides/risks/': ['b942806688482fe503ee7de5d633b3f8f238729cb1b64d28e0eae34686da5128', '19a1002017a1f945ae336927b494b178e9d0a7b08e655bc1c2d00a710e5dfe4e'],
+  '/guides/guardrails/': ['375ce3ab08d53c6553682f62b5eac79a931b162240de0ffbf9d6b35a2c4b9e2c', '3977e08132d5978557d6b4501f00dad02cc5599e6419fbcb200ad27aa61d3977'],
+  '/guides/self-hosted/': ['1f14c48a92f83fd3fcc689c14192296c802ee6857e7c937d3c1d17a8eb94e104', 'e49fc6e28ac8214f703ce234a8a6ea345c51b13ccf57e3c3c8e3ba06ef294a0b'],
+  '/guides/token-costs/': ['d85308b45ca4257a88c54973f86d6589a37cfb02675a92fc3b697c474f7be3de', '40f921185c7ebfb449b23b9c2b59e5c8efb1c5e3f1f0f25e5195f3c0e418517d'],
+  '/guides/model-routing/': ['da9c9350c51e4c3d2029185b4ff022d25c693fb44fdf3f773b8b9f6595472ac1', '69fa26d20d126748d13962e28a6f169c7c2af808ba607996569f2b6e98152f54'],
+  '/guides/agentic-sdlc/': ['f99f8641903f767ff1f9c93f09c79c98f46c62e3ec1e0a185fce332ada62b6d4', '960af2337efa2327ab4ba6ff49c86aa43ff31c3bea3c0f33819debc837d1a522'],
+  [explorer]: ['aee8be19f6eaf66d26debd7f47881c19246138df95dad9404de3c2c82c1a021e', 'eda07c389bf5b5d146ead2d3deae09412550ba175f92273bd6c688b4aa5f8d57'],
 };
 
 for (const [index, width] of [390, 1440].entries()) {

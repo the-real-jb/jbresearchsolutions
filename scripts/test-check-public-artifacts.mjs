@@ -105,7 +105,7 @@ for (const [label, type] of [['directory', 'dir'], ['script-file', 'file']]) {
     const { fixture, build } = await makeEntryFixture(t, '<p>Public work</p>');
     const script = await makeSymlinkedEntry(fixture, type);
     const { stdout, stderr } = await promisify(execFile)(process.execPath, [script, build]);
-    assert.equal(stdout.trim(), 'Public artifact check passed (1 work files, 0 guide HTML files).');
+    assert.equal(stdout.trim(), 'Public artifact check passed (1 work files, 0 guide and news HTML files).');
     assert.equal(stderr, '');
   });
 }
@@ -216,6 +216,13 @@ for (const [label, href, isInternal] of [
     if (isInternal) assert.deepEqual(result.out, [`${path}: implementation path or API route`]);
   });
 }
+
+test('scans the news page with the guide rules', async t => {
+  const allowed = await runCheck(t, { 'news/index.html': '<a href="https://github.com/example/project">Source: Example</a>' });
+  assert.equal(allowed.code, 0, allowed.out.join('\n'));
+  const rejected = await runCheck(t, { 'news/index.html': '<p>See /Users/someone/notes</p>' });
+  assert.deepEqual(rejected, { code: 1, out: ['news/index.html: implementation path or API route'] });
+});
 
 test('rejects a symlinked directory under guides instead of skipping it', async t => {
   const outside = await mkdtemp(join(tmpdir(), 'public-check-outside-'));
