@@ -35,11 +35,15 @@ const findModel = ({ provider, model }) => {
   if (!row) throw new Error(`Catalog pairing missing: ${provider}/${model}`);
   return row;
 };
-const accountLabel = row => row.hermes_listing === 'account-discovered'
-  ? '<small class="guide-detail">Account-discovered</small>' : '';
+const listingLabels = {
+  'account-discovered': 'Account-discovered',
+  'vendor-listed': 'Not in the Hermes list checked',
+};
+const listingLabel = row => listingLabels[row.hermes_listing]
+  ? `<small class="guide-detail">${listingLabels[row.hermes_listing]}</small>` : '';
 const pairing = choice => {
   const row = findModel(choice);
-  return `<a href="#${escape(rowId(row.provider, row.id))}"><code>${escape(row.id)}</code></a> · ${escape(providers[row.provider])}${accountLabel(row)}`;
+  return `<a href="#${escape(rowId(row.provider, row.id))}"><code>${escape(row.id)}</code></a> · ${escape(providers[row.provider])}${listingLabel(row)}`;
 };
 
 function table(label, idPrefix, headers, rows, retiringRows = []) {
@@ -73,15 +77,24 @@ function recommendedProfiles(row) {
 const sourceNames = {
   'docs.anthropic.com/en/docs/about-claude/model-deprecations': 'Anthropic model deprecations',
   'docs.anthropic.com/en/docs/about-claude/models/overview': 'Anthropic models overview',
+  'platform.claude.com/docs/en/about-claude/pricing': 'Anthropic pricing',
+  'www.anthropic.com/claude-opus-5-6-and-sonnet-5-6': 'Anthropic Opus 5.6 and Sonnet 5.6 announcement',
   'docs.github.com/en/copilot/reference/ai-models/model-comparison': 'GitHub Copilot model comparison',
   'docs.github.com/en/copilot/reference/ai-models/supported-models': 'GitHub Copilot supported models',
+  'github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december': 'GitHub Copilot December deprecations',
   'opencode.ai/console/models': 'OpenCode model list',
   'opencode.ai/docs/go': 'OpenCode Go docs',
   'aistudio.google.com/docs/choosing-a-model': 'Google AI Studio model selection',
+  'aistudio.google.com/docs/models/gemini-4-hydrogen': 'Google AI Studio Gemini 4 Hydrogen',
+  'aistudio.google.com/docs/pricing': 'Google AI Studio pricing',
+  'aistudio.google.com/docs/whats-new-gemini-helium': 'Google AI Studio Gemini Helium guide',
   'aistudio.google.com/docs/models': 'Google AI Studio model catalog',
   'docs.cloud.google.com/gemini/platform/models/gemini/choosing-a-model': 'Google Cloud Gemini model selection',
   'docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon': 'Google Cloud Gemini 4 Neon guide',
   'developers.openai.com/api/docs/models': 'OpenAI API model catalog',
+  'learn.chatgpt.com/docs/models': 'OpenAI Codex models',
+  'platform.minimax.io/docs/guides/pricing-paygo': 'MiniMax pricing',
+  'www.kimi.com/en/blog/kimi-k3-2-flash': 'Moonshot Kimi K3.2 Flash announcement',
 };
 
 function sourceName(url) {
@@ -102,20 +115,18 @@ function sources(entries, context, { noopener = false } = {}) {
 }
 
 function modelRow(row) {
-  const first = `<tr id="${escape(rowId(row.provider, row.id))}"><th scope="row"><code>${escape(row.id)}</code>${accountLabel(row)}</th><td>${escape(row.tier)}</td>`;
+  const first = `<tr id="${escape(rowId(row.provider, row.id))}"><th scope="row"><code>${escape(row.id)}</code>${listingLabel(row)}</th><td>${escape(row.tier)}</td>`;
   if (['hermes-source-only', 'unverified'].includes(row.confidence)) {
     return `${first}<td colspan="4"><span class="guide-catalog-only">Hermes catalog only</span></td></tr>`;
   }
   if (row.confidence !== 'verified-vendor') throw new Error(`Unexpected model confidence: ${row.confidence}`);
 
-  // Omit the numeric speed comparison without losing the catalog's qualitative claim.
-  const strength = row.strengths?.replace(/; 30%\+ faster and up to 30% cheaper than Sonnet 5 for most work\./, '.');
   const context = row.context_window ? `<small class="guide-detail">Context: ${escape(row.context_window)}</small>` : '';
   const price = row.pricing_usd_per_mtok_in_out?.match(/^(?:from )?\d+(?:\.\d+)? \/ \d+(?:\.\d+)?\b/)?.[0];
   const priceDetail = price ? `<small class="guide-detail">${priceLabel}: ${escape(price)} USD per million input / output tokens</small>` : '';
   const weakness = row.weaknesses || 'No vendor tradeoff statement';
   const tradeoff = priceDetail ? escape(weakness) : prose(weakness);
-  return `${first}<td>${strength ? prose(strength) : 'No vendor strength statement; see tradeoff and sources'}${context}</td><td>${tradeoff}${priceDetail}</td><td>${recommendedProfiles(row)}</td><td>${sources(row.sources, `${row.provider}/${row.id}`)}</td></tr>`;
+  return `${first}<td>${row.strengths ? prose(row.strengths) : 'No vendor strength statement; see tradeoff and sources'}${context}</td><td>${tradeoff}${priceDetail}</td><td>${recommendedProfiles(row)}</td><td>${sources(row.sources, `${row.provider}/${row.id}`)}</td></tr>`;
 }
 
 const profiles = table('Recommended profile pairings', 'model-guide-profiles',
@@ -204,7 +215,7 @@ ${siteHeader('/guides/model-routing/')}
 
     <section id="providers" tabindex="-1">
       <h2>Every model, by provider</h2>
-      <p>Availability depends on your account plan. Hermes discovers the GitHub Copilot and Google Gemini lists live; both can vary by account and Hermes version. OpenCode Go's live list can be wider than its static list. Codex entries marked “Account-discovered” depend on what Codex reports for your account.</p>
+      <p>Availability depends on your account plan. Hermes discovers the GitHub Copilot and Google Gemini lists live; both can vary by account and Hermes version. OpenCode Go's live list can be wider than its static list. Codex entries marked “Account-discovered” depend on what Codex reports for your account. Entries marked “Not in the Hermes list checked” were added from vendor pages after that list was read, so your Hermes version may not offer them yet.</p>
       <p>“Hermes catalog only” means this guide makes no vendor-verified strength claim for that entry. Typical profiles are suggestions based on the pairings above and model tier. List prices can change. See the <a href="https://hermes-agent.nousresearch.com/docs">Hermes Agent docs</a> for other providers.</p>
       <nav class="guide-nav" aria-label="Provider catalogs">
         ${Object.entries(providers).map(([slug, name]) => `<a class="journal-link" href="#${slug}">${name}</a>`).join('\n        ')}
@@ -214,8 +225,8 @@ ${siteHeader('/guides/model-routing/')}
 
     ${seam('Guides')}
     <footer class="guide-footer journal-close">
-      <p>Catalog checked: <time datetime="${escape(generated)}">${escape(generated)}</time>, Hermes Agent <code>${escape(hermes_source.commit)}</code></p>
-      <p>Model lists from Hermes Agent source, commit ${escape(hermes_source.commit)}</p>
+      <p>Catalog checked: <time datetime="${escape(generated)}">${escape(generated)}</time></p>
+      <p>Model lists from Hermes Agent source, commit <code>${escape(hermes_source.commit)}</code>, read ${escape(hermes_source.checked)}</p>
       <div class="journal-actions">
         <a class="journal-button" href="/#contact">Plan your pipeline</a>
         <a class="journal-link" href="/">Back to home</a>

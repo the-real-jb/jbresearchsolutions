@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-15",
+  "generated": "2026-12-27",
   "hermes_source": {
     "path": "Hermes Agent source (local install)",
-    "commit": "2e0157dd930"
+    "commit": "2e0157dd930",
+    "checked": "2026-12-15"
   },
   "scope": "anthropic, openai-codex, copilot (GitHub Copilot), opencode-go, gemini (Google Gemini; hermes slug \"gemini\", aliases google, google-gemini, google-ai-studio)",
   "more_providers_note": "Hermes Agent supports many more providers than these five; see https://hermes-agent.nousresearch.com/docs",
@@ -75,6 +76,24 @@
       "id": "text-embedding-3-small, qwen3-embedding-8b, gemini-embedding-2, jev-1.14, gemini-decision-1, gpt-6-luna-decision, gemini-4-argon",
       "reason": "Embedding/decision endpoints or deprecated; not chat models",
       "source": "https://opencode.ai/docs/go"
+    },
+    {
+      "provider": "copilot",
+      "id": "kimi-k3",
+      "reason": "GitHub announced its December 2026 deprecation and no longer lists it; Kimi K3.1 Pro is listed instead",
+      "source": "https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december"
+    },
+    {
+      "provider": "copilot",
+      "id": "mai-code-1.1-flash",
+      "reason": "Deprecated by GitHub 2026-12-18; replaced by the latest MAI Code Flash model",
+      "source": "https://github.blog/changelog/2026-11-17-upcoming-deprecation-of-mai-code-1-1-flash-in-december"
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-3-pro-preview, gemini-3.1-flash-lite-preview",
+      "reason": "Google lists both as shut down",
+      "source": "https://aistudio.google.com/docs/models"
     }
   ],
   "models": [
@@ -82,7 +101,7 @@
       "id": "claude-fable-5-2",
       "provider": "anthropic",
       "tier": "frontier",
-      "strengths": "Anthropic's pick for demanding reasoning and long-horizon agentic work, or when Opus 5.5 at higher effort still falls short.",
+      "strengths": "Anthropic's pick for demanding reasoning and long-horizon agentic work, or when Opus 5.6 at higher effort still falls short.",
       "weaknesses": "Most expensive current Claude with moderate latency.",
       "context_window": "1M tokens (128K max output)",
       "pricing_usd_per_mtok_in_out": "8 / 40",
@@ -126,11 +145,27 @@
       "confidence": "verified-vendor"
     },
     {
-      "id": "claude-opus-5-5",
+      "id": "claude-opus-5-6",
       "provider": "anthropic",
       "tier": "frontier",
       "strengths": "Anthropic's default starting point for most workloads; built for long-running agentic coding and knowledge work.",
-      "weaknesses": "Moderate latency and about twice Sonnet 5.5's price; adaptive thinking is always on.",
+      "weaknesses": "Moderate latency and twice Sonnet 5.6's list price; thinking is always on; requires 30-day data retention unless the organization is eligible for zero retention.",
+      "context_window": "1M tokens (128K max output)",
+      "pricing_usd_per_mtok_in_out": "4 / 20",
+      "hermes_listing": "vendor-listed",
+      "notes": "Added from vendor pages on 2026-12-27; not in the Hermes list read at commit 2e0157dd930.",
+      "sources": [
+        "https://docs.anthropic.com/en/docs/about-claude/models/overview",
+        "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+      ],
+      "confidence": "verified-vendor"
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "anthropic",
+      "tier": "legacy",
+      "strengths": "Long-running agentic coding and knowledge work.",
+      "weaknesses": "Superseded by Opus 5.6 at the same list price. Still listed as Active by Anthropic.",
       "context_window": "1M tokens (128K max output)",
       "pricing_usd_per_mtok_in_out": "4 / 20",
       "hermes_listing": "static",
@@ -158,17 +193,33 @@
       "superseded": true
     },
     {
-      "id": "claude-sonnet-5-5",
+      "id": "claude-sonnet-5-6",
       "provider": "anthropic",
       "tier": "balanced",
-      "strengths": "Anthropic's best combination of speed and intelligence; 30%+ faster and up to 30% cheaper than Sonnet 5 for most work.",
+      "strengths": "Anthropic's best combination of speed and intelligence; aimed at well-scoped coding, agent and enterprise work.",
       "weaknesses": "Sits below Opus and Fable for the hardest long-horizon work; thinking cannot be turned off.",
+      "context_window": "1M tokens (128K max output)",
+      "pricing_usd_per_mtok_in_out": "2 / 10",
+      "hermes_listing": "vendor-listed",
+      "notes": "Added from vendor pages on 2026-12-27; not in the Hermes list read at commit 2e0157dd930.",
+      "sources": [
+        "https://docs.anthropic.com/en/docs/about-claude/models/overview",
+        "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+      ],
+      "confidence": "verified-vendor"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "tier": "legacy",
+      "strengths": "Efficient task completion with fewer steps, tokens, and tool calls (GitHub's description).",
+      "weaknesses": "Superseded by Sonnet 5.6 at the same list price. Still listed as Active by Anthropic.",
       "context_window": "1M tokens (128K max output)",
       "pricing_usd_per_mtok_in_out": "2 / 10",
       "hermes_listing": "static",
       "sources": [
         "https://docs.anthropic.com/en/docs/about-claude/models/overview",
-        "https://www.anthropic.com/claude-sonnet-5-5",
+        "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
         "hermes_cli/models_catalog_static.py:241"
       ],
       "confidence": "verified-vendor"
@@ -177,7 +228,7 @@
       "id": "claude-sonnet-5",
       "provider": "anthropic",
       "tier": "legacy",
-      "weaknesses": "Superseded by Sonnet 5.5 (same $2/$10 list price, slower per Anthropic).",
+      "weaknesses": "Superseded by Sonnet 5.5 and 5.6 at the same list price.",
       "context_window": "1M tokens",
       "pricing_usd_per_mtok_in_out": "2 / 10",
       "hermes_listing": "static",
@@ -192,12 +243,13 @@
       "provider": "anthropic",
       "tier": "fast/low-cost",
       "strengths": "Fastest Claude; aimed at high-volume, latency-sensitive work such as classification, extraction and routing.",
-      "weaknesses": "Positioned for lightweight tasks, not the hardest reasoning.",
+      "weaknesses": "Positioned for lightweight tasks, not the hardest reasoning; prompts over 100K tokens cost 5x more per token.",
       "context_window": "1M tokens (128K max output)",
       "pricing_usd_per_mtok_in_out": "from 0.10 / 0.50",
       "hermes_listing": "static",
       "sources": [
         "https://docs.anthropic.com/en/docs/about-claude/models/overview",
+        "https://platform.claude.com/docs/en/about-claude/pricing",
         "hermes_cli/models_catalog_static.py:241"
       ],
       "confidence": "verified-vendor"
@@ -207,7 +259,7 @@
       "provider": "anthropic",
       "tier": "legacy",
       "strengths": "Complex problem-solving and sophisticated reasoning (GitHub's description).",
-      "weaknesses": "Older generation; $5/$25 per MTok versus $4/$20 for Opus 5.5.",
+      "weaknesses": "Older generation; $5/$25 per MTok versus $4/$20 for Opus 5.6.",
       "context_window": "1M tokens",
       "pricing_usd_per_mtok_in_out": "5 / 25",
       "hermes_listing": "static",
@@ -253,7 +305,7 @@
       "provider": "anthropic",
       "tier": "legacy",
       "strengths": "General-purpose coding and agent tasks (GitHub's description).",
-      "weaknesses": "Older generation; $3/$15 per MTok versus $2/$10 for Sonnet 5.5.",
+      "weaknesses": "Older generation; $3/$15 per MTok versus $2/$10 for Sonnet 5.6.",
       "context_window": "1M tokens",
       "pricing_usd_per_mtok_in_out": "3 / 15",
       "hermes_listing": "static",
@@ -381,25 +433,28 @@
       "provider": "openai-codex",
       "tier": "legacy",
       "strengths": "Complex reasoning over large codebases and long-running agentic work (GitHub's description).",
-      "weaknesses": "Previous generation; Hermes keeps it as an offline fallback only.",
+      "weaknesses": "OpenAI removed it from the Codex picker for most users on December 2, 2026 and names GPT-6.2 Sol as the replacement.",
       "hermes_listing": "static",
       "sources": [
+        "https://learn.chatgpt.com/docs/models",
         "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
         "hermes_cli/codex_models.py:22"
       ],
-      "confidence": "verified-vendor"
+      "confidence": "verified-vendor",
+      "superseded": true
     },
     {
       "id": "gpt-5.6-terra",
       "provider": "openai-codex",
       "tier": "legacy",
-      "weaknesses": "Previous generation; offline fallback entry only.",
+      "weaknesses": "OpenAI removed it from the Codex picker for most users on December 2, 2026 and names GPT-6.1 Terra as the replacement.",
       "hermes_listing": "static",
       "sources": [
-        "hermes_cli/codex_models.py:22",
-        "https://developers.openai.com/api/docs/models/gpt-5.6-luna"
+        "https://learn.chatgpt.com/docs/models",
+        "hermes_cli/codex_models.py:22"
       ],
-      "confidence": "hermes-source-only"
+      "confidence": "verified-vendor",
+      "superseded": true
     },
     {
       "id": "gpt-5.6-luna",
@@ -559,11 +614,25 @@
       "confidence": "verified-vendor"
     },
     {
-      "id": "claude-opus-5.5",
+      "id": "claude-opus-5.6",
       "provider": "copilot",
       "tier": "frontier",
+      "strengths": "Agentic coding, long-running tasks and complex knowledge work; fewer steps than Opus 5.5 on terminal and multistep coding tasks.",
+      "weaknesses": "GitHub lists its model card as coming soon.",
+      "hermes_listing": "vendor-listed",
+      "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated. Added from vendor pages on 2026-12-27; not in the Hermes list read at commit 2e0157dd930.",
+      "sources": [
+        "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
+        "https://docs.github.com/en/copilot/reference/ai-models/supported-models"
+      ],
+      "confidence": "verified-vendor"
+    },
+    {
+      "id": "claude-opus-5.5",
+      "provider": "copilot",
+      "tier": "legacy",
       "strengths": "Efficient multistep tasks, error recovery and collaboration; long-running agentic coding.",
-      "weaknesses": "Larger context window or higher reasoning level consumes more AI credits (GitHub supported-models page).",
+      "weaknesses": "GitHub says Opus 5.6 takes fewer steps on terminal and multistep coding tasks.",
       "hermes_listing": "live-discovered",
       "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated.",
       "sources": [
@@ -575,11 +644,25 @@
       "confidence": "verified-vendor"
     },
     {
-      "id": "claude-sonnet-5.5",
+      "id": "claude-sonnet-5.6",
       "provider": "copilot",
       "tier": "balanced",
+      "strengths": "Everyday coding, agentic work and knowledge work; fewer steps than Sonnet 5.5 on terminal and multistep coding tasks.",
+      "weaknesses": "GitHub lists its model card as coming soon.",
+      "hermes_listing": "vendor-listed",
+      "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated. Added from vendor pages on 2026-12-27; not in the Hermes list read at commit 2e0157dd930.",
+      "sources": [
+        "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
+        "https://docs.github.com/en/copilot/reference/ai-models/supported-models"
+      ],
+      "confidence": "verified-vendor"
+    },
+    {
+      "id": "claude-sonnet-5.5",
+      "provider": "copilot",
+      "tier": "legacy",
       "strengths": "Efficient task completion with fewer steps, tokens, and tool calls.",
-      "weaknesses": "Larger context window or higher reasoning level consumes more AI credits (GitHub supported-models page).",
+      "weaknesses": "GitHub says Sonnet 5.6 takes fewer steps on terminal and multistep coding tasks.",
       "hermes_listing": "live-discovered",
       "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated.",
       "sources": [
@@ -627,16 +710,17 @@
       "provider": "copilot",
       "tier": "legacy",
       "strengths": "Fast answers to lightweight coding questions.",
-      "weaknesses": "",
+      "weaknesses": "GitHub deprecated it on December 14, 2026, except for individual subscribers on annual plans. Suggested alternative: Haiku 5.5.",
       "hermes_listing": "live-discovered",
       "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated.",
       "sources": [
         "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
-        "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+        "https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december",
         "hermes_cli/providers.py:236 (copilot overlay for the models.dev id github-copilot)",
         "Hermes runtime model cache (runtime cache key copilot)"
       ],
-      "confidence": "verified-vendor"
+      "confidence": "verified-vendor",
+      "superseded": true
     },
     {
       "id": "gpt-6.3-astra",
@@ -847,6 +931,20 @@
       "confidence": "verified-vendor"
     },
     {
+      "id": "gemini-helium",
+      "provider": "copilot",
+      "tier": "fast/low-cost",
+      "strengths": "Fast, efficient agentic coding and multistep workflows; fast tool use with improved instruction following.",
+      "weaknesses": "GitHub lists its model card as coming soon.",
+      "hermes_listing": "vendor-listed",
+      "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated. Added from vendor pages on 2026-12-27; not in the Hermes list read at commit 2e0157dd930.",
+      "sources": [
+        "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
+        "https://docs.github.com/en/copilot/reference/ai-models/supported-models"
+      ],
+      "confidence": "verified-vendor"
+    },
+    {
       "id": "gemini-4-hydrogen",
       "provider": "copilot",
       "tier": "fast/low-cost",
@@ -879,18 +977,16 @@
       "confidence": "verified-vendor"
     },
     {
-      "id": "kimi-k3",
+      "id": "kimi-k3.1-pro",
       "provider": "copilot",
       "tier": "balanced",
-      "strengths": "Agentic coding and long-context work across large codebases.",
-      "weaknesses": "GitHub documents Kimi K3-specific behavior and safeguards; read them before relying on it.",
-      "hermes_listing": "live-discovered",
-      "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated.",
+      "strengths": "Agentic coding and long-context work; multistep agent tasks across large codebases.",
+      "weaknesses": "",
+      "hermes_listing": "vendor-listed",
+      "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated. Added from vendor pages on 2026-12-27; not in the Hermes list read at commit 2e0157dd930.",
       "sources": [
         "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
-        "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
-        "hermes_cli/providers.py:236 (copilot overlay for the models.dev id github-copilot)",
-        "Hermes runtime model cache (runtime cache key copilot)"
+        "https://docs.github.com/en/copilot/reference/ai-models/supported-models"
       ],
       "confidence": "verified-vendor"
     },
@@ -916,22 +1012,6 @@
       "tier": "fast/low-cost",
       "strengths": "Fast code completions and explanations, instruction following and tool use; image understanding.",
       "weaknesses": "Microsoft says behavior may change as checkpoints ship.",
-      "hermes_listing": "live-discovered",
-      "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated.",
-      "sources": [
-        "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
-        "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
-        "hermes_cli/providers.py:236 (copilot overlay for the models.dev id github-copilot)",
-        "Hermes runtime model cache (runtime cache key copilot)"
-      ],
-      "confidence": "verified-vendor"
-    },
-    {
-      "id": "mai-code-1.1-flash",
-      "provider": "copilot",
-      "tier": "legacy",
-      "strengths": "Fast code completions and explanations, instruction following, tool use.",
-      "weaknesses": "",
       "hermes_listing": "live-discovered",
       "notes": "Context not recorded: GitHub offers 1M-token context only in VS Code and Copilot CLI for supported models; default window not stated.",
       "sources": [
@@ -981,23 +1061,40 @@
       "confidence": "verified-vendor"
     },
     {
+      "id": "gemini-helium",
+      "provider": "gemini",
+      "tier": "fast/low-cost",
+      "strengths": "High-volume workloads, parallel subagents, computer use, and multimodal document and video pipelines.",
+      "weaknesses": "For harder problems move up to Neon or Carbon; no explicit caching; a single request is capped at 64K output tokens unless it runs in the background.",
+      "context_window": "1M tokens unified input+output",
+      "pricing_usd_per_mtok_in_out": "1.50 / 7.50",
+      "hermes_listing": "vendor-listed",
+      "notes": "Added from vendor pages on 2026-12-27; not in the Hermes list read at commit 2e0157dd930.",
+      "sources": [
+        "https://aistudio.google.com/docs/whats-new-gemini-helium",
+        "https://aistudio.google.com/docs/choosing-a-model",
+        "https://aistudio.google.com/docs/pricing"
+      ],
+      "confidence": "verified-vendor"
+    },
+    {
       "id": "gemini-4-hydrogen",
       "provider": "gemini",
       "tier": "fast/low-cost",
       "strengths": "Fast, cost-efficient everyday coding, parallel worker subagents and multimodal document pipelines; batches read and search tool calls.",
-      "weaknesses": "Reasons less deeply than Neon; for hard problems move up to Neon or Carbon.",
+      "weaknesses": "Google names Gemini Helium as its successor at the same list price, though the Hydrogen page still says Stable. Reasons less deeply than Neon; for hard problems move up to Neon or Carbon.",
       "context_window": "1M tokens unified input+output",
       "pricing_usd_per_mtok_in_out": "1.50 / 7.50",
       "hermes_listing": "live-discovered",
       "notes": "Hermes has no static Gemini list; the picker is live-discovered from models.dev (hidden: gemma and 1.5/2.0 slugs at agent/models_dev.py:1093).",
       "sources": [
-        "https://aistudio.google.com/docs/choosing-a-model",
-        "https://aistudio.google.com/docs/models",
-        "https://docs.cloud.google.com/gemini/platform/models/gemini/choosing-a-model",
+        "https://aistudio.google.com/docs/whats-new-gemini-helium",
+        "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
         "agent/models_dev.py:124 (hermes slug gemini maps to models.dev id google; alias google-gemini/google-ai-studio at hermes_cli/auth.py:1411)",
         "Hermes runtime model cache (runtime cache key gemini)"
       ],
-      "confidence": "verified-vendor"
+      "confidence": "verified-vendor",
+      "superseded": true
     },
     {
       "id": "gemini-3.8-flash",
@@ -1091,20 +1188,6 @@
       "superseded": true
     },
     {
-      "id": "gemini-3-pro-preview",
-      "provider": "gemini",
-      "tier": "legacy",
-      "weaknesses": "Preview-labelled older Pro.",
-      "hermes_listing": "live-discovered",
-      "notes": "Hermes has no static Gemini list; the picker is live-discovered from models.dev (hidden: gemma and 1.5/2.0 slugs at agent/models_dev.py:1093).",
-      "sources": [
-        "https://aistudio.google.com/docs/models",
-        "agent/models_dev.py:124 (hermes slug gemini maps to models.dev id google; alias google-gemini/google-ai-studio at hermes_cli/auth.py:1411)",
-        "Hermes runtime model cache (runtime cache key gemini)"
-      ],
-      "confidence": "hermes-source-only"
-    },
-    {
       "id": "gemini-3-flash-preview",
       "provider": "gemini",
       "tier": "legacy",
@@ -1123,20 +1206,6 @@
       "provider": "gemini",
       "tier": "legacy",
       "weaknesses": "models.dev flags it deprecated.",
-      "hermes_listing": "live-discovered",
-      "notes": "Hermes has no static Gemini list; the picker is live-discovered from models.dev (hidden: gemma and 1.5/2.0 slugs at agent/models_dev.py:1093).",
-      "sources": [
-        "https://aistudio.google.com/docs/models",
-        "agent/models_dev.py:124 (hermes slug gemini maps to models.dev id google; alias google-gemini/google-ai-studio at hermes_cli/auth.py:1411)",
-        "Hermes runtime model cache (runtime cache key gemini)"
-      ],
-      "confidence": "hermes-source-only"
-    },
-    {
-      "id": "gemini-3.1-flash-lite-preview",
-      "provider": "gemini",
-      "tier": "legacy",
-      "weaknesses": "Preview-labelled older Flash-Lite.",
       "hermes_listing": "live-discovered",
       "notes": "Hermes has no static Gemini list; the picker is live-discovered from models.dev (hidden: gemma and 1.5/2.0 slugs at agent/models_dev.py:1093).",
       "sources": [
@@ -1288,12 +1357,11 @@
       "provider": "opencode-go",
       "tier": "frontier",
       "strengths": "Open 2.8T-parameter native multimodal model for long-horizon coding, knowledge work and reasoning.",
-      "weaknesses": "GitHub notes Kimi K3-specific behavior and safeguards to review.",
+      "weaknesses": "Moonshot's newer K3.1 Pro is in the same Go catalog.",
       "context_window": "1M tokens",
       "hermes_listing": "static",
       "sources": [
         "https://kimi.ai/ai-models/kimi-k3",
-        "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
         "hermes_cli/models_catalog_static.py:280"
       ],
       "confidence": "verified-vendor"
@@ -1314,6 +1382,22 @@
       "confidence": "verified-vendor"
     },
     {
+      "id": "kimi-k3.2-flash",
+      "provider": "opencode-go",
+      "tier": "fast/low-cost",
+      "strengths": "Moonshot's first Flash model, built for speed and cost; suggested as a subagent alongside K3.1 Pro.",
+      "weaknesses": "Moonshot says K3.1 Pro is stronger on demanding tasks, and that Flash can overthink at maximum effort.",
+      "context_window": "1M tokens",
+      "pricing_usd_per_mtok_in_out": "0.30 / 1.20",
+      "hermes_listing": "vendor-listed",
+      "notes": "Added from vendor pages on 2026-12-27; not in the Hermes list read at commit 2e0157dd930. OpenCode Go docs list the model by name; the id is the one Moonshot publishes.",
+      "sources": [
+        "https://www.kimi.com/en/blog/kimi-k3-2-flash",
+        "https://opencode.ai/docs/go"
+      ],
+      "confidence": "verified-vendor"
+    },
+    {
       "id": "minimax-m4",
       "provider": "opencode-go",
       "tier": "frontier",
@@ -1323,10 +1407,11 @@
       "hermes_listing": "live-discovered",
       "sources": [
         "https://www.minimax.io/blog/m4",
-        "https://platform.minimax.io/docs/release-notes/models",
+        "https://platform.minimax.io/docs/guides/pricing-paygo",
         "Hermes runtime model cache (runtime cache key opencode-go; Go is live-first per hermes_cli/models_catalog_static.py:685)"
       ],
-      "confidence": "verified-vendor"
+      "confidence": "verified-vendor",
+      "pricing_usd_per_mtok_in_out": "0.80 / 3.10"
     },
     {
       "id": "minimax-m3",
@@ -1386,11 +1471,12 @@
       "id": "deepseek-v4.1-flash",
       "provider": "opencode-go",
       "tier": "fast/low-cost",
-      "strengths": "552B MoE with native visual input; DeepSeek says tests put it ahead of V4-Pro on performance, cost and speed.",
+      "strengths": "552B MoE with native visual input; DeepSeek says tests put it ahead of V4-Pro on performance, cost and speed. OpenCode Go now lists the December 14 update, which adds parallel tool calls.",
       "weaknesses": "Requires Global region in OpenCode privacy settings (DeepSeek-served).",
       "hermes_listing": "live-discovered",
       "sources": [
         "https://api-docs.deepseek.com/news/news260910/",
+        "https://api-docs.deepseek.com/news/news261214/",
         "https://opencode.ai/docs/go",
         "Hermes runtime model cache (runtime cache key opencode-go; Go is live-first per hermes_cli/models_catalog_static.py:685)"
       ],
@@ -1862,14 +1948,14 @@
     {
       "role": "orchestrator",
       "primary": {
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "provider": "anthropic"
       },
       "fallback": {
         "model": "gpt-6.2-sol",
         "provider": "openai-codex"
       },
-      "rationale": "Anthropic names Opus 5.5 its default for long-running agentic work; GPT-6.2 Sol is OpenAI's agents-at-scale model on a different provider.",
+      "rationale": "Anthropic says to start with Opus 5.6 for most workloads and builds it for long-running agentic work; GPT-6.2 Sol is OpenAI's agents-at-scale model on a different provider.",
       "fallback_note": "gpt-6.2-sol is account-discovered; gpt-6-sol is the always-listed fallback."
     },
     {
@@ -1887,27 +1973,27 @@
     {
       "role": "analyst/BA",
       "primary": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "provider": "anthropic"
       },
       "fallback": {
         "model": "gpt-6.1-terra",
         "provider": "openai-codex"
       },
-      "rationale": "Anthropic calls Sonnet 5.5 its best speed/intelligence mix; OpenAI describes Terra as strong at clear, natural writing.",
+      "rationale": "Anthropic calls Sonnet 5.6 its best speed/intelligence mix; OpenAI describes Terra as strong at clear, natural writing.",
       "fallback_note": "gpt-6.1-terra is account-discovered."
     },
     {
       "role": "architect",
       "primary": {
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "provider": "anthropic"
       },
       "fallback": {
         "model": "gemini-4-carbon",
         "provider": "gemini"
       },
-      "rationale": "Opus 5.5 is Anthropic's default for knowledge work; Google positions Carbon for the hardest long-horizon, verification-heavy work, giving a third-family second opinion."
+      "rationale": "Opus 5.6 is Anthropic's starting point for complex knowledge work; Google positions Carbon for the hardest long-horizon, verification-heavy work, giving a third-family second opinion."
     },
     {
       "role": "coder",
@@ -1916,34 +2002,34 @@
         "provider": "openai-codex"
       },
       "fallback": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "provider": "anthropic"
       },
-      "rationale": "OpenAI calls Sol its go-to model for coding through agents; GitHub lists it for advanced, efficient complex coding. Sonnet 5.5 is a cross-family fallback."
+      "rationale": "OpenAI calls Sol its go-to model for coding through agents; GitHub lists it for advanced, efficient complex coding. Sonnet 5.6 is a cross-family fallback."
     },
     {
       "role": "qa",
       "primary": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "provider": "anthropic"
       },
       "fallback": {
         "model": "gemini-4-neon",
         "provider": "gemini"
       },
-      "rationale": "Different family from the coder is the point of QA; Google positions Neon for repository-wide debugging; Sonnet 5.5 pairs speed with strong reasoning."
+      "rationale": "Different family from the coder is the point of QA; Google positions Neon for repository-wide debugging; Sonnet 5.6 pairs speed with strong reasoning."
     },
     {
       "role": "docs",
       "primary": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "provider": "anthropic"
       },
       "fallback": {
         "model": "gpt-6-luna",
         "provider": "openai-codex"
       },
-      "rationale": "Anthropic describes current Claude models as strong at engaging, human-like responses (family-wide, not specific to Sonnet 5.5); Luna is OpenAI's most efficient GPT-6 tier for focused high-volume tasks."
+      "rationale": "Anthropic describes current Claude models as strong at engaging, human-like responses (family-wide, not specific to Sonnet 5.6); Luna is OpenAI's most efficient GPT-6 tier for focused high-volume tasks."
     }
   ],
   "documentation_delegation_examples": [
@@ -1963,33 +2049,33 @@
     {
       "task": "Regenerate an API reference from about 200 source files",
       "recommended": {
-        "model": "gemini-4-hydrogen",
+        "model": "gemini-helium",
         "provider": "gemini"
       },
       "alternative": {
         "model": "gpt-6.2-sol",
         "provider": "openai-codex"
       },
-      "why": "1M unified window, $1.50/$7.50 per MTok, and it batches read/search tool calls in parallel; OpenAI doubles input price above 272K tokens per request.",
-      "give_up": "Shallower reasoning on tricky cross-module semantics; Hydrogen reasons less deeply than Neon, so move up to Neon or Carbon for hard problems."
+      "why": "1M unified window, $1.50/$7.50 per MTok, and Google aims it at high-volume work and parallel subagents; OpenAI doubles input price above 272K tokens per request.",
+      "give_up": "Shallower reasoning on tricky cross-module semantics; move up to Neon or Carbon for hard problems."
     },
     {
       "task": "Architecture decision record weighing options and consequences",
       "recommended": {
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "provider": "anthropic"
       },
       "alternative": {
         "model": "gemini-4-carbon",
         "provider": "gemini"
       },
-      "why": "Needs frontier reasoning and judgment; Anthropic's default for knowledge work, Carbon is Google's pick for deep verification.",
-      "give_up": "Moderate latency and $4/$20 per MTok; overkill for routine docs."
+      "why": "Needs frontier reasoning and judgment; Opus 5.6 is Anthropic's starting point for most workloads, Carbon is Google's pick for deep verification.",
+      "give_up": "Moderate latency, $4/$20 per MTok, and a 30-day data retention requirement by default; overkill for routine docs."
     },
     {
       "task": "Customer-facing release notes",
       "recommended": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "provider": "anthropic"
       },
       "alternative": {
@@ -2025,13 +2111,14 @@
         "model": "gemini-4-neon",
         "provider": "gemini"
       },
-      "why": "Use a different model family from the writer so errors are not shared; if Sonnet 5.5 wrote the docs, Sol checks them (and the reverse).",
+      "why": "Use a different model family from the writer so errors are not shared; if Sonnet 5.6 wrote the docs, Sol checks them (and the reverse).",
       "give_up": "Cross-family review can raise false positives and adds a second bill; the independence benefit is a judgment, not a vendor claim."
     }
   ],
   "caveats": [
     "No benchmark numbers are included; the unreviewed JSX draft was not used as a source.",
     "Prices are vendor list prices per million tokens at generation time and change.",
-    "Copilot and Gemini live lists come from a machine-local runtime cache; the Hermes repo holds no curated list for them."
+    "Copilot and Gemini live lists come from a machine-local runtime cache; the Hermes repo holds no curated list for them.",
+    "Rows with hermes_listing \"vendor-listed\" were added from vendor pages on 2026-12-27 and were not in the Hermes list read on 2026-12-15 at the recorded commit."
   ]
 }
