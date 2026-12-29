@@ -252,8 +252,11 @@ const Contact = () => {
               <summary className="min-h-11 cursor-pointer py-3 font-semibold">Website analytics</summary>
               <p>
                 For security review and audience measurement, a self-hosted analytics tool records your full IP address,
-                pages viewed (including page titles and approved campaign labels), and referrer with other query values
-                removed. Your browser sends standard request headers with basic browser and device details.
+                public pages viewed (including page titles and approved campaign labels), and referrer. For external or
+                unknown referrers, only the origin (scheme, host and any port) is recorded. For known pages on this site,
+                the referrer can also include the public page path and approved campaign labels. Unknown page paths on
+                this site are recorded as the homepage path. Your browser sends standard request headers with basic
+                browser and device details.
                 Visits are measured using local request times and temporary visit and page-view identifiers. The tracker
                 does not collect page performance timings, screen resolution, or extra device details.
                 It records offer inquiry clicks by offer name, successful contact form submissions (not what you entered),

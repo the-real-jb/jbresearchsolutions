@@ -86,7 +86,9 @@ for (const route of ['/', ...staticRoutes(join(publicDir, 'work')), ...staticRou
       expect(await queue(page)).toEqual([]);
       await expect(page.locator('script[src*="analytics"]')).toHaveCount(0);
     } else {
-      expect((await queue(page)).filter(([command]) => command === 'trackPageView')).toEqual([['trackPageView']]);
+      const commands = await queue(page);
+      expect(commands.filter(([command]) => command === 'trackPageView')).toEqual([['trackPageView']]);
+      expect(commands).toContainEqual(['setCustomUrl', `${site}${route}`]);
       expect(requests).toEqual(['/matomo.js']);
     }
   });
@@ -172,6 +174,44 @@ test('the actual tracker sends neither page timings, extra device fields nor cam
   expect([...fields.keys()].filter(key => /^(?:_rcn|_rck|_ref|_refts|res|pdf|cookie|pf_.*)$/.test(key))).toEqual([]);
   expect(fields.getAll('uadata')).toEqual(['{}']);
   expectHit(hits[0], { action_name: await page.title(), url: `${site}/`, urlref: `${www}/guides/` }, ['private-campaign', 'private-keyword', 'private-content']);
+});
+
+for (const [label, referrer, expected] of [
+  ['external', `${analytics}/reader/path-secret%40jbresearchsolutions.com?utm_source=linkedin#private`, analytics],
+  ['unknown same-site', `${www}/reader/path-secret%40jbresearchsolutions.com?mtm_medium=email#private`, www],
+  ['known same-site', `${www}/work/contact-recovery/?utm_source=email&extra=private#private`, `${www}/work/contact-recovery/?utm_source=email`],
+]) {
+  test(`referrer path policy on actual tracker hits: ${label}`, async ({ page, context, baseURL }) => {
+    const hits = [];
+    await mirrorSite(context, baseURL, site, { hits });
+    await page.goto(site, { referer: referrer });
+    await expect.poll(() => hits.length).toBe(1);
+    expectHit(hits[0], { action_name: await page.title(), url: `${site}/`, urlref: expected }, ['path-secret', 'private']);
+  });
+}
+
+test('referrer path policy also drops user information before sending the origin', async ({ page, context, baseURL }) => {
+  const hits = [];
+  await mirrorSite(context, baseURL, site, { hits });
+  // Browsers normally remove user information before exposing document.referrer.
+  await page.addInitScript(referrer => Object.defineProperty(document, 'referrer', { value: referrer }),
+    analytics.replace('://', '://user-secret:password-secret@') + '/path-secret');
+  await page.goto(site);
+  await expect.poll(() => hits.length).toBe(1);
+  expectHit(hits[0], { action_name: await page.title(), url: `${site}/`, urlref: analytics }, ['user-secret', 'password-secret', 'path-secret']);
+});
+
+test('page path policy sends root for an unknown path rendered by the preview fallback', async ({ page, context, baseURL }) => {
+  const hits = [];
+  await mirrorSite(context, baseURL, site, { hits });
+  await page.goto(`${site}/work/path-secret%40jbresearchsolutions%2Ecom/?utm_medium=email&extra=private#private`);
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible();
+  await expect.poll(() => hits.length).toBe(1);
+  const expected = { url: `${site}/?utm_medium=email` };
+  expectHit(hits[0], { ...expected, action_name: await page.title() }, ['path-secret', 'private']);
+  await page.getByRole('link', { name: 'Ask about Pipeline Assessment' }).click();
+  await expect.poll(() => hits.length).toBe(2);
+  expectHit(hits[1], { ...expected, e_c: 'Offer', e_a: 'Inquiry', e_n: 'Pipeline Assessment' }, ['path-secret', 'private']);
 });
 
 for (const enableAutomatic of [false, true]) {
