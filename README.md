@@ -119,9 +119,16 @@ jbresearchsolutions/
 # Install dependencies
 npm ci
 
-# Start dev server (http://localhost:3000)
+# Start the dev server for editing (http://localhost:3000)
 npm run dev
+
+# Or build and serve what actually ships
+npm run build && npm run preview
 ```
+
+Use the URL the command prints. If port 3000 is taken, Vite picks the next free one, so `localhost:3000` may be a different app.
+
+The dev server serves the pages under `public/` at their folder URLs, for example `/work/`. It does not run the build steps in `scripts/render-static-work.mjs`, so check build output such as the no-JavaScript homepage with a preview.
 
 ### Backend
 
@@ -187,7 +194,7 @@ The `Dockerfile` at the project root builds the frontend and serves it with Ngin
 
 ## E2E Tests
 
-These commands default to the Vite dev server. For review evidence against the built site, follow the [verification commands](docs/AGENT_HANDOFF.md#verification-commands).
+These commands default to the Vite dev server, and reuse whatever is already listening on port 3000 (outside CI), even another project. Some navigation tests expect the built site and fail against the dev server. For review evidence against the built site, follow the [verification commands](docs/AGENT_HANDOFF.md#verification-commands).
 
 ```bash
 # Run Playwright tests (headless)
