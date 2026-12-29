@@ -20,4 +20,4 @@ Status: Implemented locally. Privacy notice is DRAFT for owner approval.
 
 - [x] On the base, run the browser tests before implementation. Expect no analytics on excluded origins and the explorer; expect RED for the missing loader, page views, URL filtering, events, blocked-script setup and privacy copy.
 - [x] Build with Node 22 and rerun the same analytics tests against the built preview. Keep the negative cases and intercept analytics and form requests.
-- [ ] Have an independent reviewer check scope, privacy and tests on the final commit. Owner approval of the notice and release remains separate.
+- [x] Independent review of scope, privacy and tests passed on 411e8d5. Owner approval of the notice and release remains separate.
