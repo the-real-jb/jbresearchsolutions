@@ -249,7 +249,7 @@ const Contact = () => {
               Please don't include passwords, credentials, or confidential files.
             </p>
             <details ref={analyticsNotice} className="space-y-2">
-              <summary className="cursor-pointer font-semibold">Website analytics</summary>
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">Website analytics</summary>
               <p>
                 For security review and audience measurement, a self-hosted analytics tool records your full IP address,
                 pages viewed, referrer, and browser and device details. It also records offer inquiry clicks by offer name,
