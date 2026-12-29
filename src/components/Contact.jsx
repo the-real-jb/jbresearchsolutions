@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/use-toast';
 import { contactEmail } from '@/content/contact';
+import { trackEvent } from '@/lib/analytics';
 
 const CONTACT_MESSAGE_MAX_LENGTH = 5000;
 
@@ -14,6 +15,15 @@ const Contact = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const analyticsNotice = useRef(null);
+  useEffect(() => {
+    const revealPrivacy = () => {
+      if (window.location.hash === '#contact-privacy') analyticsNotice.current.open = true;
+    };
+    revealPrivacy();
+    window.addEventListener('hashchange', revealPrivacy);
+    return () => window.removeEventListener('hashchange', revealPrivacy);
+  }, []);
 
   // An offer CTA names the engagement it came from so the visitor does not
   // have to retype it. A later offer switches an earlier prefill, but text
@@ -55,6 +65,7 @@ const Contact = () => {
       const result = await response.json();
 
       if (response.ok && result.success) {
+        trackEvent('Contact', 'Success');
         // Clear form on success
         setFormData({
           name: '',
@@ -231,10 +242,38 @@ const Contact = () => {
           >
             {isSubmitting ? 'Sending...' : 'Send message'}
           </button>
-          <p id="contact-privacy" className="text-sm leading-relaxed">
-            The form sends your contact details and message by email through Resend so I can respond to your inquiry.
-            Please don't include passwords, credentials, or confidential files.
-          </p>
+          <section id="contact-privacy" tabIndex={-1} aria-labelledby="contact-privacy-title" className="space-y-2 text-sm leading-relaxed">
+            <h3 id="contact-privacy-title" className="font-semibold">Contact and analytics privacy</h3>
+            <p>
+              The form sends your contact details and message by email through Resend so I can respond to your inquiry.
+              Please don't include passwords, credentials, or confidential files.
+            </p>
+            <details id="analytics-notice" ref={analyticsNotice} className="space-y-2">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">Website analytics</summary>
+              <p>
+                For security review and audience measurement, a self-hosted analytics tool records your full IP address,
+                public pages viewed (including page titles and approved campaign labels), and referrer. For external or
+                unknown referrers, only the origin (scheme, host and any port) is recorded. For known pages on this site,
+                the referrer can also include the public page path and approved campaign labels. Unknown page paths on
+                this site are recorded as the homepage path. Your browser sends standard request headers with basic
+                browser and device details.
+                Visits are measured using local request times and temporary visit and page-view identifiers. The tracker
+                does not collect page performance timings, screen resolution, or extra device details.
+                It records offer inquiry clicks by offer name, successful contact form submissions (not what you entered),
+                and when you start and finish a demo run you chose. It does not automatically track links or time on page.
+                Your IP address is used to estimate your location and sometimes your organization or internet provider.
+                The site uses no analytics cookies.
+              </p>
+              <p>
+                Individual visit records are deleted after 30 days. Backup copies can persist for up to about 37 days.
+                Combined statistics are kept longer.
+              </p>
+              <p>
+                To ask about your data or request deletion, email{' '}
+                <a className="journal-link" href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+              </p>
+            </details>
+          </section>
         </form>
         <p id="about" className="home-byline">I'm a software quality engineer based in Greenville, South Carolina.</p>
       </div>

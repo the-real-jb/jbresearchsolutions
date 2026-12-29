@@ -53,7 +53,11 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        // Only route mocks may answer requests for the analytics host during tests.
+        launchOptions: { args: ['--host-resolver-rules=MAP analytics.jbresearchsolutions.com ~NOTFOUND'] },
+      },
     },
   ],
 });
