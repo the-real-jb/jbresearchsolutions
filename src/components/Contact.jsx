@@ -248,12 +248,16 @@ const Contact = () => {
               The form sends your contact details and message by email through Resend so I can respond to your inquiry.
               Please don't include passwords, credentials, or confidential files.
             </p>
-            <details ref={analyticsNotice} className="space-y-2">
+            <details id="analytics-notice" ref={analyticsNotice} className="space-y-2">
               <summary className="min-h-11 cursor-pointer py-3 font-semibold">Website analytics</summary>
               <p>
                 For security review and audience measurement, a self-hosted analytics tool records your full IP address,
-                pages viewed, referrer, and browser and device details. It also records offer inquiry clicks by offer name,
-                successful contact form submissions (not what you entered), and when you start and finish a demo run you chose.
+                pages viewed (including page titles and approved campaign labels), and referrer with other query values
+                removed. Your browser sends standard request headers with basic browser and device details.
+                Visits are measured using local request times and temporary visit and page-view identifiers. The tracker
+                does not collect page performance timings, screen resolution, or extra device details.
+                It records offer inquiry clicks by offer name, successful contact form submissions (not what you entered),
+                and when you start and finish a demo run you chose. It does not automatically track links or time on page.
                 Your IP address is used to estimate your location and sometimes your organization or internet provider.
                 The site uses no analytics cookies.
               </p>

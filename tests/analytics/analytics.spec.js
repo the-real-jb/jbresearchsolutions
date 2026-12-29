@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -17,14 +17,21 @@ function staticRoutes(dir) {
   });
 }
 
-async function mirrorSite(context, baseURL, origin, { blockScript = false } = {}) {
+const realTracker = readFileSync(new URL('../fixtures/matomo-5.14.3/matomo.js', import.meta.url), 'utf8');
+
+async function mirrorSite(context, baseURL, origin, { blockScript = false, hits, trackerSetup = [] } = {}) {
   const requests = [];
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === analytics) {
       requests.push(url.pathname);
       if (blockScript) return route.abort('blockedbyclient');
-      return route.fulfill({ contentType: 'application/javascript', body: '' });
+      if (hits && url.pathname === '/matomo.php') {
+        hits.push({ url, body: route.request().postData() ?? '', headers: await route.request().allHeaders() });
+        return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': origin } });
+      }
+      const body = hits ? `window._paq.push(...${JSON.stringify(trackerSetup)});\n${realTracker}` : '';
+      return route.fulfill({ contentType: 'application/javascript', body });
     }
     // These tests exercise behavior, not paint. Avoid late requests during teardown.
     if (url.origin !== origin || ['font', 'image', 'media'].includes(route.request().resourceType())) return route.abort();
@@ -87,12 +94,12 @@ for (const route of ['/', ...staticRoutes(join(publicDir, 'work')), ...staticRou
 
 test('only campaign query parameters reach the tracker in the page URL and referrer', async ({ page, context, baseURL }) => {
   await mirrorSite(context, baseURL, site);
-  await page.goto(`${site}/?utm_source=sample&email=private&mtm_campaign=field&token=private#private`, {
-    referer: `${site}/guides/?search=private&mtm_source=guide&utm_medium=link#private`,
+  await page.goto(`${site}/?utm_source=linkedin&email=private&mtm_medium=social&mtm_campaign=private&token=private#private`, {
+    referer: `${site}/guides/?search=private&mtm_source=github&utm_medium=email#private`,
   });
   expect(await queue(page)).toEqual(expect.arrayContaining([
-    ['setCustomUrl', `${site}/?utm_source=sample&mtm_campaign=field`],
-    ['setReferrerUrl', `${site}/guides/?mtm_source=guide&utm_medium=link`],
+    ['setCustomUrl', `${site}/?utm_source=linkedin&mtm_medium=social`],
+    ['setReferrerUrl', `${site}/guides/?mtm_source=github&utm_medium=email`],
   ]));
 });
 
@@ -102,6 +109,115 @@ test('offer inquiry reports only the displayed offer name and keeps the prefill'
   await page.getByRole('link', { name: 'Ask about Pipeline Assessment' }).click();
   await expect(page.getByLabel('Message')).toHaveValue("I'm asking about the Pipeline Assessment offer. ");
   expect(await events(page)).toEqual([['trackEvent', 'Offer', 'Inquiry', 'Pipeline Assessment']]);
+});
+
+function hitFields({ url, body }) {
+  return new URLSearchParams([url.search.slice(1), body].filter(Boolean).join('&'));
+}
+
+const baseFields = ['idsite', 'rec', 'r', 'h', 'm', 's', '_id', '_idn', 'send_image', 'pv_id', 'uadata'];
+
+function expectHit(hit, fields, privateTokens) {
+  const params = hitFields(hit);
+  expect([...params.keys()].sort()).toEqual([...baseFields, ...Object.keys(fields)].sort());
+  // Matomo 5.14.3 appends this empty object even with feature detection disabled.
+  expect(Object.fromEntries(params)).toMatchObject({ idsite: '1', rec: '1', send_image: '0', uadata: '{}', ...fields });
+  expect(hit.headers.cookie).toBeUndefined();
+  expect([undefined, `${site}/`]).toContain(hit.headers.referer);
+  const wire = [hit.url.href, hit.body, ...Object.values(hit.headers), ...params.values()].join('\n');
+  for (const token of privateTokens) expect(wire).not.toContain(token);
+}
+
+test('the actual tracker sends only allowlisted campaign values and minimum fields on every hit', async ({ page, context, baseURL }) => {
+  const hits = [];
+  await mirrorSite(context, baseURL, site, { hits });
+  await page.route('**/api/contact', route => route.fulfill({ json: { success: true }, headers: { 'access-control-allow-origin': site } }));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const nonce = '0123456789abcdef0123456789abcdef'; // Matomo accepts a 32-digit hexadecimal install-check value.
+  const pageUrl = `${site}/?utm_source=linkedin&mtm_medium=email&tracker_install_check=${nonce}&utm_source=source-secret%40${new URL(site).hostname}&utm_content=content-secret%40${new URL(site).hostname}&mtm_campaign=campaign-secret&mtm_term=term-secret&extra=page-secret#hash-secret`;
+  const refUrl = `${site}/guides/?mtm_source=github&utm_medium=referral&utm_campaign=ref-campaign-secret&mtm_content=ref-content-secret&extra=ref-secret#ref-hash-secret`;
+  await page.goto(pageUrl, { referer: refUrl });
+  await expect.poll(() => hits.length).toBe(1);
+  const expectedUrls = { url: `${site}/?utm_source=linkedin&mtm_medium=email`, urlref: `${site}/guides/?mtm_source=github&utm_medium=referral` };
+  const privateTokens = [nonce, 'source-secret', 'content-secret', 'campaign-secret', 'term-secret', 'page-secret', 'hash-secret', 'ref-secret', 'Fixture User', 'fixture@', 'Fixture Company', 'Fixture message'];
+  expect([...hitFields(hits[0]).getAll('tracker_install_check')]).toEqual([]);
+  expect(Object.fromEntries(hitFields(hits[0]))).toMatchObject(expectedUrls);
+  expectHit(hits[0], { ...expectedUrls, action_name: await page.title() }, privateTokens);
+
+  await page.getByRole('link', { name: 'Ask about Pipeline Assessment' }).click();
+  await fillContact(page);
+  await send(page);
+  await expect(accepted(page)).toBeVisible();
+  await page.getByRole('radio', { name: /^Small fix/ }).click();
+  await page.getByRole('button', { name: 'Approve release' }).click();
+  await expect.poll(() => hits.length).toBe(5);
+  for (const [index, expected] of [
+    { e_c: 'Offer', e_a: 'Inquiry', e_n: 'Pipeline Assessment' },
+    { e_c: 'Contact', e_a: 'Success' },
+    { e_c: 'Demo', e_a: 'Start' },
+    { e_c: 'Demo', e_a: 'Complete' },
+  ].entries()) {
+    expectHit(hits[index + 1], { ...expectedUrls, ...expected }, privateTokens);
+  }
+  expect(await context.storageState({ indexedDB: true })).toEqual({ cookies: [], origins: [] });
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+});
+
+test('the actual tracker sends neither page timings, extra device fields nor campaign attribution fields', async ({ page, context, baseURL }) => {
+  const hits = [];
+  await mirrorSite(context, baseURL, site, { hits });
+  await page.goto(`${site}/?utm_campaign=private-campaign&utm_term=private-keyword`, { referer: `${www}/guides/?mtm_content=private-content` });
+  await expect.poll(() => hits.length).toBe(1);
+  const fields = hitFields(hits[0]);
+  expect([...fields.keys()].filter(key => /^(?:_rcn|_rck|_ref|_refts|res|pdf|cookie|pf_.*)$/.test(key))).toEqual([]);
+  expect(fields.getAll('uadata')).toEqual(['{}']);
+  expectHit(hits[0], { action_name: await page.title(), url: `${site}/`, urlref: `${www}/guides/` }, ['private-campaign', 'private-keyword', 'private-content']);
+});
+
+for (const enableAutomatic of [false, true]) {
+  test(enableAutomatic ? 'automatic hit test catches enabled link, download and heartbeat tracking' :
+    'the actual tracker does not send automatic link, download or heartbeat hits', async ({ page, context, baseURL }) => {
+    const hits = [];
+    const trackerSetup = enableAutomatic ? [['enableLinkTracking'], ['enableHeartBeatTimer', 15]] : [];
+    await mirrorSite(context, baseURL, site, { hits, trackerSetup });
+    await page.clock.install();
+    await page.goto(site);
+    await expect.poll(() => hits.length).toBe(1);
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('focus'));
+      for (const href of ['https://www.jbresearchsolutions.com/#link-secret', '/file.pdf?download-secret']) {
+        const link = document.createElement('a');
+        link.href = href;
+        link.textContent = 'Fixture link';
+        link.target = '_blank';
+        link.addEventListener('click', event => event.preventDefault());
+        document.body.append(link);
+        link.click();
+      }
+    });
+    await page.clock.runFor(1000);
+    if (enableAutomatic) await expect.poll(() => hits.length).toBe(3);
+    await page.clock.runFor(65_000);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await page.clock.runFor(1000);
+    if (enableAutomatic) await expect.poll(() => hits.length).toBe(4);
+    else expect(hits).toHaveLength(1);
+  });
+}
+
+test('the footer link reopens a closed notice with the privacy hash already set', async ({ page }) => {
+  await page.goto('/#contact-privacy');
+  const notice = page.locator('#contact-privacy');
+  const disclosure = notice.locator('summary');
+  const copy = notice.getByText(/self-hosted analytics tool/);
+  await expect(copy).toBeVisible();
+  await disclosure.click();
+  await expect(copy).toBeHidden();
+  const link = page.getByRole('link', { name: 'Contact privacy' });
+  await link.focus();
+  await link.press('Enter');
+  await expect(page).toHaveURL(/\/#contact-privacy$/);
+  await expect(copy).toBeVisible({ timeout: 2000 });
 });
 
 async function fillContact(page) {

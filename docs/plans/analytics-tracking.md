@@ -5,7 +5,7 @@ Status: Implemented locally. Privacy notice is DRAFT for owner approval.
 ## Scope and decisions
 
 - Load Matomo only on the apex and www hostnames. Track one page view on the homepage and each work or guide page, except the architecture explorer. The explorer and its content security policy stay unchanged.
-- Disable cookies before tracking. Pass only `utm_*` and `mtm_*` query parameters for the page URL and referrer. Do not enable automatic link tracking.
+- Disable cookies, page performance timings and browser feature detection before tracking. Only approved source and medium labels in `utm_*` and `mtm_*` reach the tracker in the page URL and referrer. A request field allowlist also drops the install-check token and duplicate attribution fields. Do not enable automatic link or heartbeat tracking.
 - Record the public offer name for inquiry clicks and only record contact success after the API accepts the form. Do not send form values to analytics.
 - Count a demo start on an explicit lane selection or replay. Count completion when the visitor makes the final decision for that run, whether they approve it or send it back. The automatic preview is not a run for analytics purposes.
 - Keep the existing footer link and homepage anchor. The link opens the analytics details; the contact form sentence stays visible even when those details are collapsed. This keeps the default homepage within its existing length checks without adding a route.
