@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 const root = new URL('../', import.meta.url);
@@ -8,7 +9,7 @@ let server;
 let origin;
 
 before(async () => {
-  server = await createServer({ root: root.pathname, logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
+  server = await createServer({ root: fileURLToPath(root), logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
   await server.listen();
   origin = `http://127.0.0.1:${server.httpServer.address().port}`;
 });

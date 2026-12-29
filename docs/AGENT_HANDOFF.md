@@ -23,7 +23,7 @@ npx playwright install chromium
 npm run test:ci
 ```
 
-`test:ci` builds and scans the public artifacts, then Playwright starts and stops a fresh local preview. For a focused run, use `npm run test:ci -- tests/work/work.spec.js`. Plain `npm run test:e2e` still uses the dev server by default, or an explicitly provided `BASE_URL` for deployed smoke. It reuses any server already on port 3000 (outside CI), and some navigation tests need the built site, so use `test:ci` for review evidence. `npm run test:dev-server` (part of `pretest:ci`) checks that the dev server serves each page under `public/` at its folder URL. On Linux CI use `npx playwright install --with-deps chromium`.
+`test:ci` builds and scans the public artifacts, then Playwright starts and stops a fresh local preview. For a focused run, use `npm run test:ci -- tests/work/work.spec.js`. Plain `npm run test:e2e` still uses the dev server by default, or an explicitly provided `BASE_URL` for deployed smoke. It reuses any server already on port 3000 (outside CI), and the no-JavaScript homepage tests need the built site, so use `test:ci` for review evidence. `npm run test:dev-server` (part of `pretest:ci`) checks that the dev server serves each page under `public/` at its folder URL. On Linux CI use `npx playwright install --with-deps chromium`.
 
 To exercise Nginx routing with the same Dockerfile Coolify uses:
 

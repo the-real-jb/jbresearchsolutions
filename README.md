@@ -194,7 +194,7 @@ The `Dockerfile` at the project root builds the frontend and serves it with Ngin
 
 ## E2E Tests
 
-These commands default to the Vite dev server, and reuse whatever is already listening on port 3000 (outside CI), even another project. Some navigation tests expect the built site and fail against the dev server. For review evidence against the built site, follow the [verification commands](docs/AGENT_HANDOFF.md#verification-commands).
+These commands default to the Vite dev server, and reuse whatever is already listening on port 3000 (outside CI), even another project. The no-JavaScript homepage tests need the built site and fail against the dev server. For review evidence against the built site, follow the [verification commands](docs/AGENT_HANDOFF.md#verification-commands).
 
 ```bash
 # Run Playwright tests (headless)
