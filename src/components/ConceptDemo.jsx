@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import { AlertTriangle, Check, Code2, List, Plus, Search, ShieldCheck, Triangle, User, Wrench } from 'lucide-react';
 
 const stations = [
@@ -46,8 +47,13 @@ export default function ConceptDemo() {
 
   function start(index, asked = true) {
     started.current = true;
+    if (asked) trackEvent('Demo', 'Start');
     setRun({ index, step: window.matchMedia(motionQuery).matches ? lanes[index].run.length : 0, decision: null, asked });
   }
+
+  useEffect(() => {
+    if (asked && decision) trackEvent('Demo', 'Complete');
+  }, [asked, decision]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
