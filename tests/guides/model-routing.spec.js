@@ -4,6 +4,7 @@ import { containsPrivateName, PRIVATE_NAME_HASHES } from '../../scripts/check-pu
 
 const path = '/guides/model-routing/';
 const catalog = JSON.parse(readFileSync(new URL('../../docs/research/model-catalog.json', import.meta.url), 'utf8'));
+const arena = JSON.parse(readFileSync(new URL('../../docs/research/arena-rankings.json', import.meta.url), 'utf8'));
 const modelsByProvider = Object.groupBy(catalog.models, model => model.provider);
 const providerNames = {
   anthropic: 'Anthropic',
@@ -93,7 +94,7 @@ test('all catalog IDs appear once per provider, with evidence or a catalog-only 
         if (!model.weaknesses) expect(row.tradeoff, name).toMatch(/^No vendor tradeoff statement/);
         for (const cellText of row.cellText) expect(cellText.split(priceLabel).length - 1, name).toBeLessThanOrEqual(1);
       } else {
-        expect(row.cellCount, name).toBe(3);
+        expect(row.cellCount, name).toBe(4);
         expect(row.goodAt, name).toBe('Hermes catalog only');
         expect(row.sources, name).toEqual([]);
       }
@@ -119,6 +120,39 @@ test('models added from vendor pages say they were not in the Hermes list that w
   }
   await expect(page.getByRole('contentinfo').or(page.locator('.guide-footer')).filter({ hasText: 'Model lists from Hermes Agent source' }))
     .toContainText(`read ${catalog.hermes_source.checked}`);
+});
+
+test('Arena agent rankings sit in their own column, only on models whose name matches exactly', async ({ page }) => {
+  await page.goto(path);
+  const cell = (provider, id) => page.locator(`[id="model-${provider}-${id}"]`).getByRole('cell').last();
+  for (const name of Object.values(providerNames)) {
+    await expect(page.getByRole('table', { name: `${name} model catalog`, exact: true }).getByRole('columnheader').last())
+      .toHaveText('Arena agent ranking');
+  }
+  const total = arena.rows.length;
+  const opus = arena.rows.filter(row => row.model_name.startsWith('Claude Opus 5.5 ('));
+  expect(opus).toHaveLength(2);
+  // Anthropic writes this ID with dashes and Copilot with dots; both are the same Arena model.
+  for (const [provider, id] of [['anthropic', 'claude-opus-5-5'], ['copilot', 'claude-opus-5.5']]) {
+    await expect(cell(provider, id).getByRole('listitem')).toHaveText(opus.map(row =>
+      new RegExp(`^${row.model_name.match(/\((.+)\)$/)[1]}: rank ${row.rank} of ${total}, score ${row.score.toFixed(3)} `)));
+  }
+  await expect(cell('opencode-go', 'hy4')).toHaveText(/^Rank 29 of 78, score 0\.044 \(0\.034 to 0\.054\)$/);
+  // A newer model, a contributor tier, a preview and a dated build must not borrow a relative's score.
+  for (const [provider, id] of [['anthropic', 'claude-opus-5-6'], ['opencode-go', 'muse-spark-1.3-contributor'],
+    ['opencode-go', 'step-5'], ['opencode-go', 'deepseek-v4.1-flash']]) {
+    await expect(cell(provider, id), id).toHaveText('No match in this snapshot');
+  }
+});
+
+test('Arena rankings carry their date, credit and license, and say they do not set the picks', async ({ page }) => {
+  await page.goto(path);
+  const note = page.getByRole('note', { name: 'About the Arena rankings' });
+  await expect(note.locator('time')).toHaveAttribute('datetime', arena.published);
+  await expect(note).toContainText('do not set the recommendations');
+  await expect(note.getByRole('link', { name: 'Arena leaderboard dataset' })).toHaveAttribute('href', arena.dataset_url);
+  await expect(note.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', arena.license_url);
+  await expect(note.getByRole('link', { name: 'How Arena scores agents' })).toHaveAttribute('href', arena.methodology_url);
 });
 
 test('the guide includes the catalog profile recommendations and worked documentation examples', async ({ page }) => {

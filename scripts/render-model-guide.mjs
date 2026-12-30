@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { seam, siteFooter, siteHeader } from './render-site-chrome.mjs';
 
 const catalog = JSON.parse(await readFile(new URL('../docs/research/model-catalog.json', import.meta.url), 'utf8'));
+const arena = JSON.parse(await readFile(new URL('../docs/research/arena-rankings.json', import.meta.url), 'utf8'));
 const output = new URL('../public/guides/model-routing/index.html', import.meta.url);
 const { models, generated, hermes_source, role_recommendations: roles,
   documentation_delegation_examples: examples } = catalog;
@@ -114,10 +115,26 @@ function sources(entries, context, { noopener = false } = {}) {
     `<li><a href="${escape(url.href)}"${rel}>${escape(sourceName(url))}</a></li>`).join('')}</ul>`;
 }
 
+// Match on the whole name only. Previews, contributor tiers and dated builds may be different models.
+const arenaKey = name => name.toLowerCase().replace(/[ .]/g, '-');
+const arenaRows = Map.groupBy(arena.rows.map(row => {
+  const [, name, effort] = row.model_name.match(/^(.*?)(?: \((.+)\))?$/);
+  return { ...row, name, effort };
+}), row => arenaKey(row.name));
+
+function arenaRanking(row) {
+  const entries = arenaRows.get(arenaKey(row.id));
+  if (!entries) return 'No match in this snapshot';
+  return `<ul class="guide-sources">${entries.map(({ effort, rank, score, score_ci_lower: low, score_ci_upper: high }) => {
+    const label = effort ? `${effort[0].toUpperCase()}${effort.slice(1)}: rank` : 'Rank';
+    return `<li>${escape(label)} ${rank} of ${arena.rows.length}, score ${score.toFixed(3)} (${low.toFixed(3)} to ${high.toFixed(3)})</li>`;
+  }).join('')}</ul>`;
+}
+
 function modelRow(row) {
   const first = `<tr id="${escape(rowId(row.provider, row.id))}"><th scope="row"><code>${escape(row.id)}</code>${listingLabel(row)}</th><td>${escape(row.tier)}</td>`;
   if (['hermes-source-only', 'unverified'].includes(row.confidence)) {
-    return `${first}<td colspan="4"><span class="guide-catalog-only">Hermes catalog only</span></td></tr>`;
+    return `${first}<td colspan="4"><span class="guide-catalog-only">Hermes catalog only</span></td><td>${arenaRanking(row)}</td></tr>`;
   }
   if (row.confidence !== 'verified-vendor') throw new Error(`Unexpected model confidence: ${row.confidence}`);
 
@@ -126,7 +143,7 @@ function modelRow(row) {
   const priceDetail = price ? `<small class="guide-detail">${priceLabel}: ${escape(price)} USD per million input / output tokens</small>` : '';
   const weakness = row.weaknesses || 'No vendor tradeoff statement';
   const tradeoff = priceDetail ? escape(weakness) : prose(weakness);
-  return `${first}<td>${row.strengths ? prose(row.strengths) : 'No vendor strength statement; see tradeoff and sources'}${context}</td><td>${tradeoff}${priceDetail}</td><td>${recommendedProfiles(row)}</td><td>${sources(row.sources, `${row.provider}/${row.id}`)}</td></tr>`;
+  return `${first}<td>${row.strengths ? prose(row.strengths) : 'No vendor strength statement; see tradeoff and sources'}${context}</td><td>${tradeoff}${priceDetail}</td><td>${recommendedProfiles(row)}</td><td>${sources(row.sources, `${row.provider}/${row.id}`)}</td><td>${arenaRanking(row)}</td></tr>`;
 }
 
 const profiles = table('Recommended profile pairings', 'model-guide-profiles',
@@ -154,7 +171,7 @@ const providerSections = Object.entries(providers).map(([slug, name]) => {
   const retiring = rows.filter(model => model.superseded === true).map(modelRow);
   return `<section id="${slug}" class="guide-provider" tabindex="-1">
         <h3>${name}</h3>
-        ${table(`${name} model catalog`, `provider-${slug}`, ['Model ID', 'Tier', 'Good at', 'Tradeoff', 'Typical profiles (recommendation)', 'Source'], current, retiring)}
+        ${table(`${name} model catalog`, `provider-${slug}`, ['Model ID', 'Tier', 'Good at', 'Tradeoff', 'Typical profiles (recommendation)', 'Source', 'Arena agent ranking'], current, retiring)}
       </section>`;
 }).join('\n      ');
 
@@ -217,6 +234,10 @@ ${siteHeader('/guides/model-routing/')}
       <h2>Every model, by provider</h2>
       <p>Availability depends on your account plan. Hermes discovers the GitHub Copilot and Google Gemini lists live; both can vary by account and Hermes version. OpenCode Go's live list can be wider than its static list. Codex entries marked “Account-discovered” depend on what Codex reports for your account. Entries marked “Not in the Hermes list checked” were added from vendor pages after that list was read, so your Hermes version may not offer them yet.</p>
       <p>“Hermes catalog only” means this guide makes no vendor-verified strength claim for that entry. Typical profiles are suggestions based on the pairings above and model tier. List prices can change. See the <a href="https://hermes-agent.nousresearch.com/docs">Hermes Agent docs</a> for other providers.</p>
+      <div role="note" aria-label="About the Arena rankings">
+        <p>The “Arena agent ranking” column shows how models placed on Arena's agent leaderboard, published <time datetime="${escape(arena.published)}">${escape(arena.published)}</time>. Arena estimates how much each model improves real agent sessions. Zero is Arena's baseline, higher is better, and the range in brackets is a 95% confidence interval. The word before the rank is the setting Arena tested. These rankings do not set the recommendations in this guide.</p>
+        <p>A model gets a ranking only when its name matches Arena's exactly. Arena did not test each provider's setup, so your results can differ. Source: <a href="${escape(arena.dataset_url)}">Arena leaderboard dataset</a>, used under <a href="${escape(arena.license_url)}">CC BY 4.0</a>, with scores rounded and names matched to this catalog. Method: <a href="${escape(arena.methodology_url)}">How Arena scores agents</a>.</p>
+      </div>
       <nav class="guide-nav" aria-label="Provider catalogs">
         ${Object.entries(providers).map(([slug, name]) => `<a class="journal-link" href="#${slug}">${name}</a>`).join('\n        ')}
       </nav>

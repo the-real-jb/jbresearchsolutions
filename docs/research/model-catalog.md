@@ -68,6 +68,17 @@ gpt-6.3-astra, gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-sol, gpt-6.1-terra, gpt-6-ast
 
 Full rationale per row is in the JSON.
 
+## Arena agent rankings
+
+`docs/research/arena-rankings.json` holds one dated snapshot of Arena's agent leaderboard. The guide shows it in its own column. It does not change any tier, pairing or source in the catalog.
+
+- **Source:** the `agent` config, `latest` split, of the [Arena leaderboard dataset](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The guide gives credit, the license link and a note of the changes.
+- **Do not scrape arena.ai.** The [Arena terms](https://help.arena.ai) restrict automated access and copying of the site. Use the dataset.
+- **Snapshot:** published 2026-12-18, 78 rows, read from a copy stored on 2026-12-20. Arena published a newer table on 2026-12-23 that could not be read when this was written.
+- **Score:** the dataset's `score`, an estimate of how much a model improves agent sessions against Arena's baseline ([method](https://arena.ai/blog/agent-arena-methodology/)). It is not the four-digit Index on arena.ai, which is a separate dataset config.
+- **Matching rule:** drop the setting in brackets, ignore case, treat dots, spaces and dashes as the same, then require the whole name to be equal. So DeepSeek V4.1 Flash (Arena ranks two dated builds), Step 5 (Arena ranks a preview) and OpenCode Go's contributor and free ids have no ranking.
+- **To refresh:** replace the rows, `published` and `retrieved_copy`, then run `node scripts/render-model-guide.mjs`.
+
 ## Open questions (not verified)
 
 1. Copilot and Gemini lists are not in the Hermes repo. They come from a machine-local models.dev cache, so another install may differ. The Copilot docs also list GPT-5.4 nano, Claude Opus 4.8, Sonnet 4.6, Fable 5, Gemini 3.8 Flash, Gemini 4 Argon and Grok 4.5/4.6, which the live Hermes cache did not return.
@@ -78,7 +89,7 @@ Full rationale per row is in the JSON.
 6. Unverified opencode-go ids with no capability source: qwen4-max (only a third-party Alibaba launch report), hy4, hy4-flash, step-5, longcat-2.5, and the muse-spark, beam, iceman, subq and muse-ember contributor/free ids. Contributor tiers may allow training on prompts; read OpenCode privacy terms.
 7. minimax-m3.1-flash, qwen3.8-max and qwen3.8-flash lack a vendor page; legacy Gemini slugs (3.5, 3.6, 3.7, 3.1 lite, 2.5) have models.dev status only.
 8. Anthropic lifecycle status was checked against the deprecations page on 2026-12-27: Opus 4.5 is deprecated; Opus 4, Sonnet 4 and Sonnet 4.5 are retired. Opus 5.5, Opus 4.7, Opus 4.6, Sonnet 5.5 and Sonnet 5 are still listed as Active, so they carry no `superseded` flag.
-9. The unreviewed draft `LlmModelGuide.untracked.jsx` was not used; no benchmark numbers appear in this catalog.
+9. The unreviewed draft `LlmModelGuide.untracked.jsx` was not used; no benchmark numbers appear in `model-catalog.json`. Arena's rankings are kept apart in `arena-rankings.json` (see below).
 10. Prices are vendor list prices on 2026-12-27 and change; Gemini 4 pricing doubled on 2026-12-01 per the Hermes pricing table, and the Google page figures used here are the current ones.
 11. deepseek-v4-pro keeps tier `legacy`, but DeepSeek's Change Log says V4 Pro API service continues after 2026-09-14, contradicting the earlier phase-out news. Its tier needs review.
 12. Copilot rows: strengths were re-verified in a browser against GitHub's model-comparison page. Weaknesses GitHub does not state (superseded, older generation, tier comparisons) were cleared.
