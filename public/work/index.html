@@ -83,7 +83,79 @@ clear diagnostic codes: blocked</code></pre></figure></div><footer class="record
   </section>
   <div class="journal-seam journal-shell" aria-hidden="true"><span>Work Portfolio</span></div>
   <div class="journal-close portfolio-close">
-    <div class="journal-shell"><a class="journal-button" href="/#contact">Discuss your project</a></div>
+    <div class="journal-shell">
+      <section class="roadblock-log" aria-labelledby="roadblock-title">
+        <div class="roadblock-head">
+          <div>
+            <h2 id="roadblock-title">Roadblock log</h2>
+            <p>What broke, and what fixed it.</p>
+          </div>
+          <div class="roadblock-controls" hidden>
+            <p role="status"></p>
+            <button type="button" data-step="-1">Previous</button>
+            <button type="button" data-step="1">Next</button>
+          </div>
+        </div>
+        <ol role="list">
+        <li>
+          <div class="roadblock-broke">
+            <p class="roadblock-label">What broke</p>
+            <h3>The risk checks passed. The numbers weren't real.</h3>
+            <p>Corrupt account data satisfied a gate meant to block unsafe orders.</p>
+            <a class="journal-link" href="/work/execution-risk-review/">See the full risk review story</a>
+          </div>
+          <div class="roadblock-fixed">
+            <p class="roadblock-label">What fixed it</p>
+            <p class="roadblock-fix">Values that are not finite numbers are rejected, and an order with unknown risk is blocked.</p>
+            <p>Full backend suite passed. Merged to the integration branch, not production.</p>
+          </div>
+        </li>
+        <li>
+          <div class="roadblock-broke">
+            <p class="roadblock-label">What broke</p>
+            <h3>The site was up. Inquiries weren't getting through.</h3>
+            <p>The homepage loaded normally while the contact form returned 503.</p>
+            <a class="journal-link" href="/work/contact-recovery/">See the full contact form story</a>
+          </div>
+          <div class="roadblock-fixed">
+            <p class="roadblock-label">What fixed it</p>
+            <p class="roadblock-fix">I set the missing runtime values in the backend and redeployed it.</p>
+            <p>One labeled test inquiry reached the intended inbox.</p>
+          </div>
+        </li>
+        <li>
+          <div class="roadblock-broke">
+            <p class="roadblock-label">What broke</p>
+            <h3>A failed scan looked like "no matches."</h3>
+            <p>The screen could not tell people whether a scan was running, finished or failed.</p>
+            <a class="journal-link" href="/work/architecture-reference/">See the full scan story</a>
+          </div>
+          <div class="roadblock-fixed">
+            <p class="roadblock-label">What fixed it</p>
+            <p class="roadblock-fix">A visible status follows each scan to its final outcome, and a failure says so.</p>
+            <p>Five browser scenarios passed on a local production build. Merged to staging.</p>
+          </div>
+        </li>
+        <li>
+          <div class="roadblock-broke">
+            <p class="roadblock-label">What broke</p>
+            <h3>Some work was sitting where no check could see it.</h3>
+            <p>An audit found work that existed only on local branches, so CI never ran on it.</p>
+            <a class="journal-link" href="/work/agentic-sdlc/">See the full workflow story</a>
+          </div>
+          <div class="roadblock-fixed">
+            <p class="roadblock-label">What fixed it</p>
+            <p class="roadblock-fix">Shared branch rules now cover local hooks, agents and CI, so no agent has to remember them.</p>
+            <p>Found in a repository audit.</p>
+          </div>
+        </li>
+        </ol>
+      </section>
+      <div class="roadblock-next">
+        <p>Stuck on something like this?</p>
+        <a class="journal-button" href="/#contact">Discuss your project</a>
+      </div>
+    </div>
   </div>
 </main>
 <!-- site-footer:start -->
@@ -105,5 +177,6 @@ clear diagnostic codes: blocked</code></pre></figure></div><footer class="record
 </footer>
 <!-- site-footer:end -->
 <script defer src="/record-lamp.js"></script>
+<script defer src="/roadblock-log.js"></script>
 </body>
 </html>

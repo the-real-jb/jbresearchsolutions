@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { block, seam, siteFooter, siteHeader, syncStaticChrome } from './render-site-chrome.mjs';
 import { cases } from '../src/content/cases.js';
+import { roadblocks } from '../src/content/roadblocks.js';
 
 const writeWork = process.argv.includes('--write-work');
 if (!writeWork) await syncStaticChrome({ check: true });
@@ -53,6 +54,39 @@ try {
   }
 } finally {
   await vite.close();
+}
+
+// Without JavaScript every story shows. roadblock-log.js turns the list into a one-at-a-time log.
+function roadblockLog() {
+  const items = roadblocks.map(({ slug, title, broke, fixed, proof, link }) => `<li>
+          <div class="roadblock-broke">
+            <p class="roadblock-label">What broke</p>
+            <h3>${title}</h3>
+            <p>${broke}</p>
+            <a class="journal-link" href="/work/${slug}/">${link}</a>
+          </div>
+          <div class="roadblock-fixed">
+            <p class="roadblock-label">What fixed it</p>
+            <p class="roadblock-fix">${fixed}</p>
+            <p>${proof}</p>
+          </div>
+        </li>`).join('\n        ');
+  return `<section class="roadblock-log" aria-labelledby="roadblock-title">
+        <div class="roadblock-head">
+          <div>
+            <h2 id="roadblock-title">Roadblock log</h2>
+            <p>What broke, and what fixed it.</p>
+          </div>
+          <div class="roadblock-controls" hidden>
+            <p role="status"></p>
+            <button type="button" data-step="-1">Previous</button>
+            <button type="button" data-step="1">Next</button>
+          </div>
+        </div>
+        <ol role="list">
+        ${items}
+        </ol>
+      </section>`;
 }
 
 function renderPortfolio(records) {
@@ -123,11 +157,18 @@ ${block('site-header', siteHeader(route))}
   </section>
   ${seam(title, 'journal-shell')}
   <div class="journal-close portfolio-close">
-    <div class="journal-shell"><a class="journal-button" href="/#contact">Discuss your project</a></div>
+    <div class="journal-shell">
+      ${roadblockLog()}
+      <div class="roadblock-next">
+        <p>Stuck on something like this?</p>
+        <a class="journal-button" href="/#contact">Discuss your project</a>
+      </div>
+    </div>
   </div>
 </main>
 ${block('site-footer', siteFooter())}
 <script defer src="/record-lamp.js"></script>
+<script defer src="/roadblock-log.js"></script>
 </body>
 </html>
 `;
