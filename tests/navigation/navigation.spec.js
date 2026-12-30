@@ -2,8 +2,11 @@ import { test, expect } from '@playwright/test';
 
 test('skip link moves keyboard focus to the main landmark', async ({ page }) => {
   await page.goto('/');
+  const skipLink = page.getByRole('link', { name: 'Skip to content' });
+  // React can finish drawing just after the load event; a Tab before that goes nowhere.
+  await expect(skipLink).toBeAttached();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await expect(skipLink).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
 });
