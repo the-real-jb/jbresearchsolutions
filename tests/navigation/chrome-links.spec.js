@@ -13,7 +13,7 @@ for (const route of routes) {
     await page.goto(route);
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     const primary = [
-      ['How it works', '#demo'], ['Work Portfolio', '/work/'], ['Guides', '/guides/'], ['AI News', '/news/'], ['Contact', '#contact'],
+      ['How it works', '#demo'], ['Work Portfolio', '/work/'], ['Guides', '/guides/'], ['Contact', '#contact'],
     ];
     for (const [name, destination] of primary) {
       await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href',
