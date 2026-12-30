@@ -4,6 +4,7 @@ export const primaryLinks = [
   ['How it works', '#demo'],
   ['Work Portfolio', '/work/'],
   ['Guides', '/guides/'],
+  ['AI News', '/news/'],
   ['Contact', '#contact'],
 ];
 

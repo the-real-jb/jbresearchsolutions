@@ -6,6 +6,8 @@ import { caseRoutes, visit } from '../accessibility/signal-room.js';
 
 // Captured from the built 5f7ac97 archive at 1440px. Hash nonblank visible text
 // nodes in DOM order, retaining punctuation, inline spaces and preformatted text.
+// Re-recorded when the AI News link joined the header; without that one label the
+// text still matched 5f7ac97.
 const baselineText = JSON.parse(readFileSync(new URL('../fixtures/case-text-5f7ac97.json', import.meta.url), 'utf8'));
 const prose = 'main p:not(.lead, .case-context, .note, figure p, :has(.journal-button))';
 
@@ -96,8 +98,8 @@ test('the case prose link stays underlined and distinguishes default, visited, h
   expect.soft(hover).not.toEqual(normal);
   expect.soft((await page.evaluate(auditPaint)).findings.text).toEqual([]);
   await page.mouse.move(0, 0);
-  // Wordmark and four header links precede the prose link on desktop.
-  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+  // Wordmark and five header links precede the prose link on desktop.
+  for (let i = 0; i < 7; i++) await page.keyboard.press('Tab');
   await expect(link).toBeFocused();
   expect(await link.evaluate(el => el.matches(':focus-visible'))).toBe(true);
   const focus = await paint();
