@@ -23,6 +23,7 @@ const routes = new Map([
   ['/guides/token-costs/', 'id="how-i-help"'],
   ['/guides/model-routing/', 'Which model for which job'],
   ['/guides/agentic-sdlc/', 'id="what-is-an-agent"'],
+  ['/news/', '<h1>AI news</h1>'],
   ['/robots.txt', 'Sitemap:'],
   ['/sitemap.xml', '<loc>https://jbresearchsolutions.com/work/</loc>\n/work/architecture-reference/explorer/\n/guides/model-routing/'],
 ]);
