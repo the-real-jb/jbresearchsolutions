@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { auditPaint } from '../accessibility/signal-paint.js';
 import { explorer, routes, visit } from '../accessibility/signal-room.js';
+import { auditCopy } from './guide-checks.js';
 
 const guideRoutes = async request => (await routes(request)).filter(path => path.startsWith('/guides/'));
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -19,26 +20,45 @@ const baseline = {
   '/guides/agentic-sdlc/': ['f99f8641903f767ff1f9c93f09c79c98f46c62e3ec1e0a185fce332ada62b6d4', '4074923cba6e01184b5d124a5048d6ba8940b054d1513071fc648411d0528a48'],
   [explorer]: ['aee8be19f6eaf66d26debd7f47881c19246138df95dad9404de3c2c82c1a021e', 'b948d98c17bf9f47215b47ba3527ecd6d7267d4ee6021972312785ffeb5da9d2'],
 };
+const publishedGuides = [
+  '/guides/', '/guides/agentic-sdlc/', '/guides/guardrails/', '/guides/model-routing/',
+  '/guides/risks/', '/guides/self-hosted/', '/guides/token-costs/',
+];
 
-for (const [index, width] of [390, 1440].entries()) {
-  test(`guide and explorer text matches dcdc569 at ${width}px`, async ({ page, request }) => {
-    const audited = await routes(request);
-    expect(audited).toContain(explorer);
-    const paths = [...await guideRoutes(request), explorer];
-    expect(paths.sort()).toEqual(Object.keys(baseline).sort());
-    for (const path of paths) {
+test('the sitemap lists exactly the published guides', async ({ request }) => {
+  expect((await guideRoutes(request)).sort()).toEqual(publishedGuides);
+});
+
+// Guide wording is meant to change, so check that all of it reaches the reader
+// intact rather than pinning what it says.
+for (const width of [390, 1440]) {
+  test(`all guide copy is visible and intact at ${width}px`, async ({ page }) => {
+    for (const path of publishedGuides) {
       await visit(page, path, width);
-      const texts = await page.evaluate(() => {
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        const texts = [];
-        while (walker.nextNode()) {
-          const node = walker.currentNode;
-          if (node.data.trim() && node.parentElement.checkVisibility({ visibilityProperty: true })) texts.push(node.data);
-        }
-        return texts;
-      });
-      expect.soft(digest(JSON.stringify(texts)), path).toBe(baseline[path][index]);
+      expect.soft(await page.evaluate(auditCopy), path).toEqual({ hidden: [], empty: [], garbled: [] });
     }
+  });
+}
+
+// The explorer is a fixed reference, not a guide, so its text stays pinned.
+// Built Chromium, dcdc569. Hash ordered visible text nodes without normalizing
+// their whitespace, so punctuation and preformatted examples are checked too.
+for (const [width, baseline] of [
+  [390, 'aee8be19f6eaf66d26debd7f47881c19246138df95dad9404de3c2c82c1a021e'],
+  [1440, 'b948d98c17bf9f47215b47ba3527ecd6d7267d4ee6021972312785ffeb5da9d2'],
+]) {
+  test(`explorer text matches dcdc569 at ${width}px`, async ({ page }) => {
+    await visit(page, explorer, width);
+    const texts = await page.evaluate(() => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const texts = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.data.trim() && node.parentElement.checkVisibility({ visibilityProperty: true })) texts.push(node.data);
+      }
+      return texts;
+    });
+    expect(digest(JSON.stringify(texts))).toBe(baseline);
   });
 }
 
