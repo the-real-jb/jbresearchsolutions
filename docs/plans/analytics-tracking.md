@@ -1,6 +1,19 @@
 # Website analytics
 
-Status: Implemented locally. Privacy notice is DRAFT for owner approval.
+Status: Released in [PR #75](https://github.com/the-real-jb/jbresearchsolutions/pull/75), merged December 29, 2026 (UTC). The owner merged with the notice as written; it has not had a legal review.
+
+## After release
+
+One test visit after the merge was recorded by the collector: page views on the homepage and `/work/`, demo start and completion, an offer inquiry and an approved campaign label. The browser showed no cookie. Contact success was not tested live, to avoid sending mail.
+
+Still to confirm on the live collector:
+
+- Visit records are deleted after 30 days, and backup copies expire as the notice says.
+- Organization lookup, enabled after the test visit, fills in on a new visit.
+
+Importing server logs is not built. The notice must cover it before it is added.
+
+Rollback: revert the merge of PR #75. This stops new collection and does not delete records already collected.
 
 ## Scope and decisions
 

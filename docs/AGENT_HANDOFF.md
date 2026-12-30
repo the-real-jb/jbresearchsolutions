@@ -13,6 +13,10 @@ Start new work from current `origin/master`. The clean baseline, [PR #23](https:
 - `backend/`: separate contact service. For runtime variables and health checks, follow [CONTACT_RUNBOOK.md](CONTACT_RUNBOOK.md). Local browser tests intercept mail submissions; a green run does not prove real inbox delivery.
 - `tests/`: browser smoke/regression tests, including comparison, keyboard inspection, filtered views and SVG export from the public walkthrough.
 
+## Analytics
+
+Site analytics runs from `public/analytics.js` on the production hostnames only. Before changing tracked data, the tracker version or a public page path, read [the analytics plan](plans/analytics-tracking.md). A change to what is collected also needs an owner-approved change to the privacy notice. A new public page must be added to the known path list and tagged with the script, or it is not counted.
+
 ## Verification commands
 
 Use Node.js 22 to match the frontend image. No production keys needed.
