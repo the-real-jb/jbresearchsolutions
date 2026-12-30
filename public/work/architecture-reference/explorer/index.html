@@ -4,11 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>Architecture explorer | JB Research Solutions</title>
 <link rel="preload" href="/fonts/archivo-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
 <!-- explorer-embed:start -->
 <script>
+// Loaded before first paint. It resolves the theme from the saved choice or the
+// system setting, so the page never flashes the wrong one.
+(() => {
+  const key = 'theme';
+  const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  let choice;
+  // Storage throws in private modes and sandboxed frames. The switch still works for the visit.
+  try { choice = localStorage.getItem(key); } catch {}
+  const isDark = () => choice ? choice === 'dark' : system.matches;
+  const sync = () => {
+    root.dataset.theme = isDark() ? 'dark' : 'light';
+    for (const control of document.querySelectorAll('.theme-switch')) control.setAttribute('aria-checked', String(isDark()));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--surface-0').trim());
+  };
+  sync();
+  system.addEventListener('change', sync);
+  document.addEventListener('DOMContentLoaded', sync);
+  // The homepage renders its header after this script runs.
+  document.addEventListener('theme:sync', sync);
+  document.addEventListener('click', event => {
+    if (!event.target.closest?.('.theme-switch')) return;
+    choice = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem(key, choice); } catch {}
+    sync();
+  });
+})();
 if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = '';
 </script>
 <!-- explorer-embed:end -->
@@ -45,13 +72,13 @@ unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+
   line-gap-override: 0%;
 }
 *{box-sizing:border-box}
-:root{color-scheme:dark;--surface-0:#141814;--surface-1:#20261f;--surface-2:#2b332a;--text-1:#e8eae3;--text-2:#a8b2aa;--separator:#343e36;--control-edge:#7f8a81;--focus-ring:#e8eae3;--accent:#6fd3be;--radius-input:8px;--radius-control:14px;--radius-frame:22px}
+:root{--radius-input:8px;--radius-control:14px;--radius-frame:22px}
 body{--explorer-shell-max:1000px;--explorer-gutter:clamp(16px,3vw,32px);--explorer-shell:min(var(--explorer-shell-max),calc(100% - 2 * var(--explorer-gutter)));background:var(--surface-0);color:var(--text-1);margin:0;font:400 1rem/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif}
 body[data-embed]{padding:.75rem}
 body[data-embed] main{width:auto;max-width:900px}
 body[data-embed] .detail{margin-top:.5rem;padding:.7rem}
 :is(html,body)[data-embed] :is(.journal-header,.journal-footer,.journal-seam){display:none}
-:root{--font-display:Archivo,"Archivo fallback",system-ui,sans-serif;--text-3:#959f97;--surface-band:#1d241e;--on-accent:#10130f;--accent-strong:#91e4d1;--radius-pill:999px}
+:root{--font-display:Archivo,"Archivo fallback",system-ui,sans-serif;--radius-pill:999px}
 html{scroll-padding-top:5rem;scrollbar-color:var(--control-edge) var(--surface-0)}
 .journal-header{margin-bottom:1rem}
 main,body .journal-chrome-shell{width:var(--explorer-shell);margin-inline:auto}
@@ -96,6 +123,89 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 #trace-list button{margin:.2rem 0;text-align:left}
 @media print{.controls,.tools,.portfolio-back{display:none}.viewport{overflow:visible}}
 /* inline chrome:start */
+/* Cobalt marks the agents and main actions. Tangerine marks a human decision:
+   --human for text and lines, --human-fill for solid fills. The two dark blocks
+   must match: the first covers visitors without JavaScript. */
+:root {
+  color-scheme: light;
+  --surface-0: #f2f3f7;
+  --surface-band: #e3e7f5;
+  --surface-1: #fbfbfd;
+  --surface-2: #e6eafa;
+  --text-1: #131a33;
+  --text-2: #474f6b;
+  --text-3: #525a78;
+  --accent: #2443c9;
+  --accent-strong: #1b349f;
+  --on-accent: #ffffff;
+  --human: #8f4a00;
+  --human-fill: #f58f38;
+  --on-human: #22120a;
+  --focus-ring: #131a33;
+  --separator: #c6ccdf;
+  --control-edge: #6f789a;
+  --status-pass: #2b6320;
+  --status-pass-bg: #dcedd5;
+  --status-fail: #9f2d17;
+  --status-fail-bg: #fbe1da;
+  --agent-tint: rgb(36 67 201 / .09);
+  --human-tint: rgb(245 143 56 / .2);
+  --elevation-1: 0 0 0 1px var(--separator);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --surface-0: #10152a;
+    --surface-band: #182040;
+    --surface-1: #1c2547;
+    --surface-2: #28335f;
+    --text-1: #eceffa;
+    --text-2: #b4bdda;
+    --text-3: #a7b1d3;
+    --accent: #9db2ff;
+    --accent-strong: #bccbff;
+    --on-accent: #10152a;
+    --human: #ffb36e;
+    --human-fill: #ffa04d;
+    --on-human: #22120a;
+    --focus-ring: #eceffa;
+    --separator: #36416c;
+    --control-edge: #8b96c0;
+    --status-pass: #9ccb6b;
+    --status-pass-bg: #22382f;
+    --status-fail: #f5a18a;
+    --status-fail-bg: #45262f;
+    --agent-tint: rgb(157 178 255 / .09);
+    --human-tint: rgb(255 160 77 / .2);
+    --elevation-1: inset 0 1px rgb(236 239 250 / .06);
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-0: #10152a;
+  --surface-band: #182040;
+  --surface-1: #1c2547;
+  --surface-2: #28335f;
+  --text-1: #eceffa;
+  --text-2: #b4bdda;
+  --text-3: #a7b1d3;
+  --accent: #9db2ff;
+  --accent-strong: #bccbff;
+  --on-accent: #10152a;
+  --human: #ffb36e;
+  --human-fill: #ffa04d;
+  --on-human: #22120a;
+  --focus-ring: #eceffa;
+  --separator: #36416c;
+  --control-edge: #8b96c0;
+  --status-pass: #9ccb6b;
+  --status-pass-bg: #22382f;
+  --status-fail: #f5a18a;
+  --status-fail-bg: #45262f;
+  --agent-tint: rgb(157 178 255 / .09);
+  --human-tint: rgb(255 160 77 / .2);
+  --elevation-1: inset 0 1px rgb(236 239 250 / .06);
+}
 .journal-shell, .journal-chrome-shell { width: min(1232px, calc(100% - clamp(2rem, 7vw, 6rem))); margin-inline: auto; }
 .journal-header { background: var(--surface-0); border-bottom: 1px solid var(--separator); }
 .journal-header[data-menu-enhanced] { position: sticky; top: 0; z-index: 40; }
@@ -119,7 +229,24 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 .journal-header .journal-nav-contact:hover { background: var(--accent-strong); }
 .journal-header .journal-menu-toggle { display: none; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--control-edge); background: var(--surface-2); color: var(--text-1); font-family: inherit; cursor: pointer; }
 .journal-header :is(a, button):focus-visible, .journal-footer a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+/* One switch, drawn as two choices. The root attribute paints it, so it is right before scripts sync aria-checked. */
+.theme-switch { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; cursor: pointer; }
+.journal-header .theme-switch { gap: 0; font-size: .875rem; }
+html:not([data-theme]) .theme-switch { display: none; }
+.theme-switch > span { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 1px solid var(--control-edge); }
+.theme-switch > span:first-child { border-inline-end: 0; border-radius: var(--radius-input) 0 0 var(--radius-input); }
+.theme-switch > span:last-child { border-radius: 0 var(--radius-input) var(--radius-input) 0; }
+.theme-switch svg { flex: none; min-width: 0; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme='light'] .theme-switch > span:first-child, [data-theme='dark'] .theme-switch > span:last-child { background: var(--surface-2); color: var(--text-1); }
+@media (min-width: 768px) { .journal-site-nav { margin-inline-start: auto; } }
 @media (max-width: 767px) {
+  .journal-header-layout { column-gap: 8px; }
+  .journal-header .theme-switch { justify-content: center; }
+  .theme-switch > span { min-width: 44px; min-height: 44px; padding: 0; }
+  .theme-switch > span > span { display: none; }
+  .theme-switch > span:is(:first-child, :last-child) { border: 1px solid var(--control-edge); border-radius: var(--radius-pill); }
+  [data-theme='light'] .theme-switch > span:last-child, [data-theme='dark'] .theme-switch > span:first-child { display: none; }
+  .journal-header[data-menu-enhanced] .journal-menu-toggle { margin-inline-start: auto; }
   .journal-header[data-menu-enhanced] .journal-menu-toggle { display: inline-flex; }
   .journal-site-nav { width: 100%; padding-bottom: 12px; }
   .journal-header[data-menu-enhanced] .journal-site-nav {
@@ -147,19 +274,8 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 .journal-seam::after { left: 3px; }
 .journal-seam > span::after { right: 3px; }
 .journal-seam > span { padding: 4px 16px; border: 1px solid var(--separator); border-radius: var(--radius-pill); background: var(--surface-0); color: var(--text-2); font-size: .875rem; }
-.journal-close {
-  --close-rise: clamp(14px, 3.3vw, 48px);
-  position: relative; margin-top: var(--close-rise); background: var(--surface-band);
-}
-.journal-close::before {
-  content: ''; position: absolute; inset: auto 0 calc(100% - 1px); height: calc(var(--close-rise) + 1px);
-  background: var(--surface-band); clip-path: polygon(0 100%, 100% 0, 100% 100%); pointer-events: none;
-}
-.journal-close::after {
-  content: ''; position: absolute; inset: auto 0 100%; height: var(--close-rise);
-  background: var(--accent); clip-path: polygon(0 calc(100% - 1px), 100% 0, 100% 1px, 0 100%); pointer-events: none;
-}
-.journal-actions.journal-close { border-top: 0; padding: 16px; }
+.journal-close { background: var(--surface-band); border-top: 1px solid var(--separator); }
+.journal-actions.journal-close { margin-top: 0; padding: 16px; }
 /* inline chrome:end */
 </style>
 </head>
@@ -176,6 +292,7 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
       <a class="journal-navlink" href="/news/">AI News</a>
       <a class="journal-nav-contact" href="/#contact">Contact</a>
     </nav>
+    <div><button type="button" class="theme-switch" role="switch" aria-checked="false" aria-label="Dark theme"><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM8 1v1.2M8 13.8V15M1 8h1.2M13.8 8H15M3 3l.9.9M12.1 12.1l.9.9M3 13l.9-.9M12.1 3.9l.9-.9"></path></svg><span>Light</span></span><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5 6 6 0 1 0 13.5 9.5Z"></path></svg><span>Dark</span></span></button></div>
   </div>
 </header>
 <script>

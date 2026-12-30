@@ -14,7 +14,7 @@ function focusOutline() {
 function checkOutline(focus, path) {
   expect.soft(focus.width, `${path}: ${focus.label}`).toBeGreaterThanOrEqual(2);
   expect.soft(focus.style, `${path}: ${focus.label}`).toBe('solid');
-  expect.soft(focus.color, `${path}: ${focus.label}`).toBe('rgb(232, 234, 227)');
+  expect.soft(focus.color, `${path}: ${focus.label}`).toBe('rgb(19, 26, 51)');
 }
 
 for (const width of [390, 1440]) {
@@ -48,7 +48,7 @@ for (const width of [390, 1440]) {
     for (const path of await routes(request)) {
       await visit(page, path, width);
       // The bound only stops a focus trap from looping forever; ending below it proves
-      // every Tab stop on the page was checked. The model-routing guide has about 207.
+      // every Tab stop on the page was checked. The model-routing guide has about 208.
       const maxTabStops = 400;
       let count = 0;
       for (; count < maxTabStops; count++) {
@@ -68,7 +68,7 @@ for (const width of [390, 1440]) {
       expect(count, path).toBeGreaterThan(0);
       expect(count, path).toBeLessThan(maxTabStops);
       if (path === '/guides/model-routing/') {
-        const baseline = width === 390 ? 203 : 207;
+        const baseline = width === 390 ? 204 : 208;
         expect(count, `model-routing Tab stops at ${width}px`).toBeLessThanOrEqual(baseline);
       }
       if (path === '/' && width < 768) {

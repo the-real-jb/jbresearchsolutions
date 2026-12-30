@@ -145,8 +145,8 @@
 .demo-record dd { color: var(--text-2); }
 .demo-decision { border-top: 1px solid var(--separator); background: var(--surface-1); border-radius: 0 0 var(--radius-record) var(--radius-record); align-content: center; }
 .demo-decision > div { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.demo-approve:not(:disabled, [aria-disabled='true']) { background: var(--human); border-color: var(--human); color: var(--on-human); }
-.demo-approve:hover:not(:disabled, [aria-disabled='true']) { background: var(--human); border-color: var(--on-human); }
+.demo-approve:not(:disabled, [aria-disabled='true']) { background: var(--human-fill); border-color: var(--human-fill); color: var(--on-human); }
+.demo-approve:hover:not(:disabled, [aria-disabled='true']) { background: var(--human-fill); border-color: var(--on-human); }
 .demo-disclaimer { margin-top: var(--space-2); font-size: 1rem; }
 .demo-disclaimer a { display: inline-block; min-width: 44px; line-height: 44px; text-decoration: underline; }
 .home-offers { border-top: 1px solid var(--separator); padding-block: var(--space-7); }

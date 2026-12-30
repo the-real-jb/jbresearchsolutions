@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { primaryLinks, siteName } from '../site-chrome.mjs';
+import { primaryLinks, siteName, themeSwitchContent, themeSwitchLabel } from '../site-chrome.mjs';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -11,6 +11,8 @@ export default function Header() {
     desktop.addEventListener('change', close);
     return () => desktop.removeEventListener('change', close);
   }, []);
+
+  useEffect(() => { document.dispatchEvent(new Event('theme:sync')); }, []);
 
   function onMenuKey(event) {
     if (open && event.key === 'Escape') {
@@ -44,6 +46,10 @@ export default function Header() {
               className={href === '#contact' ? 'journal-nav-contact' : 'journal-navlink'}>{label}</a>
           ))}
         </nav>
+        <div>
+          <button type="button" className="theme-switch" role="switch" aria-checked="false" aria-label={themeSwitchLabel}
+            dangerouslySetInnerHTML={{ __html: themeSwitchContent }} />
+        </div>
       </div>
     </header>
   );

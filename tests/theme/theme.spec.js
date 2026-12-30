@@ -1,0 +1,112 @@
+import { expect, test } from '@playwright/test';
+import { auditPaint } from '../accessibility/signal-paint.js';
+import { explorer, interactiveStates, routes, visit } from '../accessibility/signal-room.js';
+
+const root = page => page.locator('html');
+const themeSwitch = page => page.getByRole('banner').getByRole('switch', { name: 'Dark theme' });
+const surface = page => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const light = 'rgb(242, 243, 247)';
+const dark = 'rgb(16, 21, 42)';
+
+for (const scheme of ['light', 'dark']) {
+  test.describe(`system ${scheme}`, () => {
+    test.use({ colorScheme: scheme });
+
+    test(`every page follows a ${scheme} system setting on the first visit`, async ({ page, request }) => {
+      for (const path of await routes(request)) {
+        await visit(page, path, 1440);
+        await expect.soft(root(page), path).toHaveAttribute('data-theme', scheme);
+        await expect.soft(themeSwitch(page), path).toHaveAttribute('aria-checked', String(scheme === 'dark'));
+        expect.soft(await surface(page), path).toBe(scheme === 'dark' ? dark : light);
+      }
+    });
+
+    test.describe('without JavaScript', () => {
+      test.use({ javaScriptEnabled: false });
+      test(`pages still use the ${scheme} system setting and hide the switch`, async ({ page }) => {
+        for (const path of ['/work/', '/guides/', explorer]) {
+          await page.goto(path);
+          await expect.soft(page.locator('body'), path).toHaveCSS('background-color', scheme === 'dark' ? dark : light);
+          await expect.soft(themeSwitch(page), path).toHaveCount(0);
+        }
+      });
+    });
+  });
+}
+
+test('the switch works by keyboard and the choice carries to other pages and reloads', async ({ page }) => {
+  await page.goto('/');
+  await themeSwitch(page).focus();
+  await page.keyboard.press('Space');
+  await expect(root(page)).toHaveAttribute('data-theme', 'dark');
+  await expect(themeSwitch(page)).toBeFocused();
+  await expect(themeSwitch(page)).toHaveAttribute('aria-checked', 'true');
+  for (const path of ['/work/', '/guides/', '/news/', explorer, '/']) {
+    await page.goto(path);
+    await expect(root(page), path).toHaveAttribute('data-theme', 'dark');
+    await expect(themeSwitch(page), path).toHaveAttribute('aria-checked', 'true');
+  }
+  await themeSwitch(page).click();
+  await page.reload();
+  await expect(root(page)).toHaveAttribute('data-theme', 'light');
+});
+
+test('a live system change applies until the visitor chooses a theme', async ({ page }) => {
+  await page.goto('/work/');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root(page)).toHaveAttribute('data-theme', 'dark');
+  await themeSwitch(page).click();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root(page)).toHaveAttribute('data-theme', 'light');
+});
+
+test('blocked storage still lets the visitor switch themes', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }));
+  await page.goto('/work/');
+  await themeSwitch(page).click();
+  await expect(root(page)).toHaveAttribute('data-theme', 'dark');
+  expect(errors).toEqual([]);
+});
+
+for (const width of [390, 1440]) {
+  test(`dark theme text and control edges meet WCAG at ${width}px`, async ({ page, request }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    for (const path of await routes(request)) {
+      await visit(page, path, width);
+      const measure = async state => {
+        const { findings } = await page.evaluate(auditPaint);
+        expect.soft(findings, `${path} ${state}`).toEqual({ text: [], edge: [], radius: [], amber: [] });
+      };
+      await measure('default');
+      await interactiveStates(page, path, width, measure);
+    }
+  });
+}
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`the switch fits the header with a 44px target at ${width}px`, async ({ page }) => {
+    for (const path of ['/', '/work/', '/work/agentic-sdlc/', explorer]) {
+      await visit(page, path, width);
+      const box = await themeSwitch(page).boundingBox();
+      expect.soft(Math.min(box.width, box.height), path).toBeGreaterThanOrEqual(44);
+      const brand = await page.getByRole('banner').getByRole('link', { name: 'JB Research Solutions' }).boundingBox();
+      if (width < 768) expect.soft(Math.abs(box.y + box.height / 2 - brand.y - brand.height / 2), `${path}: same row as the brand`).toBeLessThanOrEqual(2);
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
+    }
+  });
+}
+
+test('closing bands have no slanted edge', async ({ page, request }) => {
+  let bands = 0;
+  for (const path of await routes(request)) {
+    await visit(page, path, 1440);
+    const shapes = await page.locator('.journal-close').evaluateAll(nodes => nodes.flatMap(node =>
+      ['::before', '::after'].map(pseudo => getComputedStyle(node, pseudo).clipPath)));
+    bands += shapes.length;
+    expect.soft(shapes.filter(shape => shape.includes('polygon')), path).toEqual([]);
+  }
+  expect(bands).toBeGreaterThan(0);
+});

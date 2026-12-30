@@ -9,15 +9,16 @@ function luminance(hex) {
 
 const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 
-test('Signal room palette meets WCAG contrast thresholds', async ({ page }) => {
+for (const theme of ['light', 'dark']) test(`${theme} palette meets WCAG contrast thresholds`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: theme });
   const surfaces = ['surface-0', 'surface-band', 'surface-1', 'surface-2'];
   const statuses = ['status-pass', 'status-fail', 'status-unverified'];
   const checks = [
     ...surfaces.flatMap(surface => [
-      ...['text-1', 'text-2', 'text-3', 'accent', 'accent-strong', 'error-text', ...statuses].map(text => [text, surface, 4.5]),
+      ...['text-1', 'text-2', 'text-3', 'accent', 'accent-strong', 'human', 'error-text', ...statuses].map(text => [text, surface, 4.5]),
       ...['focus-ring', 'control-edge'].map(edge => [edge, surface, 3]),
     ]),
-    ['on-accent', 'accent', 4.5], ['on-accent', 'accent-strong', 4.5], ['on-human', 'human', 4.5],
+    ['on-accent', 'accent', 4.5], ['on-accent', 'accent-strong', 4.5], ['on-human', 'human-fill', 4.5],
     ...statuses.flatMap(status => [[status, `${status}-bg`, 4.5], ['text-1', `${status}-bg`, 4.5]]),
   ];
   await page.goto('/');

@@ -54,30 +54,93 @@
   line-gap-override: 0%;
 }
 
+/* theme start */
+/* Cobalt marks the agents and main actions. Tangerine marks a human decision:
+   --human for text and lines, --human-fill for solid fills. The two dark blocks
+   must match: the first covers visitors without JavaScript. */
 :root {
+  color-scheme: light;
+  --surface-0: #f2f3f7;
+  --surface-band: #e3e7f5;
+  --surface-1: #fbfbfd;
+  --surface-2: #e6eafa;
+  --text-1: #131a33;
+  --text-2: #474f6b;
+  --text-3: #525a78;
+  --accent: #2443c9;
+  --accent-strong: #1b349f;
+  --on-accent: #ffffff;
+  --human: #8f4a00;
+  --human-fill: #f58f38;
+  --on-human: #22120a;
+  --focus-ring: #131a33;
+  --separator: #c6ccdf;
+  --control-edge: #6f789a;
+  --status-pass: #2b6320;
+  --status-pass-bg: #dcedd5;
+  --status-fail: #9f2d17;
+  --status-fail-bg: #fbe1da;
+  --agent-tint: rgb(36 67 201 / .09);
+  --human-tint: rgb(245 143 56 / .2);
+  --elevation-1: 0 0 0 1px var(--separator);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --surface-0: #10152a;
+    --surface-band: #182040;
+    --surface-1: #1c2547;
+    --surface-2: #28335f;
+    --text-1: #eceffa;
+    --text-2: #b4bdda;
+    --text-3: #a7b1d3;
+    --accent: #9db2ff;
+    --accent-strong: #bccbff;
+    --on-accent: #10152a;
+    --human: #ffb36e;
+    --human-fill: #ffa04d;
+    --on-human: #22120a;
+    --focus-ring: #eceffa;
+    --separator: #36416c;
+    --control-edge: #8b96c0;
+    --status-pass: #9ccb6b;
+    --status-pass-bg: #22382f;
+    --status-fail: #f5a18a;
+    --status-fail-bg: #45262f;
+    --agent-tint: rgb(157 178 255 / .09);
+    --human-tint: rgb(255 160 77 / .2);
+    --elevation-1: inset 0 1px rgb(236 239 250 / .06);
+  }
+}
+:root[data-theme='dark'] {
   color-scheme: dark;
-  --surface-0: #141814;
-  --surface-band: #1d241e;
-  --surface-1: #20261f;
-  --surface-2: #2b332a;
-  --text-1: #e8eae3;
-  --text-2: #a8b2aa;
-  --text-3: #959f97;
-  --accent: #6fd3be;
-  --accent-strong: #91e4d1;
-  --human: #e0b252;
-  /* Keep text-3 above AA where the record lamp reaches full opacity. */
-  --agent-tint: rgb(111 211 190 / .09);
-  --human-tint: rgb(224 178 82 / .14);
-  --on-accent: #10130f;
-  --on-human: #10130f;
-  --focus-ring: #e8eae3;
-  --separator: #343e36;
-  --control-edge: #7f8a81;
+  --surface-0: #10152a;
+  --surface-band: #182040;
+  --surface-1: #1c2547;
+  --surface-2: #28335f;
+  --text-1: #eceffa;
+  --text-2: #b4bdda;
+  --text-3: #a7b1d3;
+  --accent: #9db2ff;
+  --accent-strong: #bccbff;
+  --on-accent: #10152a;
+  --human: #ffb36e;
+  --human-fill: #ffa04d;
+  --on-human: #22120a;
+  --focus-ring: #eceffa;
+  --separator: #36416c;
+  --control-edge: #8b96c0;
   --status-pass: #9ccb6b;
-  --status-pass-bg: #293321;
-  --status-fail: #e3866a;
-  --status-fail-bg: #3b2721;
+  --status-pass-bg: #22382f;
+  --status-fail: #f5a18a;
+  --status-fail-bg: #45262f;
+  --agent-tint: rgb(157 178 255 / .09);
+  --human-tint: rgb(255 160 77 / .2);
+  --elevation-1: inset 0 1px rgb(236 239 250 / .06);
+}
+/* theme end */
+
+:root {
   --status-unverified: var(--text-2);
   --status-unverified-bg: var(--surface-2);
   --error-text: var(--status-fail);
@@ -110,7 +173,6 @@
   --radius-frame: 22px;
   --radius-pill: 999px;
   --elevation-0: none;
-  --elevation-1: inset 0 1px rgb(232 234 227 / .06);
   --elevation-2: var(--elevation-1);
   --dur-instant: .01ms;
   --dur-quick: 160ms;
@@ -217,7 +279,24 @@ a:not(.journal-button):focus-visible { border-radius: var(--radius-input); }
 .journal-header .journal-nav-contact:hover { background: var(--accent-strong); }
 .journal-header .journal-menu-toggle { display: none; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--control-edge); background: var(--surface-2); color: var(--text-1); font-family: inherit; cursor: pointer; }
 .journal-header :is(a, button):focus-visible, .journal-footer a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+/* One switch, drawn as two choices. The root attribute paints it, so it is right before scripts sync aria-checked. */
+.theme-switch { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; cursor: pointer; }
+.journal-header .theme-switch { gap: 0; font-size: .875rem; }
+html:not([data-theme]) .theme-switch { display: none; }
+.theme-switch > span { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 1px solid var(--control-edge); }
+.theme-switch > span:first-child { border-inline-end: 0; border-radius: var(--radius-input) 0 0 var(--radius-input); }
+.theme-switch > span:last-child { border-radius: 0 var(--radius-input) var(--radius-input) 0; }
+.theme-switch svg { flex: none; min-width: 0; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme='light'] .theme-switch > span:first-child, [data-theme='dark'] .theme-switch > span:last-child { background: var(--surface-2); color: var(--text-1); }
+@media (min-width: 768px) { .journal-site-nav { margin-inline-start: auto; } }
 @media (max-width: 767px) {
+  .journal-header-layout { column-gap: 8px; }
+  .journal-header .theme-switch { justify-content: center; }
+  .theme-switch > span { min-width: 44px; min-height: 44px; padding: 0; }
+  .theme-switch > span > span { display: none; }
+  .theme-switch > span:is(:first-child, :last-child) { border: 1px solid var(--control-edge); border-radius: var(--radius-pill); }
+  [data-theme='light'] .theme-switch > span:last-child, [data-theme='dark'] .theme-switch > span:first-child { display: none; }
+  .journal-header[data-menu-enhanced] .journal-menu-toggle { margin-inline-start: auto; }
   .journal-header[data-menu-enhanced] .journal-menu-toggle { display: inline-flex; }
   .journal-site-nav { width: 100%; padding-bottom: 12px; }
   .journal-header[data-menu-enhanced] .journal-site-nav {
@@ -245,19 +324,8 @@ a:not(.journal-button):focus-visible { border-radius: var(--radius-input); }
 .journal-seam::after { left: 3px; }
 .journal-seam > span::after { right: 3px; }
 .journal-seam > span { padding: 4px 16px; border: 1px solid var(--separator); border-radius: var(--radius-pill); background: var(--surface-0); color: var(--text-2); font-size: .875rem; }
-.journal-close {
-  --close-rise: clamp(14px, 3.3vw, 48px);
-  position: relative; margin-top: var(--close-rise); background: var(--surface-band);
-}
-.journal-close::before {
-  content: ''; position: absolute; inset: auto 0 calc(100% - 1px); height: calc(var(--close-rise) + 1px);
-  background: var(--surface-band); clip-path: polygon(0 100%, 100% 0, 100% 100%); pointer-events: none;
-}
-.journal-close::after {
-  content: ''; position: absolute; inset: auto 0 100%; height: var(--close-rise);
-  background: var(--accent); clip-path: polygon(0 calc(100% - 1px), 100% 0, 100% 1px, 0 100%); pointer-events: none;
-}
-.journal-actions.journal-close { border-top: 0; padding: 16px; }
+.journal-close { background: var(--surface-band); border-top: 1px solid var(--separator); }
+.journal-actions.journal-close { margin-top: 0; padding: 16px; }
 /* shared chrome end */
 .contact-layout { display: grid; gap: clamp(1.45rem, 5vw, 4.5rem); }
 .contact-deck { max-width: 43ch; }

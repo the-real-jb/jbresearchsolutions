@@ -153,8 +153,8 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#12140f">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#f2f3f7">
+  <meta name="color-scheme" content="light dark">
   <link rel="preload" href="/fonts/archivo-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
   <title>Which model for which job | JB Research Solutions</title>
@@ -162,6 +162,7 @@ const html = `<!doctype html>
   <link rel="canonical" href="https://jbresearchsolutions.com/guides/model-routing/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/journal.css">
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/work/case-study.css">
   <link rel="stylesheet" href="/guides/guides.css">
   <link rel="stylesheet" href="/guides/model-routing/guide.css">
