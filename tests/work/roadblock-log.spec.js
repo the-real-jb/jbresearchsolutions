@@ -1,34 +1,62 @@
 import { expect, test } from '@playwright/test';
+import { auditPaint } from '../accessibility/signal-paint.js';
 
-const log = page => page.getByRole('region', { name: 'Roadblock log' });
+const log = page => page.getByRole('region', { name: "It broke. Here's how I fixed it." });
 const entries = page => log(page).getByRole('listitem');
+const repair = page => log(page).getByRole('button', { name: /^(Fix it|Break it)$/ });
+const next = page => log(page).getByRole('button', { name: 'Next roadblock' });
 
-test('the roadblock log steps through every story and wraps around', async ({ page }) => {
+test('each roadblock starts broken, can be fixed, and the log wraps around', async ({ page }) => {
   await page.goto('/work/');
   const total = await log(page).locator('li').count();
   expect(total).toBeGreaterThan(2);
-  const next = log(page).getByRole('button', { name: 'Next' });
   const titles = [];
   for (let i = 0; i < total; i++) {
     await expect(entries(page)).toHaveCount(1);
-    await expect(log(page).getByRole('status')).toContainText(`${i + 1} of ${total}`);
     titles.push(await entries(page).getByRole('heading').textContent());
-    await next.press('Enter');
-    await expect(next).toBeFocused();
+    const broke = entries(page).locator('.roadblock-broke');
+    const fix = entries(page).locator('.roadblock-fix');
+    await expect(repair(page)).toHaveText('Fix it');
+    await expect(broke).toBeVisible();
+    await expect(fix).toBeHidden();
+    await repair(page).press('Enter');
+    await expect(repair(page)).toBeFocused();
+    await expect(repair(page)).toHaveText('Break it');
+    await expect(fix).toBeVisible();
+    await expect(broke).toBeHidden();
+    await expect(log(page).getByRole('status')).toHaveText(await fix.textContent());
+    await next(page).press('Enter');
+    await expect(next(page)).toBeFocused();
   }
   expect(new Set(titles).size).toBe(total);
   await expect(entries(page).getByRole('heading')).toHaveText(titles[0]);
-  await log(page).getByRole('button', { name: 'Previous' }).click();
-  await expect(entries(page).getByRole('heading')).toHaveText(titles.at(-1));
+  await expect(repair(page)).toHaveText('Fix it');
 });
 
-test('changing the story does not move the page', async ({ page }) => {
+for (const colorScheme of ['light', 'dark']) {
+  test(`every scene is readable broken and fixed in the ${colorScheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/work/');
+    const total = await log(page).locator('li').count();
+    const settled = () => page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
+    for (let i = 0; i < total * 2; i++) {
+      await settled();
+      const { findings } = await page.evaluate(auditPaint);
+      expect.soft(findings, `step ${i}`).toEqual({ text: [], edge: [], radius: [], amber: [] });
+      await (i % 2 ? next(page) : repair(page)).click();
+    }
+  });
+}
+
+test('fixing and changing stories does not move the page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/work/');
   const height = () => page.evaluate(() => document.documentElement.scrollHeight);
   const before = await height();
   for (let i = 0; i < 4; i++) {
-    await log(page).getByRole('button', { name: 'Next' }).click();
+    await repair(page).click();
+    expect(await height()).toBe(before);
+    await next(page).click();
     expect(await height()).toBe(before);
   }
 });
@@ -47,10 +75,12 @@ test('each story links to a published case study', async ({ page, request }) => 
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('every story is readable and there are no dead buttons', async ({ page }) => {
+  test('every story shows what broke and what fixed it, with no dead buttons', async ({ page }) => {
     await page.goto('/work/');
-    expect(await entries(page).count()).toBe(await log(page).locator('li').count());
-    expect(await entries(page).count()).toBeGreaterThan(2);
+    const total = await log(page).locator('li').count();
+    expect(total).toBeGreaterThan(2);
+    await expect(entries(page)).toHaveCount(total);
+    for (const line of await log(page).locator('.roadblock-lines p').all()) await expect(line).toBeVisible();
     await expect(log(page).getByRole('button')).toHaveCount(0);
   });
 });

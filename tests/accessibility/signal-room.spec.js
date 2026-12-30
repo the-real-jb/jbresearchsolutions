@@ -8,13 +8,15 @@ function focusOutline() {
   if (node.tagName === 'IFRAME') return 'frame';
   const target = node.matches('.pipeline-options input') ? node.nextElementSibling : node;
   const outline = getComputedStyle(target);
-  return { label: node.id || node.getAttribute('aria-label') || node.localName, width: parseFloat(outline.outlineWidth), style: outline.outlineStyle, color: outline.outlineColor };
+  // The roadblock switch bar is navy in both themes, so its ring is white there.
+  const expected = node.closest('.roadblock-controls') ? 'rgb(255, 255, 255)' : 'rgb(19, 26, 51)';
+  return { expected, label: node.id || node.getAttribute('aria-label') || node.localName, width: parseFloat(outline.outlineWidth), style: outline.outlineStyle, color: outline.outlineColor };
 }
 
 function checkOutline(focus, path) {
   expect.soft(focus.width, `${path}: ${focus.label}`).toBeGreaterThanOrEqual(2);
   expect.soft(focus.style, `${path}: ${focus.label}`).toBe('solid');
-  expect.soft(focus.color, `${path}: ${focus.label}`).toBe('rgb(19, 26, 51)');
+  expect.soft(focus.color, `${path}: ${focus.label}`).toBe(focus.expected);
 }
 
 for (const width of [390, 1440]) {

@@ -42,7 +42,7 @@ This replaces the colours and the closing band described below. The rest of the 
 - Themes: every page has a light and a dark theme. The first visit follows the system setting. The header switch overrides it and the choice is kept in the browser's local storage. Without JavaScript the page follows the system setting and the switch is hidden.
 - Token values live in the theme block at the top of `public/journal.css`. `--human-fill` is new: solid fills use it, while `--human` is for text and lines. `render-site-chrome.mjs` copies the block and `theme.js` into the explorer, whose CSP blocks external files.
 - The angled closing band and its line are gone. The band is now a flat tinted section with a hairline on top.
-- `/work/` ends with a roadblock log, also chosen by the owner. Its stories live in `src/content/roadblocks.js` and may only restate published case studies.
+- `/work/` ends with a roadblock log, also chosen by the owner, then redesigned from their comments: flat full-width shades, the Anybody typeface, and scenes a visitor can fix or break. It keeps its own colours in both themes. Its stories live in `src/content/roadblocks.js` and may only restate published case studies.
 
 ## Problem
 

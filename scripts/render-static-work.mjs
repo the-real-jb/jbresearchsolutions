@@ -56,37 +56,32 @@ try {
   await vite.close();
 }
 
-// Without JavaScript every story shows. roadblock-log.js turns the list into a one-at-a-time log.
+// Without JavaScript every story shows, already fixed. roadblock-log.js shows one at a time.
 function roadblockLog() {
-  const items = roadblocks.map(({ slug, title, broke, fixed, proof, link }) => `<li>
-          <div class="roadblock-broke">
-            <p class="roadblock-label">What broke</p>
-            <h3>${title}</h3>
-            <p>${broke}</p>
-            <a class="journal-link" href="/work/${slug}/">${link}</a>
-          </div>
-          <div class="roadblock-fixed">
-            <p class="roadblock-label">What fixed it</p>
-            <p class="roadblock-fix">${fixed}</p>
-            <p>${proof}</p>
-          </div>
-        </li>`).join('\n        ');
-  return `<section class="roadblock-log" aria-labelledby="roadblock-title">
-        <div class="roadblock-head">
-          <div>
-            <h2 id="roadblock-title">Roadblock log</h2>
-            <p>What broke, and what fixed it.</p>
-          </div>
-          <div class="roadblock-controls" hidden>
-            <p role="status"></p>
-            <button type="button" data-step="-1">Previous</button>
-            <button type="button" data-step="1">Next</button>
-          </div>
+  const stories = roadblocks.map(({ slug, title, broke, fixed, scene }) => `<li data-fixed>
+        <div class="roadblock-scene"><svg viewBox="0 0 400 280" aria-hidden="true">
+      ${scene}
+        </svg></div>
+        <div class="roadblock-story">
+          <h3>${title}</h3>
+          <div class="roadblock-lines"><p class="roadblock-broke">${broke}</p><p class="roadblock-fix">${fixed}</p></div>
+          <a href="/work/${slug}/" aria-label="Read the story: ${title.replaceAll('"', '')}">Read the story</a>
         </div>
-        <ol role="list">
-        ${items}
-        </ol>
-      </section>`;
+      </li>`).join('\n      ');
+  return `<section class="roadblock-log" aria-labelledby="roadblock-title">
+    <div class="roadblock-head"><h2 class="journal-shell" id="roadblock-title">It broke. Here's how I fixed it.</h2></div>
+    <div class="roadblock-bar" aria-hidden="true"></div>
+    <div class="roadblock-stage">
+      <ol role="list">
+      ${stories}
+      </ol>
+      <div class="roadblock-controls" hidden>
+        <button type="button" class="roadblock-repair"><span class="roadblock-switch" aria-hidden="true"></span><span class="roadblock-action">Fix it</span></button>
+        <button type="button" class="roadblock-next">Next roadblock</button>
+      </div>
+      <p role="status"></p>
+    </div>
+  </section>`;
 }
 
 function renderPortfolio(records) {
@@ -157,13 +152,11 @@ ${block('site-header', siteHeader(route))}
   </section>
   ${seam(title, 'journal-shell')}
   <div class="journal-close portfolio-close">
-    <div class="journal-shell">
-      ${roadblockLog()}
-      <div class="roadblock-next">
-        <p>Stuck on something like this?</p>
-        <a class="journal-button" href="/#contact">Discuss your project</a>
-      </div>
-    </div>
+  ${roadblockLog()}
+    <div class="roadblock-contact"><div class="journal-shell">
+      <p>Got something that keeps breaking?</p>
+      <a class="roadblock-sign" href="/#contact">Discuss your project</a>
+    </div></div>
   </div>
 </main>
 ${block('site-footer', siteFooter())}

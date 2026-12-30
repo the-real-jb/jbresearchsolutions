@@ -83,79 +83,86 @@ clear diagnostic codes: blocked</code></pre></figure></div><footer class="record
   </section>
   <div class="journal-seam journal-shell" aria-hidden="true"><span>Work Portfolio</span></div>
   <div class="journal-close portfolio-close">
-    <div class="journal-shell">
-      <section class="roadblock-log" aria-labelledby="roadblock-title">
-        <div class="roadblock-head">
-          <div>
-            <h2 id="roadblock-title">Roadblock log</h2>
-            <p>What broke, and what fixed it.</p>
-          </div>
-          <div class="roadblock-controls" hidden>
-            <p role="status"></p>
-            <button type="button" data-step="-1">Previous</button>
-            <button type="button" data-step="1">Next</button>
-          </div>
+  <section class="roadblock-log" aria-labelledby="roadblock-title">
+    <div class="roadblock-head"><h2 class="journal-shell" id="roadblock-title">It broke. Here's how I fixed it.</h2></div>
+    <div class="roadblock-bar" aria-hidden="true"></div>
+    <div class="roadblock-stage">
+      <ol role="list">
+      <li data-fixed>
+        <div class="roadblock-scene"><svg viewBox="0 0 400 280" aria-hidden="true">
+      <path class="ground" d="M-900 214H1300V900H-900Z"/>
+      <path class="rail" d="M-900 214H1300"/>
+      <path class="door" d="M166 104h52v110h-52z"/>
+      <g class="good"><svg x="314" y="174" width="80" height="38"><rect width="100%" height="100%"/><text x="40" y="25" class="">4,210</text></svg></g>
+      <g class="bad gate-chip"><svg x="234" y="174" width="76" height="38"><rect width="100%" height="100%"/><text x="38" y="25" class="">NaN</text></svg></g>
+      <path class="solid" d="M150 90h84v124h-16V104h-52v110h-16z"/>
+      <circle class="lamp" cx="192" cy="68" r="15"/>
+      <g class="broken"><text x="192" y="38" class="">Passed</text></g><g class="fixed"><text x="192" y="38" class="">Blocked</text></g>
+        </svg></div>
+        <div class="roadblock-story">
+          <h3>The safety gate waved bad data right through.</h3>
+          <div class="roadblock-lines"><p class="roadblock-broke">It was built to stop unsafe orders. Corrupt numbers walked straight past it.</p><p class="roadblock-fix">Now anything that is not a real number stops at the gate.</p></div>
+          <a href="/work/execution-risk-review/" aria-label="Read the story: The safety gate waved bad data right through.">Read the story</a>
         </div>
-        <ol role="list">
-        <li>
-          <div class="roadblock-broke">
-            <p class="roadblock-label">What broke</p>
-            <h3>The risk checks passed. The numbers weren't real.</h3>
-            <p>Corrupt account data satisfied a gate meant to block unsafe orders.</p>
-            <a class="journal-link" href="/work/execution-risk-review/">See the full risk review story</a>
-          </div>
-          <div class="roadblock-fixed">
-            <p class="roadblock-label">What fixed it</p>
-            <p class="roadblock-fix">Values that are not finite numbers are rejected, and an order with unknown risk is blocked.</p>
-            <p>Full backend suite passed. Merged to the integration branch, not production.</p>
-          </div>
-        </li>
-        <li>
-          <div class="roadblock-broke">
-            <p class="roadblock-label">What broke</p>
-            <h3>The site was up. Inquiries weren't getting through.</h3>
-            <p>The homepage loaded normally while the contact form returned 503.</p>
-            <a class="journal-link" href="/work/contact-recovery/">See the full contact form story</a>
-          </div>
-          <div class="roadblock-fixed">
-            <p class="roadblock-label">What fixed it</p>
-            <p class="roadblock-fix">I set the missing runtime values in the backend and redeployed it.</p>
-            <p>One labeled test inquiry reached the intended inbox.</p>
-          </div>
-        </li>
-        <li>
-          <div class="roadblock-broke">
-            <p class="roadblock-label">What broke</p>
-            <h3>A failed scan looked like "no matches."</h3>
-            <p>The screen could not tell people whether a scan was running, finished or failed.</p>
-            <a class="journal-link" href="/work/architecture-reference/">See the full scan story</a>
-          </div>
-          <div class="roadblock-fixed">
-            <p class="roadblock-label">What fixed it</p>
-            <p class="roadblock-fix">A visible status follows each scan to its final outcome, and a failure says so.</p>
-            <p>Five browser scenarios passed on a local production build. Merged to staging.</p>
-          </div>
-        </li>
-        <li>
-          <div class="roadblock-broke">
-            <p class="roadblock-label">What broke</p>
-            <h3>Some work was sitting where no check could see it.</h3>
-            <p>An audit found work that existed only on local branches, so CI never ran on it.</p>
-            <a class="journal-link" href="/work/agentic-sdlc/">See the full workflow story</a>
-          </div>
-          <div class="roadblock-fixed">
-            <p class="roadblock-label">What fixed it</p>
-            <p class="roadblock-fix">Shared branch rules now cover local hooks, agents and CI, so no agent has to remember them.</p>
-            <p>Found in a repository audit.</p>
-          </div>
-        </li>
-        </ol>
-      </section>
-      <div class="roadblock-next">
-        <p>Stuck on something like this?</p>
-        <a class="journal-button" href="/#contact">Discuss your project</a>
+      </li>
+      <li data-fixed>
+        <div class="roadblock-scene"><svg viewBox="0 0 400 280" aria-hidden="true">
+      <path class="ground" d="M-900 214H1300V900H-900Z"/>
+      <path class="rail" d="M108 164H292"/>
+      <path class="solid" d="M20 92h88v122H20z"/><path class="cut" d="M32 108h64v10H32zM32 128h64v10H32zM32 180h40v20H32z"/>
+      <path class="gap broken" d="M176 128h64v86h-64z"/>
+      <g class="fixed"><path class="plug" d="M176 128h64v86h-64z"/><path class="cut" d="M188 142h28v7h-28zM188 192h40v7h-40z"/></g>
+      <g class="mail"><path class="paper" d="M116 144h52v38h-52z"/><path class="fold" d="M116 144l26 21 26-21"/></g>
+      <path class="solid" d="M292 166h88v48h-88z"/>
+      <text x="64" y="78" class="">Form</text><text x="336" y="126" class="">Inbox</text>
+      <g class="broken"><text x="208" y="112" class="alert">503</text></g><g class="fixed"><text x="208" y="112" class="">OK</text></g>
+        </svg></div>
+        <div class="roadblock-story">
+          <h3>The website looked fine. Nobody could reach me.</h3>
+          <div class="roadblock-lines"><p class="roadblock-broke">The homepage loaded normally. The contact form behind it was failing.</p><p class="roadblock-fix">The backend got its missing settings, and a test message landed in the inbox.</p></div>
+          <a href="/work/contact-recovery/" aria-label="Read the story: The website looked fine. Nobody could reach me.">Read the story</a>
+        </div>
+      </li>
+      <li data-fixed>
+        <div class="roadblock-scene"><svg viewBox="0 0 400 280" aria-hidden="true">
+      <path class="ground" d="M-900 236H1300V900H-900Z"/>
+      <path class="solid" d="M170 200h60v36h-60zM130 236h140v12H130zM60 24h280v180H60z"/><path class="screen" d="M74 38h252v152H74z"/>
+      <g class="broken"><circle class="lens" cx="194" cy="92" r="24"/><path class="lens" d="M212 110l18 18"/><text x="200" y="168" class="">No matches</text></g>
+      <g class="fixed"><circle class="alarm" cx="200" cy="94" r="30"/><path class="mark" d="M189 83l22 22M211 83l-22 22"/><text x="200" y="168" class="">Scan failed</text></g>
+        </svg></div>
+        <div class="roadblock-story">
+          <h3>"No matches" did not mean no matches.</h3>
+          <div class="roadblock-lines"><p class="roadblock-broke">A scan could fail and look exactly like an empty result.</p><p class="roadblock-fix">Now the screen follows each scan to the end, and admits it when one fails.</p></div>
+          <a href="/work/architecture-reference/" aria-label="Read the story: No matches did not mean no matches.">Read the story</a>
+        </div>
+      </li>
+      <li data-fixed>
+        <div class="roadblock-scene"><svg viewBox="0 0 400 280" aria-hidden="true">
+      <path class="beam" d="M-900 34H1300V900H-900Z"/>
+      <path class="solid" d="M168 8h64v26h-64z"/>
+      <path class="branch" d="M-900 118H1300M70 118C110 118 100 176 140 176H330M150 118C200 118 190 236 240 236H360"/>
+      <g class="seen"><circle cx="70" cy="118" r="11"/><circle cx="150" cy="118" r="11"/><circle cx="250" cy="118" r="11"/><circle cx="330" cy="118" r="11"/></g>
+      <g class="hidden-work"><circle cx="170" cy="176" r="11"/><circle cx="240" cy="176" r="11"/><circle cx="310" cy="176" r="11"/><circle cx="270" cy="236" r="11"/><circle cx="340" cy="236" r="11"/></g>
+      <text x="290" y="28" class="">Checks</text>
+        </svg></div>
+        <div class="roadblock-story">
+          <h3>An audit turned up work nobody was checking.</h3>
+          <div class="roadblock-lines"><p class="roadblock-broke">It lived only on local branches, out of reach of the automated checks.</p><p class="roadblock-fix">Now one set of rules covers local work, agents and the automated checks.</p></div>
+          <a href="/work/agentic-sdlc/" aria-label="Read the story: An audit turned up work nobody was checking.">Read the story</a>
+        </div>
+      </li>
+      </ol>
+      <div class="roadblock-controls" hidden>
+        <button type="button" class="roadblock-repair"><span class="roadblock-switch" aria-hidden="true"></span><span class="roadblock-action">Fix it</span></button>
+        <button type="button" class="roadblock-next">Next roadblock</button>
       </div>
+      <p role="status"></p>
     </div>
+  </section>
+    <div class="roadblock-contact"><div class="journal-shell">
+      <p>Got something that keeps breaking?</p>
+      <a class="roadblock-sign" href="/#contact">Discuss your project</a>
+    </div></div>
   </div>
 </main>
 <!-- site-footer:start -->
