@@ -87,8 +87,10 @@ for (const width of [390, 1440]) {
   });
 }
 
-for (const width of [320, 390, 768, 1440]) {
-  test(`the switch fits the header with a 44px target at ${width}px`, async ({ page }) => {
+// The fallback font is wider, and readers see it until the web font arrives.
+for (const [width, fonts] of [[320, 'web'], [320, 'fallback'], [390, 'web'], [390, 'fallback'], [768, 'web'], [1440, 'web']]) {
+  test(`the switch fits the header with a 44px target at ${width}px in the ${fonts} font`, async ({ page }) => {
+    if (fonts === 'fallback') await page.route('**/*.woff2', route => route.abort());
     for (const path of ['/', '/work/', '/work/agentic-sdlc/', explorer]) {
       await visit(page, path, width);
       const box = await themeSwitch(page).boundingBox();

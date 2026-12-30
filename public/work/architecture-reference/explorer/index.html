@@ -249,6 +249,10 @@ html:not([data-theme]) .theme-switch { display: none; }
   .theme-switch > span > span { display: none; }
   .theme-switch > span:is(:first-child, :last-child) { border: 1px solid var(--control-edge); border-radius: var(--radius-pill); }
   [data-theme='light'] .theme-switch > span:last-child, [data-theme='dark'] .theme-switch > span:first-child { display: none; }
+  /* The menu opens as an overlay, so one row is enough. A long brand wraps inside its own space. */
+  .journal-header[data-menu-enhanced] .journal-header-layout { flex-wrap: nowrap; }
+  .journal-header[data-menu-enhanced] .journal-wordmark { flex: 0 1 auto; min-width: 0; line-height: 1.2; }
+  .journal-header[data-menu-enhanced] .journal-header-layout > :not(.journal-wordmark) { flex-shrink: 0; }
   .journal-header[data-menu-enhanced] .journal-menu-toggle { margin-inline-start: auto; }
   .journal-header[data-menu-enhanced] .journal-menu-toggle { display: inline-flex; }
   .journal-site-nav { width: 100%; padding-bottom: 12px; }
