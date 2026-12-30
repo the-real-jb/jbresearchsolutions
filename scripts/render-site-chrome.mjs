@@ -13,6 +13,8 @@ if (new URLSearchParams(location.search).get('embed') === '1') document.document
 export const seam = (label, shell = '') => `<div class="journal-seam${shell ? ` ${shell}` : ''}" aria-hidden="true"><span>${label}</span></div>`;
 
 export function siteHeader(route, inlineScript) {
+  const tracked = route !== explorerRoute && (route.startsWith('/work/') || route.startsWith('/guides/'));
+  const analytics = tracked ? '\n<script defer src="/analytics.js"></script>' : '';
   const links = primaryLinks.map(([label, href]) => {
     const current = href === route ? ' aria-current="page"' :
       href === '/guides/' && route.startsWith('/guides/') ? ' aria-current="location"' : '';
@@ -26,7 +28,7 @@ export function siteHeader(route, inlineScript) {
 ${links}
     </nav>
   </div>
-</header>${inlineScript === undefined ? '\n<script defer src="/site-menu.js"></script>' : inlineScript ? `\n<script>\n${inlineScript}</script>` : ''}`;
+</header>${inlineScript === undefined ? '\n<script defer src="/site-menu.js"></script>' : inlineScript ? `\n<script>\n${inlineScript}</script>` : ''}${analytics}`;
 }
 
 export function siteFooter({ home = false, closing = false } = {}) {

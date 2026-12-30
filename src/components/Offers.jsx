@@ -1,3 +1,5 @@
+import { trackEvent } from '../lib/analytics';
+
 const offers = [
   ['pipeline-assessment', 'Pipeline Assessment', 'Find where agents are safe in your process. You get a map of your SDLC and a written pipeline blueprint, in about two weeks.'],
   ['pipeline-build', 'Pipeline Build', 'Run agents on real work. You get the pipeline installed and tailored on one repository, with one feature taken end to end.'],
@@ -5,6 +7,7 @@ const offers = [
 ];
 
 const inquireAbout = name => () => {
+  trackEvent('Offer', 'Inquiry', name);
   window.dispatchEvent(new CustomEvent('jbr:offer-inquiry', { detail: name }));
 };
 

@@ -2,43 +2,50 @@ import { createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { auditPaint } from '../accessibility/signal-paint.js';
 import { explorer, routes, visit } from '../accessibility/signal-room.js';
+import { auditCopy } from './guide-checks.js';
 
 const guideRoutes = async request => (await routes(request)).filter(path => path.startsWith('/guides/'));
 const digest = value => createHash('sha256').update(value).digest('hex');
 
+const publishedGuides = [
+  '/guides/', '/guides/agentic-sdlc/', '/guides/guardrails/', '/guides/model-routing/',
+  '/guides/risks/', '/guides/self-hosted/', '/guides/token-costs/',
+];
+
+test('the sitemap lists exactly the published guides', async ({ request }) => {
+  expect((await guideRoutes(request)).sort()).toEqual(publishedGuides);
+});
+
+// Guide wording is meant to change, so check that all of it reaches the reader
+// intact rather than pinning what it says.
+for (const width of [390, 1440]) {
+  test(`all guide copy is visible and intact at ${width}px`, async ({ page }) => {
+    for (const path of publishedGuides) {
+      await visit(page, path, width);
+      expect.soft(await page.evaluate(auditCopy), path).toEqual({ hidden: [], empty: [], garbled: [] });
+    }
+  });
+}
+
+// The explorer is a fixed reference, not a guide, so its text stays pinned.
 // Built Chromium, dcdc569. Hash ordered visible text nodes without normalizing
 // their whitespace, so punctuation and preformatted examples are checked too.
-// Model routing was re-recorded for the 2026-12-27 catalog refresh.
-const baseline = {
-  '/guides/': ['18ba6d95629d0a42dee752e06f1189a26e593bf08312877edff6d243cc3c86b8', 'e543914ab03d13350fe7b3fb3e13040ae5422b9be727b8af7c0e07e0b43bc173'],
-  '/guides/risks/': ['b942806688482fe503ee7de5d633b3f8f238729cb1b64d28e0eae34686da5128', '073295ced487158736635782692f763b351a3b4c53c209b2c628fec66929c1e3'],
-  '/guides/guardrails/': ['375ce3ab08d53c6553682f62b5eac79a931b162240de0ffbf9d6b35a2c4b9e2c', 'b00daf8bc8ffb14d414c91d8a232525da911362caa00b7458a6e955fa9afd164'],
-  '/guides/self-hosted/': ['1f14c48a92f83fd3fcc689c14192296c802ee6857e7c937d3c1d17a8eb94e104', '95b676fe9cc5e22b38d386a0d715a5ad641ae983362b5629ecd8b1a24d81c10c'],
-  '/guides/token-costs/': ['d85308b45ca4257a88c54973f86d6589a37cfb02675a92fc3b697c474f7be3de', '5a4ad461e6faa22f9eee8e878c91017c38c3efb20acf02b2f0d258e50af50096'],
-  '/guides/model-routing/': ['5e3de78c3f8be3de2400c70ece45501b43aa5f2c847d1efe917200d847bb2bb5', '260d286dba9c9fd6ee670a9069485131ee38e346d1784dcdca10ef7dd92fdbc3'],
-  '/guides/agentic-sdlc/': ['f99f8641903f767ff1f9c93f09c79c98f46c62e3ec1e0a185fce332ada62b6d4', '4074923cba6e01184b5d124a5048d6ba8940b054d1513071fc648411d0528a48'],
-  [explorer]: ['aee8be19f6eaf66d26debd7f47881c19246138df95dad9404de3c2c82c1a021e', 'b948d98c17bf9f47215b47ba3527ecd6d7267d4ee6021972312785ffeb5da9d2'],
-};
-
-for (const [index, width] of [390, 1440].entries()) {
-  test(`guide and explorer text matches dcdc569 at ${width}px`, async ({ page, request }) => {
-    const audited = await routes(request);
-    expect(audited).toContain(explorer);
-    const paths = [...await guideRoutes(request), explorer];
-    expect(paths.sort()).toEqual(Object.keys(baseline).sort());
-    for (const path of paths) {
-      await visit(page, path, width);
-      const texts = await page.evaluate(() => {
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        const texts = [];
-        while (walker.nextNode()) {
-          const node = walker.currentNode;
-          if (node.data.trim() && node.parentElement.checkVisibility({ visibilityProperty: true })) texts.push(node.data);
-        }
-        return texts;
-      });
-      expect.soft(digest(JSON.stringify(texts)), path).toBe(baseline[path][index]);
-    }
+for (const [width, baseline] of [
+  [390, 'aee8be19f6eaf66d26debd7f47881c19246138df95dad9404de3c2c82c1a021e'],
+  [1440, 'b948d98c17bf9f47215b47ba3527ecd6d7267d4ee6021972312785ffeb5da9d2'],
+]) {
+  test(`explorer text matches dcdc569 at ${width}px`, async ({ page }) => {
+    await visit(page, explorer, width);
+    const texts = await page.evaluate(() => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const texts = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.data.trim() && node.parentElement.checkVisibility({ visibilityProperty: true })) texts.push(node.data);
+      }
+      return texts;
+    });
+    expect(digest(JSON.stringify(texts))).toBe(baseline);
   });
 }
 

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { reviewDateProblem } from './guide-checks.js';
 
 const sectionsByGuide = {
   risks: [
@@ -36,12 +37,19 @@ const hubLinks = {
 const guidePaths = ['/guides/', ...Object.keys(sectionsByGuide).map(slug => `/guides/${slug}/`)];
 const forbidden = /\b(?:James|Bolding)\b|gametime|\/Users\/|\.hermes|hermes_cli|alpaca|coolify|\bDRAFT\b/i;
 
+async function expectReviewDate(page) {
+  const reviewed = page.getByText(/^Last reviewed:/);
+  await expect(reviewed).toHaveCount(1);
+  await expect(reviewed).toBeVisible();
+  expect(reviewDateProblem(await reviewed.innerText())).toBeNull();
+}
+
 async function openGuide(page, path) {
   const response = await page.goto(path);
   expect(response.status()).toBe(200);
   expect(forbidden.test(await response.text()), `${path} must not contain forbidden copy`).toBe(false);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByText('Last reviewed: December 2026', { exact: true })).toBeVisible();
+  await expectReviewDate(page);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://jbresearchsolutions.com${path}`);
 }
 
@@ -51,6 +59,12 @@ for (const path of guidePaths) {
     expect(await page.locator('[data-testid]').count(), `${path} must not use data-testid`).toBe(0);
   });
 }
+
+// The primer has its own spec and does not go through openGuide.
+test('the agentic SDLC primer shows a valid review date', async ({ page }) => {
+  await page.goto('/guides/agentic-sdlc/');
+  await expectReviewDate(page);
+});
 
 test('guides hub lists all six guides with descriptions at 390px', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -140,8 +154,7 @@ test('the risks guide gives every risk the same five-part structure', async ({ p
       await expect(item.locator('li > strong')).toHaveText(labels);
     }
   }
-  const pilot = page.locator('#risks-for-enterprises').locator('h3 + ul').filter({
-    hasText: 'In my experience, a pilot succeeds and then stalls in security review or procurement.',
-  });
+  // No public source backs this claim, so the owner approved it only as personal experience.
+  const pilot = page.locator('#risks-for-enterprises h3 + ul > li').filter({ hasText: /In my experience, [^.]*\bpilot/ });
   await expect(pilot).toHaveCount(1);
 });
