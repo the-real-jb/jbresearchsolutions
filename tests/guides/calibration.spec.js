@@ -55,7 +55,7 @@ for (const width of [390, 1440]) {
   test(`model IDs stay on one line at ${width}px`, async ({ page }) => {
     await visit(page, '/guides/model-routing/', width);
     const chips = page.getByRole('main').getByRole('table').locator('code');
-    await expect(chips).toHaveCount(136);
+    await expect(chips).toHaveCount(140);
     const wrapped = await chips.evaluateAll(elements => elements.filter(chip => {
       const range = document.createRange();
       range.selectNodeContents(chip);

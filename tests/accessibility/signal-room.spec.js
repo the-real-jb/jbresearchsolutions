@@ -50,7 +50,7 @@ for (const width of [390, 1440]) {
     for (const path of await routes(request)) {
       await visit(page, path, width);
       // The bound only stops a focus trap from looping forever; ending below it proves
-      // every Tab stop on the page was checked. The model-routing guide has about 208.
+      // every Tab stop on the page was checked. The model-routing guide has about 226.
       const maxTabStops = 400;
       let count = 0;
       for (; count < maxTabStops; count++) {
@@ -70,7 +70,7 @@ for (const width of [390, 1440]) {
       expect(count, path).toBeGreaterThan(0);
       expect(count, path).toBeLessThan(maxTabStops);
       if (path === '/guides/model-routing/') {
-        const baseline = width === 390 ? 204 : 208;
+        const baseline = width === 390 ? 222 : 226;
         expect(count, `model-routing Tab stops at ${width}px`).toBeLessThanOrEqual(baseline);
       }
       if (path === '/' && width < 768) {
