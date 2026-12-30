@@ -53,8 +53,8 @@
     {
       "date": "2026-10-29",
       "checked": "2026-12-27",
-      "title": "Google is shutting down Jules on December 31",
-      "summary": "Google announced that its Jules coding agent winds down at the end of 2026. It has been due to be read-only since November 11. Code, branches and pull requests stay in GitHub, but settings and session history need to be exported before the shutdown.",
+      "title": "Google retires its Jules coding agent at the end of 2026",
+      "summary": "Google set December 31, 2026 as the shutdown date for Jules, with read-only access after November 11. Code, branches and pull requests stay in GitHub. Export settings and session history by the shutdown date to keep them.",
       "source": {
         "name": "Jules changelog",
         "url": "https://jules.google/docs/changelog"

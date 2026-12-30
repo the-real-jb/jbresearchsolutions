@@ -2,44 +2,52 @@ import { createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { auditPaint } from '../accessibility/signal-paint.js';
 import { explorer, routes, visit } from '../accessibility/signal-room.js';
+import { auditCopy } from './guide-checks.js';
 
 const guideRoutes = async request => (await routes(request)).filter(path => path.startsWith('/guides/'));
 const digest = value => createHash('sha256').update(value).digest('hex');
 
+const publishedGuides = [
+  '/guides/', '/guides/agentic-sdlc/', '/guides/guardrails/', '/guides/model-routing/',
+  '/guides/risks/', '/guides/self-hosted/', '/guides/token-costs/',
+];
+
+test('the sitemap lists exactly the published guides', async ({ request }) => {
+  expect((await guideRoutes(request)).sort()).toEqual(publishedGuides);
+});
+
+// Guide wording is meant to change, so check that all of it reaches the reader
+// intact rather than pinning what it says.
+for (const width of [390, 1440]) {
+  test(`all guide copy is visible and intact at ${width}px`, async ({ page }) => {
+    for (const path of publishedGuides) {
+      await visit(page, path, width);
+      expect.soft(await page.evaluate(auditCopy), path).toEqual({ hidden: [], empty: [], garbled: [] });
+    }
+  });
+}
+
+// The explorer is a fixed reference, not a guide, so its text stays pinned.
 // Built Chromium, dcdc569. Hash ordered visible text nodes without normalizing
 // their whitespace, so punctuation and preformatted examples are checked too.
-// The 1440px hashes were re-recorded when the AI News link joined the header;
+// The 1440px hash was re-recorded when the AI News link joined the header;
 // without that one label the text still matched dcdc569.
-const baseline = {
-  '/guides/': ['18ba6d95629d0a42dee752e06f1189a26e593bf08312877edff6d243cc3c86b8', '824f65014e950bea5341e3067f26eef3e908c79b95254571332659cbaf25d02d'],
-  '/guides/risks/': ['b942806688482fe503ee7de5d633b3f8f238729cb1b64d28e0eae34686da5128', '19a1002017a1f945ae336927b494b178e9d0a7b08e655bc1c2d00a710e5dfe4e'],
-  '/guides/guardrails/': ['375ce3ab08d53c6553682f62b5eac79a931b162240de0ffbf9d6b35a2c4b9e2c', '3977e08132d5978557d6b4501f00dad02cc5599e6419fbcb200ad27aa61d3977'],
-  '/guides/self-hosted/': ['1f14c48a92f83fd3fcc689c14192296c802ee6857e7c937d3c1d17a8eb94e104', 'e49fc6e28ac8214f703ce234a8a6ea345c51b13ccf57e3c3c8e3ba06ef294a0b'],
-  '/guides/token-costs/': ['d85308b45ca4257a88c54973f86d6589a37cfb02675a92fc3b697c474f7be3de', '40f921185c7ebfb449b23b9c2b59e5c8efb1c5e3f1f0f25e5195f3c0e418517d'],
-  '/guides/model-routing/': ['da9c9350c51e4c3d2029185b4ff022d25c693fb44fdf3f773b8b9f6595472ac1', '69fa26d20d126748d13962e28a6f169c7c2af808ba607996569f2b6e98152f54'],
-  '/guides/agentic-sdlc/': ['f99f8641903f767ff1f9c93f09c79c98f46c62e3ec1e0a185fce332ada62b6d4', '960af2337efa2327ab4ba6ff49c86aa43ff31c3bea3c0f33819debc837d1a522'],
-  [explorer]: ['aee8be19f6eaf66d26debd7f47881c19246138df95dad9404de3c2c82c1a021e', 'eda07c389bf5b5d146ead2d3deae09412550ba175f92273bd6c688b4aa5f8d57'],
-};
-
-for (const [index, width] of [390, 1440].entries()) {
-  test(`guide and explorer text matches dcdc569 at ${width}px`, async ({ page, request }) => {
-    const audited = await routes(request);
-    expect(audited).toContain(explorer);
-    const paths = [...await guideRoutes(request), explorer];
-    expect(paths.sort()).toEqual(Object.keys(baseline).sort());
-    for (const path of paths) {
-      await visit(page, path, width);
-      const texts = await page.evaluate(() => {
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        const texts = [];
-        while (walker.nextNode()) {
-          const node = walker.currentNode;
-          if (node.data.trim() && node.parentElement.checkVisibility({ visibilityProperty: true })) texts.push(node.data);
-        }
-        return texts;
-      });
-      expect.soft(digest(JSON.stringify(texts)), path).toBe(baseline[path][index]);
-    }
+for (const [width, baseline] of [
+  [390, 'aee8be19f6eaf66d26debd7f47881c19246138df95dad9404de3c2c82c1a021e'],
+  [1440, 'eda07c389bf5b5d146ead2d3deae09412550ba175f92273bd6c688b4aa5f8d57'],
+]) {
+  test(`explorer text matches dcdc569 at ${width}px`, async ({ page }) => {
+    await visit(page, explorer, width);
+    const texts = await page.evaluate(() => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const texts = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.data.trim() && node.parentElement.checkVisibility({ visibilityProperty: true })) texts.push(node.data);
+      }
+      return texts;
+    });
+    expect(digest(JSON.stringify(texts))).toBe(baseline);
   });
 }
 
