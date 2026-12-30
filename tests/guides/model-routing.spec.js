@@ -137,10 +137,12 @@ test('Arena agent rankings sit in their own column, only on models whose name ma
     await expect(cell(provider, id).getByRole('listitem')).toHaveText(opus.map(row =>
       new RegExp(`^${row.model_name.match(/\((.+)\)$/)[1]}: rank ${row.rank} of ${total}, score ${row.score.toFixed(3)} `)));
   }
-  await expect(cell('opencode-go', 'hy4')).toHaveText(/^Rank 29 of 78, score 0\.044 \(0\.034 to 0\.054\)$/);
-  // A newer model, a contributor tier, a preview and a dated build must not borrow a relative's score.
-  for (const [provider, id] of [['anthropic', 'claude-opus-5-6'], ['opencode-go', 'muse-spark-1.3-contributor'],
-    ['opencode-go', 'step-5'], ['opencode-go', 'deepseek-v4.1-flash']]) {
+  const hy4 = arena.rows.find(row => row.model_name === 'Hy4');
+  await expect(cell('opencode-go', 'hy4')).toHaveText(
+    `Rank ${hy4.rank} of ${total}, score ${hy4.score.toFixed(3)} (${hy4.score_ci_lower.toFixed(3)} to ${hy4.score_ci_upper.toFixed(3)})`);
+  // A contributor tier, a preview and a dated build must not borrow a relative's score.
+  for (const [provider, id] of [['opencode-go', 'muse-spark-1.3-contributor'], ['opencode-go', 'step-5'],
+    ['opencode-go', 'deepseek-v4.1-flash']]) {
     await expect(cell(provider, id), id).toHaveText('No match in this snapshot');
   }
 });

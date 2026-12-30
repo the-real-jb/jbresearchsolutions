@@ -74,10 +74,10 @@ Full rationale per row is in the JSON.
 
 - **Source:** the `agent` config, `latest` split, of the [Arena leaderboard dataset](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The guide gives credit, the license link and a note of the changes.
 - **Do not scrape arena.ai.** The [Arena terms](https://help.arena.ai) restrict automated access and copying of the site. Use the dataset.
-- **Snapshot:** published 2026-12-18, 78 rows, read from a copy stored on 2026-12-20. Arena published a newer table on 2026-12-23 that could not be read when this was written.
+- **Snapshot:** published 2026-12-28, 82 rows, fetched 2026-12-30.
 - **Score:** the dataset's `score`, an estimate of how much a model improves agent sessions against Arena's baseline ([method](https://arena.ai/blog/agent-arena-methodology/)). It is not the four-digit Index on arena.ai, which is a separate dataset config.
 - **Matching rule:** drop the setting in brackets, ignore case, treat dots, spaces and dashes as the same, then require the whole name to be equal. So DeepSeek V4.1 Flash (Arena ranks two dated builds), Step 5 (Arena ranks a preview) and OpenCode Go's contributor and free ids have no ranking.
-- **To refresh:** replace the rows, `published` and `retrieved_copy`, then run `node scripts/render-model-guide.mjs`.
+- **To refresh:** run `node scripts/update-arena-rankings.mjs`, then `node scripts/render-model-guide.mjs`, and commit both results.
 
 ## Open questions (not verified)
 
