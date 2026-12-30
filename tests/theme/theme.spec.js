@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { auditPaint } from '../accessibility/signal-paint.js';
 import { explorer, interactiveStates, routes, visit } from '../accessibility/signal-room.js';
@@ -109,4 +110,37 @@ test('closing bands have no slanted edge', async ({ page, request }) => {
     expect.soft(shapes.filter(shape => shape.includes('polygon')), path).toEqual([]);
   }
   expect(bands).toBeGreaterThan(0);
+});
+
+test('explorer diagrams follow the switch without a reload', async ({ page }) => {
+  const paint = () => page.locator('#diagrams svg').evaluateAll(svgs => svgs.map(svg => [
+    getComputedStyle(svg.querySelector(':scope > rect')).fill,
+    getComputedStyle(svg.querySelector(':scope > path')).stroke,
+  ]));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await visit(page, explorer, 1440);
+  const dark = await paint();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await visit(page, explorer, 1440);
+  expect(dark.length).toBeGreaterThan(0);
+  expect(await paint()).not.toEqual(dark);
+  await themeSwitch(page).click();
+  expect(await paint()).toEqual(dark);
+});
+
+test('a downloaded diagram keeps its colors outside the page', async ({ page }) => {
+  await visit(page, explorer, 1440);
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download diagrams' }).click();
+  const svg = readFileSync(await (await saved).path(), 'utf8');
+  expect(svg).not.toContain('var(');
+  const paint = selector => page.locator(selector).first().evaluate(el => {
+    const { fill, stroke } = getComputedStyle(el);
+    return { fill, stroke };
+  });
+  const parts = ['rect', 'path', '.node rect', '.node text'];
+  const shown = [];
+  for (const part of parts) shown.push(await paint(`#diagrams svg > ${part}`));
+  await page.setContent(svg);
+  for (const [i, part] of parts.entries()) expect.soft(await paint(`svg > g > ${part}`), part).toEqual(shown[i]);
 });

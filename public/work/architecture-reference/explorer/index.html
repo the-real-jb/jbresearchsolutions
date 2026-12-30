@@ -110,6 +110,9 @@ figure,.detail,.ledger{background:var(--surface-1);border:1px solid var(--separa
 figcaption{color:var(--text-1);font-weight:700;margin-bottom:.45rem}
 .viewport{overflow:auto;background:var(--surface-0);border-radius:var(--radius-input);margin-bottom:.5rem}
 svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
+.ground{fill:var(--surface-0)}
+.wire{fill:none;stroke:var(--accent);stroke-width:3}
+.wire.tangled{stroke:var(--text-2)}
 .node rect{fill:var(--surface-2);stroke:var(--control-edge);stroke-width:1.4}
 .node text{fill:var(--text-1);font:700 19px Archivo,system-ui,sans-serif;pointer-events:none}
 .node:hover rect,.node:focus rect,.node[aria-pressed=true] rect{stroke:var(--accent);stroke-width:2.8}
@@ -391,9 +394,9 @@ function diagram(key){
  const m=model[key],figure=document.createElement('figure'),label=document.createElement('figcaption');label.textContent=m.title;figure.append(label);
  const frame=document.createElement('div');frame.className='viewport';figure.append(frame);
  const svg=make('svg',{viewBox:'0 0 360 229',role:'group','aria-label':m.title});
- svg.append(make('rect',{width:360,height:229,fill:palette('surface-0')}));
+ svg.append(make('rect',{class:'ground',width:360,height:229}));
  const path=key==='before'?'M72 58C276 72 86 104 279 114S86 183 275 194 M280 58C84 86 278 118 80 194':'M180 50V195';
- svg.append(make('path',{d:path,fill:'none',stroke:palette(key==='before'?'text-2':'accent'),'stroke-width':3}));
+ svg.append(make('path',{class:key==='before'?'wire tangled':'wire',d:path}));
  m.nodes.forEach(([name],i)=>{
    const y=14+i*70;const g=make('g',{class:'node',tabindex:0,role:'button','aria-label':name,'aria-pressed':'false','data-id':key+'-'+i});
    g.append(make('rect',{x:53,y,width:254,height:60,rx:parseFloat(palette('radius-input'))}));
@@ -419,7 +422,7 @@ $('clear').addEventListener('click',clear);$('ledger-filter').addEventListener('
 $('zoom-out').addEventListener('click',()=>setZoom(zoom-20));$('zoom-in').addEventListener('click',()=>setZoom(zoom+20));$('zoom-fit').addEventListener('click',()=>setZoom(100));
 $('print-btn').addEventListener('click',()=>window.print());
 $('download-svg').addEventListener('click',()=>{
- const nodes=[...$('diagrams').querySelectorAll('svg')],out=make('svg',{width:360*nodes.length,height:229,viewBox:'0 0 '+(360*nodes.length)+' 229'}); const exported=make('style');exported.textContent=`.node rect{fill:${palette('surface-2')};stroke:${palette('control-edge')};stroke-width:1.4}.node text{fill:${palette('text-1')};font:700 19px system-ui,sans-serif}`;out.append(exported);nodes.forEach((n,i)=>{const g=make('g',{transform:'translate('+(i*360)+' 0)'});g.append(...[...n.children].map(c=>c.cloneNode(true)));out.append(g);});
+ const nodes=[...$('diagrams').querySelectorAll('svg')],out=make('svg',{width:360*nodes.length,height:229,viewBox:'0 0 '+(360*nodes.length)+' 229'}); const exported=make('style');exported.textContent=`.ground{fill:${palette('surface-0')}}.wire{fill:none;stroke:${palette('accent')};stroke-width:3}.wire.tangled{stroke:${palette('text-2')}}.node rect{fill:${palette('surface-2')};stroke:${palette('control-edge')};stroke-width:1.4}.node text{fill:${palette('text-1')};font:700 19px system-ui,sans-serif}`;out.append(exported);nodes.forEach((n,i)=>{const g=make('g',{transform:'translate('+(i*360)+' 0)'});g.append(...[...n.children].map(c=>c.cloneNode(true)));out.append(g);});
  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download='public-workflow-'+active+'.svg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 const params=new URLSearchParams(location.search),view=params.get('view');
