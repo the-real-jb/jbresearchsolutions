@@ -32,9 +32,9 @@ for (const width of [320, 390, 768, 1440]) {
 }
 
 for (const width of [320, 390, 768, 1440]) {
-  test(`guides and explorer text and standalone targets at ${width}px`, async ({ page, request }) => {
-    const paths = (await routes(request)).filter(path => path.startsWith('/guides/') || path === explorer);
-    expect(paths).toContain(explorer);
+  test(`guides, news and explorer text and standalone targets at ${width}px`, async ({ page, request }) => {
+    const paths = (await routes(request)).filter(path => path.startsWith('/guides/') || path === '/news/' || path === explorer);
+    expect(paths).toEqual(expect.arrayContaining([explorer, '/news/']));
     for (const path of paths) {
       await visit(page, path, width);
       expect.soft(await page.evaluate(textAndTargetIssues, { readingPage: true }), path).toEqual([]);
