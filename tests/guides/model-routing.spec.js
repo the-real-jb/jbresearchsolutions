@@ -106,6 +106,21 @@ test('all catalog IDs appear once per provider, with evidence or a catalog-only 
   }
 });
 
+test('models added from vendor pages say they were not in the Hermes list that was read', async ({ page }) => {
+  await page.goto(path);
+  const added = catalog.models.filter(model => model.hermes_listing === 'vendor-listed');
+  expect(added.map(model => `${model.provider}/${model.id}`)).toEqual(expect.arrayContaining([
+    'anthropic/claude-opus-5-6', 'anthropic/claude-sonnet-5-6', 'gemini/gemini-helium',
+  ]));
+  for (const model of catalog.models) {
+    const header = page.locator(`[id="model-${model.provider}-${model.id}"]`).getByRole('rowheader');
+    const label = header.getByText('Not in the Hermes list checked', { exact: true });
+    await expect(label, `${model.provider}/${model.id}`).toHaveCount(added.includes(model) ? 1 : 0);
+  }
+  await expect(page.getByRole('contentinfo').or(page.locator('.guide-footer')).filter({ hasText: 'Model lists from Hermes Agent source' }))
+    .toContainText(`read ${catalog.hermes_source.checked}`);
+});
+
 test('the guide includes the catalog profile recommendations and worked documentation examples', async ({ page }) => {
   await page.goto(path);
   const profiles = page.getByRole('table', { name: 'Recommended profile pairings', exact: true });
