@@ -72,7 +72,7 @@ for (const route of mobileRoutes) {
       await header.getByRole('button', { name: 'Open navigation menu' }).click();
       const nav = header.getByRole('navigation', { name: 'Main navigation' });
       const contact = nav.getByRole('link', { name: 'Contact', exact: true });
-      const links = await Promise.all(['How it works', 'Work Portfolio', 'Guides', 'AI News']
+      const links = await Promise.all(['How it works', 'Work Portfolio', 'Guides']
         .map(name => textLeft(nav.getByRole('link', { name, exact: true }))));
       expectAligned([await left(contact), ...links], 'Contact pill and text links');
     });

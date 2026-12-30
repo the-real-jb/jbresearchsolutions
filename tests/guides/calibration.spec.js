@@ -30,11 +30,9 @@ for (const width of [390, 1440]) {
 // The explorer is a fixed reference, not a guide, so its text stays pinned.
 // Built Chromium, dcdc569. Hash ordered visible text nodes without normalizing
 // their whitespace, so punctuation and preformatted examples are checked too.
-// The 1440px hash was re-recorded when the AI News link joined the header;
-// without that one label the text still matched dcdc569.
 for (const [width, baseline] of [
   [390, 'aee8be19f6eaf66d26debd7f47881c19246138df95dad9404de3c2c82c1a021e'],
-  [1440, 'eda07c389bf5b5d146ead2d3deae09412550ba175f92273bd6c688b4aa5f8d57'],
+  [1440, 'b948d98c17bf9f47215b47ba3527ecd6d7267d4ee6021972312785ffeb5da9d2'],
 ]) {
   test(`explorer text matches dcdc569 at ${width}px`, async ({ page }) => {
     await visit(page, explorer, width);

@@ -93,6 +93,7 @@ const guideRules = [
 
 async function main(buildRoot) {
   const root = join(buildRoot, 'work');
+  const guidesRoot = join(buildRoot, 'guides');
   let workCount = 0;
   let guideCount = 0;
   const problems = [];
@@ -137,18 +138,14 @@ async function main(buildRoot) {
   try {
     await walkWork(root);
     if (!workCount) throw new Error('No work samples in build output');
-    // News cites external sources the same way guides do, so it shares their rules.
-    for (const name of ['guides', 'news']) {
-      const dir = join(buildRoot, name);
-      const stat = await lstat(dir).catch(error => {
-        if (error.code !== 'ENOENT') throw error;
-      });
-      if (stat?.isDirectory()) await walkGuides(dir);
-      else if (stat) problems.push(`${name}: unexpected artifact`);
-    }
+    const guides = await lstat(guidesRoot).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (guides?.isDirectory()) await walkGuides(guidesRoot);
+    else if (guides) problems.push('guides: unexpected artifact');
     problems.push(...await findPrivateNameProblems(buildRoot, PRIVATE_NAME_HASHES));
     if (problems.length) { for (const problem of problems) console.error(problem); process.exitCode = 1; }
-    else console.log(`Public artifact check passed (${workCount} work files, ${guideCount} guide and news HTML files).`);
+    else console.log(`Public artifact check passed (${workCount} work files, ${guideCount} guide HTML files).`);
   } catch (error) {
     console.error('Public artifact check could not run: ' + (error.code ?? error.message));
     process.exitCode = 1;
