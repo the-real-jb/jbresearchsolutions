@@ -1,8 +1,0 @@
-/* Dates sit in their own column so the list can be scanned by day. */
-.news-list article > .case-context { color: var(--text-2); margin: 0; }
-@media (min-width: 768px) {
-  .news-list article { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: var(--space-5); }
-  .news-list article > * { grid-column: 2; justify-self: start; }
-  .news-list article > .case-context { grid-column: 1; grid-row: 1; align-self: baseline; }
-  .news-list article > h2 { align-self: baseline; }
-}

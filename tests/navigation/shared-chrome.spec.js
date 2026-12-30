@@ -7,7 +7,7 @@ const routes = [...new Set([
   ...Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => new URL(url).pathname),
   '/work/architecture-reference/explorer/',
 ])];
-const names = ['How it works', 'Work Portfolio', 'Guides', 'AI News', 'Contact'];
+const names = ['How it works', 'Work Portfolio', 'Guides', 'Contact'];
 const widths = [320, 390, 768, 1440];
 const navFor = page => page.getByRole('navigation', { name: 'Main navigation', includeHidden: true });
 const linksFor = nav => nav.getByRole('link', { includeHidden: true });
@@ -55,10 +55,10 @@ for (const route of routes) {
       expect(await header.locator(':scope > div > :is(a, button, nav)').evaluateAll(nodes => nodes.map(el => el.tagName)))
         .toEqual(['A', 'BUTTON', 'NAV']);
       const current = nav.locator('[aria-current]');
-      await expect(current).toHaveCount(['/work/', '/news/'].includes(route) || route.startsWith('/guides/') ? 1 : 0);
+      await expect(current).toHaveCount(route === '/work/' || route.startsWith('/guides/') ? 1 : 0);
       if (route.startsWith('/guides/')) await expect(current).toHaveText('Guides');
-      if (['/work/', '/news/'].includes(route)) {
-        await expect(current).toHaveText(route === '/work/' ? 'Work Portfolio' : 'AI News');
+      if (route === '/work/') {
+        await expect(current).toHaveText('Work Portfolio');
         await expect(current).toHaveAttribute('aria-current', 'page');
       }
       const toggle = header.getByRole('button', { name: 'Open navigation menu', includeHidden: true });
