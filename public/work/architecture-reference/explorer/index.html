@@ -140,6 +140,7 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
   --text-3: #5a5c60;
   --accent: #a3390c;
   --accent-strong: #832c07;
+  --accent-soft: #fbe0d2;
   --on-accent: #ffffff;
   --human: #2356bd;
   --human-fill: #2f6bde;
@@ -167,6 +168,7 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
     --text-3: #afb1b6;
     --accent: #ff8a4a;
     --accent-strong: #ffa873;
+    --accent-soft: #4a2a19;
     --on-accent: #1a1b1d;
     --human: #9dbdff;
     --human-fill: #86aeff;
@@ -194,6 +196,7 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
   --text-3: #afb1b6;
   --accent: #ff8a4a;
   --accent-strong: #ffa873;
+  --accent-soft: #4a2a19;
   --on-accent: #1a1b1d;
   --human: #9dbdff;
   --human-fill: #86aeff;
@@ -224,12 +227,14 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
   text-decoration: none;
 }
 .journal-wordmark::before { content: ''; flex: 0 0 12px; height: 12px; border-radius: var(--radius-pill); background: var(--accent); }
-.journal-site-nav { --nav-link-inset: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(8px, 1.5vw, 22px); }
+.journal-site-nav { --nav-link-inset: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(2px, .6vw, 8px); }
 .journal-header .journal-navlink { color: var(--text-2); padding-inline: var(--nav-link-inset); border-radius: var(--radius-input); text-decoration: none; }
-.journal-header .journal-navlink:hover, .journal-header [aria-current] { color: var(--text-1); text-decoration: underline; text-underline-offset: .24em; }
+/* Two levels: Contact is the loud one, the current page is the quiet one. */
+.journal-header .journal-navlink:hover { color: var(--text-1); text-decoration: underline; text-underline-offset: .24em; }
+.journal-header .journal-navlink[aria-current] { background: var(--accent-soft); color: var(--text-1); font-weight: 700; }
 .journal-header .journal-nav-contact, .journal-header .journal-nav-contact:focus-visible {
   justify-content: center; padding-inline: 18px; border-radius: var(--radius-input);
-  background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none;
+  margin-inline-start: 8px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none;
 }
 .journal-header .journal-nav-contact:hover { background: var(--accent-strong); }
 .journal-header .journal-menu-toggle { display: none; padding: 0 12px; border-radius: var(--radius-input); border: 1px solid var(--control-edge); background: var(--surface-2); color: var(--text-1); font-family: inherit; cursor: pointer; }

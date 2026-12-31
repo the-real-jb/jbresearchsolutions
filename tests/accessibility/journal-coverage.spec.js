@@ -15,8 +15,10 @@ const stateOnly = new Set([
   '.journal-input:user-invalid', // Validation after editing an invalid value.
   '.journal-input:user-valid:not(:placeholder-shown)', // Validation after editing a valid, nonempty value.
   '.journal-link:hover', // Pointer over a styled prose or proof link.
+  '.page-skip:focus', // Keyboard focus on the work page skip link.
   '.record:focus-within::before', // Portfolio lamp while a record descendant has focus.
   '.record:hover::before', // Portfolio lamp while the record is hovered.
+  'main:focus', // After the skip link is used.
   ':root:not([data-theme])', // System dark setting when theme.js has not run.
   ':root[data-theme="dark"]', // Dark theme.
   '[data-theme="dark"] .theme-switch > span:first-child', // Dark theme.

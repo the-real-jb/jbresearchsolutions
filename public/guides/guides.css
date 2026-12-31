@@ -2,7 +2,7 @@
 :is(.guide-page, .primer-page) { --article-shell-max: 60rem; }
 :is(.guide-page, .primer-page, .model-guide) main { overflow-wrap: anywhere; }
 :is(.guide-page, .primer-page, .model-guide) h1 {
-  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-size: var(--text-display-1);
   line-height: 1.12;
   margin-block-end: var(--space-4);
 }
