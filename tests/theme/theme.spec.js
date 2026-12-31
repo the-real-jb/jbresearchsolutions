@@ -6,8 +6,8 @@ import { explorer, interactiveStates, routes, visit } from '../accessibility/sig
 const root = page => page.locator('html');
 const themeSwitch = page => page.getByRole('banner').getByRole('switch', { name: 'Dark theme' });
 const surface = page => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-const light = 'rgb(242, 243, 247)';
-const dark = 'rgb(16, 21, 42)';
+const light = 'rgb(239, 239, 237)';
+const dark = 'rgb(26, 27, 29)';
 
 for (const scheme of ['light', 'dark']) {
   test.describe(`system ${scheme}`, () => {
@@ -79,7 +79,7 @@ for (const width of [390, 1440]) {
       await visit(page, path, width);
       const measure = async state => {
         const { findings } = await page.evaluate(auditPaint);
-        expect.soft(findings, `${path} ${state}`).toEqual({ text: [], edge: [], radius: [], amber: [] });
+        expect.soft(findings, `${path} ${state}`).toEqual({ text: [], edge: [], radius: [], human: [] });
       };
       await measure('default');
       await interactiveStates(page, path, width, measure);

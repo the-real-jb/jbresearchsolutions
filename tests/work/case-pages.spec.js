@@ -50,7 +50,7 @@ for (const path of caseRoutes) {
     expect(await h1.evaluate(heading => {
       const band = heading.closest('.journal-hero');
       return Boolean(band && band.getBoundingClientRect().width === innerWidth
-        && getComputedStyle(band).backgroundImage !== 'none');
+        && !['rgba(0, 0, 0, 0)', getComputedStyle(document.body).backgroundColor].includes(getComputedStyle(band).backgroundColor));
     })).toBe(true);
     const back = page.getByRole('main').getByRole('link', { name: 'Back to the case files' });
     expect(await back.evaluate(link => link.closest('.journal-close')?.getBoundingClientRect().width)).toBe(1440);

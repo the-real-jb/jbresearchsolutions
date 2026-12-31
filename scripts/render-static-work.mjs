@@ -2,10 +2,11 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { block, seam, siteFooter, siteHeader, syncStaticChrome } from './render-site-chrome.mjs';
+import { block, siteFooter, siteHeader, syncStaticChrome } from './render-site-chrome.mjs';
+import { renderNewsStrip } from './render-news.mjs';
 import { cases } from '../src/content/cases.js';
-import { roadblocks } from '../src/content/roadblocks.js';
 
+const news = JSON.parse(await readFile(new URL('../docs/research/ai-news.json', import.meta.url), 'utf8'));
 const writeWork = process.argv.includes('--write-work');
 if (!writeWork) await syncStaticChrome({ check: true });
 
@@ -54,34 +55,6 @@ try {
   }
 } finally {
   await vite.close();
-}
-
-// Without JavaScript every story shows, already fixed. roadblock-log.js shows one at a time.
-function roadblockLog() {
-  const stories = roadblocks.map(({ slug, title, broke, fixed, scene }) => `<li data-fixed>
-        <div class="roadblock-scene"><svg viewBox="0 0 400 280" aria-hidden="true">
-      ${scene}
-        </svg></div>
-        <div class="roadblock-story">
-          <h3>${title}</h3>
-          <div class="roadblock-lines"><p class="roadblock-broke">${broke}</p><p class="roadblock-fix">${fixed}</p></div>
-          <a href="/work/${slug}/" aria-label="Read the story: ${title.replaceAll('"', '')}">Read the story</a>
-        </div>
-      </li>`).join('\n      ');
-  return `<section class="roadblock-log" aria-labelledby="roadblock-title">
-    <div class="roadblock-head"><h2 class="journal-shell" id="roadblock-title">It broke. Here's how I fixed it.</h2></div>
-    <div class="roadblock-bar" aria-hidden="true"></div>
-    <div class="roadblock-stage">
-      <ol role="list">
-      ${stories}
-      </ol>
-      <div class="roadblock-controls" hidden>
-        <button type="button" class="roadblock-repair"><span class="roadblock-switch" aria-hidden="true"></span><span class="roadblock-action">Fix it</span></button>
-        <button type="button" class="roadblock-next">Next roadblock</button>
-      </div>
-      <p role="status"></p>
-    </div>
-  </section>`;
 }
 
 function renderPortfolio(records) {
@@ -150,18 +123,16 @@ ${block('site-header', siteHeader(route))}
       </article>
     </div>
   </section>
-  ${seam(title, 'journal-shell')}
+  ${renderNewsStrip(news)}
   <div class="journal-close portfolio-close">
-  ${roadblockLog()}
-    <div class="roadblock-contact"><div class="journal-shell">
-      <p>Got something that keeps breaking?</p>
-      <a class="roadblock-sign" href="/#contact">Discuss your project</a>
-    </div></div>
+    <div class="journal-shell">
+      <h2>Stuck on something like this?</h2>
+      <a class="journal-button" href="/#contact">Discuss your project</a>
+    </div>
   </div>
 </main>
 ${block('site-footer', siteFooter())}
 <script defer src="/record-lamp.js"></script>
-<script defer src="/roadblock-log.js"></script>
 </body>
 </html>
 `;

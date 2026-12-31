@@ -9,7 +9,7 @@ Start new work from current `origin/master`. The clean baseline, [PR #23](https:
 ## Map of the repo
 
 - `src/`: Vite/React homepage and contact UI. `public/work/`: static case studies and the public-safe, offline architecture walkthrough.
-- `docs/research/ai-news.json`: the only place to edit AI news entries. Check each entry against its source, set `checked`, then run `node scripts/render-news.mjs` and commit both files.
+- `docs/research/ai-news.json`: the only place to edit AI news entries. Check each entry against its source, set `checked`, then run `node scripts/render-news.mjs` and `node scripts/render-static-work.mjs --write-work`, because `/work/` ends with the three newest entries. Commit all three files.
 - `Dockerfile` and `nginx.conf`: the frontend release image. Unknown paths should return HTTP 404, not the homepage.
 - `backend/`: separate contact service. For runtime variables and health checks, follow [CONTACT_RUNBOOK.md](CONTACT_RUNBOOK.md). Local browser tests intercept mail submissions; a green run does not prove real inbox delivery.
 - `tests/`: browser smoke/regression tests, including comparison, keyboard inspection, filtered views and SVG export from the public walkthrough.

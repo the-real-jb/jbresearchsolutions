@@ -1,29 +1,28 @@
+/* Graphite in the light theme, burnt orange in the dark one. */
 .home-hero {
-  isolation: isolate;
-  position: relative;
+  --surface-0: light-dark(#1c1d1f, #b03e0a);
+  --surface-1: light-dark(#2c2e31, #943306);
+  --surface-2: light-dark(#35383c, #943306);
+  --text-1: #ffffff;
+  --text-2: light-dark(#c9cacd, #ffe9de);
+  --accent: light-dark(#ff7a33, #ffffff);
+  --accent-strong: light-dark(#ff9a62, #ffe9de);
+  --on-accent: light-dark(#1c1d1f, #7a2a06);
+  --human: light-dark(#9dbdff, #dbe7ff);
+  --focus-ring: #ffffff;
+  --separator: light-dark(#45484c, #d4754a);
+  --control-edge: light-dark(#94979c, #ffd9c4);
+  background: var(--surface-0);
+  color: var(--text-1);
   padding-block: clamp(3rem, 7vw, 6.5rem) 0;
 }
-.home-hero::before, .home-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.home-hero::before {
-  background-image: linear-gradient(var(--separator) 1px, transparent 1px), linear-gradient(90deg, var(--separator) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 72% 86% at 27% 12%, black, transparent 78%);
-  opacity: .52;
-}
-.home-hero::after { background: radial-gradient(ellipse 400px 270px at 18% 12%, var(--agent-tint), transparent); }
 .home-audience {
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
   padding: 6px 14px;
   border: 1px solid var(--separator);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-input);
   background: var(--surface-1);
   color: var(--text-2);
   font-size: .9375rem;
@@ -49,7 +48,7 @@
   min-height: 44px;
   padding: 7px 16px;
   border: 1px solid var(--control-edge);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-input);
   color: var(--text-1);
   font-weight: var(--weight-body-strong);
   text-decoration: none;
@@ -149,14 +148,14 @@
 .demo-approve:hover:not(:disabled, [aria-disabled='true']) { background: var(--human-fill); border-color: var(--on-human); }
 .demo-disclaimer { margin-top: var(--space-2); font-size: 1rem; }
 .demo-disclaimer a { display: inline-block; min-width: 44px; line-height: 44px; text-decoration: underline; }
-.home-offers { border-top: 1px solid var(--separator); padding-block: var(--space-7); }
+.home-offers { background: var(--surface-band); padding-block: var(--space-7); }
 .home-offer-grid { display: grid; gap: var(--space-4); }
 .home-offer-grid article { padding: var(--space-4); border: 1px solid var(--separator); background: var(--surface-1); border-radius: var(--radius-record); }
 .home-offer-grid h3 { font-size: 1.25rem; }
 .home-offer-grid .journal-link { margin-top: var(--space-2); }
 .home-offers .engagements-more { margin-top: var(--space-5); }
 .home-offers .engagements-terms { margin-top: var(--space-4); }
-.home-work { padding-block: 0 var(--space-7); }
+.home-work { padding-block: var(--space-7); }
 .home-work-panel { padding: clamp(16px, 4vw, 48px); border: 1px solid var(--separator); border-radius: var(--radius-frame); background: var(--surface-1); }
 .home-work h2 { font-size: clamp(1.8rem, 4vw, 3rem); margin-bottom: var(--space-2); }
 .home-work .proof-links { margin-top: var(--space-2); }

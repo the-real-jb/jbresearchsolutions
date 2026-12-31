@@ -29,7 +29,7 @@ test('hero uses the approved positioning and promise copy', async ({ page }) => 
   for (const text of [deck, 'For engineering leads putting AI agents to work', 'A team built for your stack', 'Agents tuned to your codebase, risks and release rules.', 'Independent checks on every change', 'The agent that builds never grades its own work.', 'You keep the release button', 'Every change arrives with a record of what was checked.']) {
     await expect(hero.getByText(text, { exact: true })).toBeVisible();
   }
-  expect(await hero.getByRole('heading').evaluate(node => getComputedStyle(node.querySelector('em')).color)).toBe('rgb(36, 67, 201)');
+  expect(await hero.getByRole('heading').evaluate(node => getComputedStyle(node.querySelector('em')).color)).toBe('rgb(255, 122, 51)');
 });
 
 test('hero CTAs land at their destinations and transfer focus', async ({ page }) => {
@@ -184,7 +184,7 @@ test.describe('no JavaScript', () => {
   });
 });
 
-test('amber is marked only on the release promise icon, human station and approve action', async ({ page }) => {
+test('blue is marked only on the release promise icon, human station and approve action', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await radio(page, 'Small fix').click();
@@ -193,9 +193,9 @@ test('amber is marked only on the release promise icon, human station and approv
   await expect(page.locator('#hero li').filter({ hasText: 'You keep the release button' }).locator('svg[data-human-approval]')).toHaveCount(1);
   await expect(page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'You', exact: true }) })).toHaveAttribute('data-human-approval', '');
   await expect(approve(page)).toHaveAttribute('data-human-approval', '');
-  await expect(approve(page)).toHaveCSS('background-color', 'rgb(245, 143, 56)');
+  await expect(approve(page)).toHaveCSS('background-color', 'rgb(47, 107, 222)');
   const { findings } = await page.evaluate(auditPaint);
-  expect(findings.amber, 'amber painted outside [data-human-approval]').toEqual([]);
+  expect(findings.human, 'blue painted outside [data-human-approval]').toEqual([]);
 });
 
 for (const width of [320, 390, 768, 1440]) {

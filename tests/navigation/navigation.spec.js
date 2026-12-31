@@ -40,7 +40,7 @@ test('mobile menu closes, hands off keyboard focus, and has no horizontal overfl
   await expect(nav.getByRole('link', { name: 'Work Portfolio' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
-  await expect(toggle).toHaveCSS('border-top-left-radius', '999px');
+  await expect(toggle).toHaveCSS('border-top-left-radius', '8px');
   await expect(toggle).toHaveCSS('outline-style', 'solid');
   await toggle.press('Enter');
   const work = nav.getByRole('link', { name: 'Work Portfolio', exact: true });

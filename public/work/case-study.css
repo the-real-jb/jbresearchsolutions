@@ -26,12 +26,7 @@
 
 .case-hero {
   border-block-end: 1px solid var(--separator);
-  background-color: var(--surface-band);
-  background-image:
-    radial-gradient(ellipse at 24% 0%, var(--agent-tint), transparent 65%),
-    linear-gradient(var(--separator) 1px, transparent 1px),
-    linear-gradient(90deg, var(--separator) 1px, transparent 1px);
-  background-size: auto, var(--space-8) var(--space-8), var(--space-8) var(--space-8);
+  background: var(--surface-band);
 }
 .case-hero .case-context {
   display: inline-block;
@@ -39,7 +34,7 @@
   padding: var(--space-1) var(--space-3);
   background: var(--surface-0);
   border: 1px solid var(--separator);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-input);
   line-height: var(--lh-sm);
 }
 .case-hero h1 {

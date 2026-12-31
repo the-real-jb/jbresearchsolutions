@@ -126,91 +126,93 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 #trace-list button{margin:.2rem 0;text-align:left}
 @media print{.controls,.tools,.portfolio-back{display:none}.viewport{overflow:visible}}
 /* inline chrome:start */
-/* Cobalt marks the agents and main actions. Tangerine marks a human decision:
+/* Orange marks the agents and main actions. Blue marks a human decision:
    --human for text and lines, --human-fill for solid fills. The two dark blocks
    must match: the first covers visitors without JavaScript. */
 :root {
   color-scheme: light;
-  --surface-0: #f2f3f7;
-  --surface-band: #e3e7f5;
-  --surface-1: #fbfbfd;
-  --surface-2: #e6eafa;
-  --text-1: #131a33;
-  --text-2: #474f6b;
-  --text-3: #525a78;
-  --accent: #2443c9;
-  --accent-strong: #1b349f;
+  --surface-0: #efefed;
+  --surface-band: #dfdfdc;
+  --surface-1: #fafaf9;
+  --surface-2: #e6e6e3;
+  --text-1: #1c1d1f;
+  --text-2: #55575b;
+  --text-3: #5a5c60;
+  --accent: #a3390c;
+  --accent-strong: #832c07;
   --on-accent: #ffffff;
-  --human: #8f4a00;
-  --human-fill: #f58f38;
-  --on-human: #22120a;
-  --focus-ring: #131a33;
-  --separator: #c6ccdf;
-  --control-edge: #6f789a;
+  --human: #2356bd;
+  --human-fill: #2f6bde;
+  --on-human: #ffffff;
+  --focus-ring: #1c1d1f;
+  --separator: #c5c5c1;
+  --control-edge: #74777b;
   --status-pass: #2b6320;
   --status-pass-bg: #dcedd5;
-  --status-fail: #9f2d17;
-  --status-fail-bg: #fbe1da;
-  --agent-tint: rgb(36 67 201 / .09);
-  --human-tint: rgb(245 143 56 / .2);
+  --status-fail: #a3123a;
+  --status-fail-bg: #f9dbe2;
+  --agent-tint: rgb(163 57 12 / .05);
+  --human-tint: rgb(47 107 222 / .18);
   --elevation-1: 0 0 0 1px var(--separator);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --surface-0: #10152a;
-    --surface-band: #182040;
-    --surface-1: #1c2547;
-    --surface-2: #28335f;
-    --text-1: #eceffa;
-    --text-2: #b4bdda;
-    --text-3: #a7b1d3;
-    --accent: #9db2ff;
-    --accent-strong: #bccbff;
-    --on-accent: #10152a;
-    --human: #ffb36e;
-    --human-fill: #ffa04d;
-    --on-human: #22120a;
-    --focus-ring: #eceffa;
-    --separator: #36416c;
-    --control-edge: #8b96c0;
+    --surface-0: #1a1b1d;
+    --surface-band: #242628;
+    --surface-1: #2c2e31;
+    --surface-2: #35383c;
+    --text-1: #f1f1ef;
+    --text-2: #b6b8bc;
+    --text-3: #afb1b6;
+    --accent: #ff8a4a;
+    --accent-strong: #ffa873;
+    --on-accent: #1a1b1d;
+    --human: #9dbdff;
+    --human-fill: #86aeff;
+    --on-human: #0e1a33;
+    --focus-ring: #f1f1ef;
+    --separator: #45484c;
+    --control-edge: #94979c;
     --status-pass: #9ccb6b;
-    --status-pass-bg: #22382f;
-    --status-fail: #f5a18a;
-    --status-fail-bg: #45262f;
-    --agent-tint: rgb(157 178 255 / .09);
-    --human-tint: rgb(255 160 77 / .2);
-    --elevation-1: inset 0 1px rgb(236 239 250 / .06);
+    --status-pass-bg: #2a3a22;
+    --status-fail: #ff9db4;
+    --status-fail-bg: #4a2230;
+    --agent-tint: rgb(255 138 74 / .05);
+    --human-tint: rgb(134 174 255 / .2);
+    --elevation-1: inset 0 1px rgb(241 241 239 / .06);
   }
 }
-:root[data-theme='dark'] {
+:root[data-theme='dark'], .journal-close, .journal-footer {
   color-scheme: dark;
-  --surface-0: #10152a;
-  --surface-band: #182040;
-  --surface-1: #1c2547;
-  --surface-2: #28335f;
-  --text-1: #eceffa;
-  --text-2: #b4bdda;
-  --text-3: #a7b1d3;
-  --accent: #9db2ff;
-  --accent-strong: #bccbff;
-  --on-accent: #10152a;
-  --human: #ffb36e;
-  --human-fill: #ffa04d;
-  --on-human: #22120a;
-  --focus-ring: #eceffa;
-  --separator: #36416c;
-  --control-edge: #8b96c0;
+  --surface-0: #1a1b1d;
+  --surface-band: #242628;
+  --surface-1: #2c2e31;
+  --surface-2: #35383c;
+  --text-1: #f1f1ef;
+  --text-2: #b6b8bc;
+  --text-3: #afb1b6;
+  --accent: #ff8a4a;
+  --accent-strong: #ffa873;
+  --on-accent: #1a1b1d;
+  --human: #9dbdff;
+  --human-fill: #86aeff;
+  --on-human: #0e1a33;
+  --focus-ring: #f1f1ef;
+  --separator: #45484c;
+  --control-edge: #94979c;
   --status-pass: #9ccb6b;
-  --status-pass-bg: #22382f;
-  --status-fail: #f5a18a;
-  --status-fail-bg: #45262f;
-  --agent-tint: rgb(157 178 255 / .09);
-  --human-tint: rgb(255 160 77 / .2);
-  --elevation-1: inset 0 1px rgb(236 239 250 / .06);
+  --status-pass-bg: #2a3a22;
+  --status-fail: #ff9db4;
+  --status-fail-bg: #4a2230;
+  --agent-tint: rgb(255 138 74 / .05);
+  --human-tint: rgb(134 174 255 / .2);
+  --elevation-1: inset 0 1px rgb(241 241 239 / .06);
 }
+/* The closing band and footer are graphite in both themes. */
+.journal-close, .journal-footer { --surface-0: #121314; color: var(--text-1); }
 .journal-shell, .journal-chrome-shell { width: min(1232px, calc(100% - clamp(2rem, 7vw, 6rem))); margin-inline: auto; }
-.journal-header { background: var(--surface-0); border-bottom: 1px solid var(--separator); }
+.journal-header { background: var(--surface-1); border-bottom: 1px solid var(--separator); }
 .journal-header[data-menu-enhanced] { position: sticky; top: 0; z-index: 40; }
 .journal-header-layout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 72px; gap: 0 12px; }
 .journal-header :is(.journal-wordmark, .journal-navlink, .journal-nav-contact, button), .journal-footer a {
@@ -226,11 +228,11 @@ svg{display:block;width:var(--zoom,100%);min-width:270px;height:auto}
 .journal-header .journal-navlink { color: var(--text-2); padding-inline: var(--nav-link-inset); border-radius: var(--radius-input); text-decoration: none; }
 .journal-header .journal-navlink:hover, .journal-header [aria-current] { color: var(--text-1); text-decoration: underline; text-underline-offset: .24em; }
 .journal-header .journal-nav-contact, .journal-header .journal-nav-contact:focus-visible {
-  justify-content: center; padding-inline: 18px; border-radius: var(--radius-pill);
+  justify-content: center; padding-inline: 18px; border-radius: var(--radius-input);
   background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none;
 }
 .journal-header .journal-nav-contact:hover { background: var(--accent-strong); }
-.journal-header .journal-menu-toggle { display: none; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--control-edge); background: var(--surface-2); color: var(--text-1); font-family: inherit; cursor: pointer; }
+.journal-header .journal-menu-toggle { display: none; padding: 0 12px; border-radius: var(--radius-input); border: 1px solid var(--control-edge); background: var(--surface-2); color: var(--text-1); font-family: inherit; cursor: pointer; }
 .journal-header :is(a, button):focus-visible, .journal-footer a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 /* One switch, drawn as two choices. The root attribute paints it, so it is right before scripts sync aria-checked. */
 .theme-switch { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; cursor: pointer; }
@@ -247,7 +249,7 @@ html:not([data-theme]) .theme-switch { display: none; }
   .journal-header .theme-switch { justify-content: center; }
   .theme-switch > span { min-width: 44px; min-height: 44px; padding: 0; }
   .theme-switch > span > span { display: none; }
-  .theme-switch > span:is(:first-child, :last-child) { border: 1px solid var(--control-edge); border-radius: var(--radius-pill); }
+  .theme-switch > span:is(:first-child, :last-child) { border: 1px solid var(--control-edge); border-radius: var(--radius-input); }
   [data-theme='light'] .theme-switch > span:last-child, [data-theme='dark'] .theme-switch > span:first-child { display: none; }
   /* The menu opens as an overlay, so one row is enough. A long brand wraps inside its own space. */
   .journal-header[data-menu-enhanced] .journal-header-layout { flex-wrap: nowrap; }
@@ -280,8 +282,8 @@ html:not([data-theme]) .theme-switch { display: none; }
 }
 .journal-seam::after { left: 3px; }
 .journal-seam > span::after { right: 3px; }
-.journal-seam > span { padding: 4px 16px; border: 1px solid var(--separator); border-radius: var(--radius-pill); background: var(--surface-0); color: var(--text-2); font-size: .875rem; }
-.journal-close { background: var(--surface-band); border-top: 1px solid var(--separator); }
+.journal-seam > span { padding: 4px 16px; border: 1px solid var(--separator); border-radius: var(--radius-input); background: var(--surface-0); color: var(--text-2); font-size: .875rem; }
+.journal-close { background: var(--surface-0); border-top: 1px solid var(--separator); }
 .journal-actions.journal-close { margin-top: 0; padding: 16px; }
 /* inline chrome:end */
 </style>

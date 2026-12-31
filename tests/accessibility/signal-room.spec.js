@@ -8,8 +8,9 @@ function focusOutline() {
   if (node.tagName === 'IFRAME') return 'frame';
   const target = node.matches('.pipeline-options input') ? node.nextElementSibling : node;
   const outline = getComputedStyle(target);
-  // The roadblock switch bar is navy in both themes, so its ring is white there.
-  const expected = node.closest('.roadblock-controls') ? 'rgb(255, 255, 255)' : 'rgb(19, 26, 51)';
+  // Bands that stay dark in the light theme carry a light ring.
+  const expected = node.closest('.home-hero') ? 'rgb(255, 255, 255)'
+    : node.closest('.journal-close, .journal-footer') ? 'rgb(241, 241, 239)' : 'rgb(28, 29, 31)';
   return { expected, label: node.id || node.getAttribute('aria-label') || node.localName, width: parseFloat(outline.outlineWidth), style: outline.outlineStyle, color: outline.outlineColor };
 }
 
@@ -28,7 +29,7 @@ for (const width of [390, 1440]) {
         const { findings, minima } = await page.evaluate(auditPaint);
         expect.soft(findings.text, `${path} ${state}: visible text`).toEqual([]);
         expect.soft(findings.edge, `${path} ${state}: control edges`).toEqual([]);
-        expect.soft(findings.amber, `${path} ${state}: amber outside human approval`).toEqual([]);
+        expect.soft(findings.human, `${path} ${state}: blue outside human approval`).toEqual([]);
         expect.soft(findings.radius, `${path} ${state}: radius scale`).toEqual([]);
         measurements.push({ path, state, ...minima });
       };
@@ -100,20 +101,20 @@ for (const [name, css, markup] of [
   ['box-shadow', '#paint-probe { box-shadow: 0 0 1px #fff, inset 0 0 2px var(--human); }'],
   ['text-decoration-color', '#paint-probe { text-decoration: underline var(--human); }'],
   ['caret-color', '#paint-probe { caret-color: var(--human); }', '<input id="paint-probe" type="text" aria-label="Paint probe">'],
-  ['orange near hue 28', '#paint-probe { background-color: hsl(28 80% 55%); }'],
+  ['blue near hue 219', '#paint-probe { background-color: hsl(219 80% 55%); }'],
 ]) {
   test(`guide paint probe flags ${name} outside human approval`, async ({ page }) => {
     const { findings } = await paintProbe(page, css, markup);
-    expect(findings.amber).toContainEqual(expect.stringContaining('#paint-probe'));
+    expect(findings.human).toContainEqual(expect.stringContaining('#paint-probe'));
   });
 }
 
-test('guide paint probe allows amber on human approval only', async ({ page }) => {
+test('guide paint probe allows blue on human approval only', async ({ page }) => {
   const { findings } = await paintProbe(page, '#paint-probe { color: var(--human); }',
     '<button id="paint-probe">Approve</button>');
-  expect(findings.amber).toContainEqual(expect.stringContaining('#paint-probe'));
+  expect(findings.human).toContainEqual(expect.stringContaining('#paint-probe'));
   await page.getByRole('button', { name: 'Approve', exact: true }).evaluate(el => el.setAttribute('data-human-approval', ''));
-  expect((await page.evaluate(auditPaint)).findings.amber).not.toContainEqual(expect.stringContaining('#paint-probe'));
+  expect((await page.evaluate(auditPaint)).findings.human).not.toContainEqual(expect.stringContaining('#paint-probe'));
 });
 
 for (const [name, css, markup, target] of [
@@ -132,7 +133,7 @@ for (const [name, css, markup, target] of [
 test('guide paint probe allows status pass and fail tokens', async ({ page }) => {
   const { findings } = await paintProbe(page, '',
     '<span id="paint-probe-pass" class="status status--pass">Pass</span> <span id="paint-probe-fail" class="status status--fail">Fail</span>');
-  expect(findings.amber).not.toContainEqual(expect.stringContaining('#paint-probe-'));
+  expect(findings.human).not.toContainEqual(expect.stringContaining('#paint-probe-'));
 });
 
 test('the independent explorer uses the same palette as the journal', async ({ page }) => {

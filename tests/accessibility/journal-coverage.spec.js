@@ -22,21 +22,6 @@ const stateOnly = new Set([
   '[data-theme="dark"] .theme-switch > span:first-child', // Dark theme.
   '[data-theme="dark"] .theme-switch > span:last-child', // Dark theme.
   'html:not([data-theme]) .theme-switch', // Switch hidden when theme.js has not run.
-  '.roadblock-controls button:focus-visible', // Keyboard focus on a roadblock button.
-  '.roadblock-controls button:hover', // Pointer over a roadblock button.
-  '.roadblock-log:not([data-stepped]) .roadblock-bar::before', // No JavaScript.
-  '.roadblock-sign:hover', // Pointer over the closing contact link.
-  '[data-fixed] .roadblock-scene .broken', // Fixed roadblock.
-  '[data-fixed] .roadblock-scene .fixed', // Fixed roadblock.
-  '[data-fixed] .roadblock-scene .gate-chip', // Fixed roadblock.
-  '[data-fixed] .roadblock-scene .hidden-work', // Fixed roadblock.
-  '[data-fixed] .roadblock-scene .lamp', // Fixed roadblock.
-  '[data-fixed] .roadblock-scene .mail', // Fixed roadblock.
-  '[data-fixed] .roadblock-scene :is(.beam, .door)', // Fixed roadblock.
-  '[data-fixed] .roadblock-story', // Fixed roadblock.
-  '[data-repaired] .roadblock-bar::before', // Fixed roadblock.
-  '[data-repaired] .roadblock-switch::before', // Fixed roadblock.
-  '[data-stepped] [data-fixed] .roadblock-broke', // Fixed roadblock.
   ':focus-visible', // Generic indicator after keyboard focus moves to a control.
   'a:hover', // Pointer over an ordinary link.
   'a:not(.journal-button):focus-visible', // Keyboard focus on a non-button link.

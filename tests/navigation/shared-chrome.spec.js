@@ -66,7 +66,7 @@ for (const route of routes) {
         await expect(toggle).toHaveCount(1);
         await toggle.click();
         const { findings } = await page.evaluate(auditPaint);
-        expect(findings).toEqual({ text: [], edge: [], radius: [], amber: [] });
+        expect(findings).toEqual({ text: [], edge: [], radius: [], human: [] });
       } else {
         await expect(toggle).toHaveCount(1);
         await expect(toggle).toBeHidden();

@@ -42,7 +42,7 @@ export function auditPaint() {
     }
     return cache.get(el);
   }
-  const findings = { text: [], edge: [], radius: [], amber: [] };
+  const findings = { text: [], edge: [], radius: [], human: [] };
   const minima = { text: null, edge: null };
   function check(kind, el, fg, bgs, threshold, detail) {
     if (!fg) throw new Error(`Unrecognized ${kind} paint on ${label(el)}: ${detail}`);
@@ -64,16 +64,15 @@ export function auditPaint() {
     const node = walker.currentNode;
     if (node.textContent.trim() && visible(node.parentElement)) text(node.parentElement, style(node.parentElement), node.textContent.trim().slice(0, 45));
   }
-  function amber([r, g, b, a = 1]) {
+  function humanBlue([r, g, b, a = 1]) {
     const spread = Math.max(r, g, b) - Math.min(r, g, b);
-    if (a === 0 || spread < 12 || r < g || g <= b) return false;
-    const hue = 60 * (g - b) / spread;
-    // Include orange near 28 degrees without classifying the status tokens
-    // as amber: fail is red-orange below this window, and pass is green.
-    return hue >= 26 && hue <= 60;
+    // The graphite neutrals lean slightly blue, with a spread of 8 at most.
+    if (a === 0 || spread < 12 || b < r || b < g) return false;
+    const hue = 240 + 60 * (r - g) / spread;
+    return hue >= 195 && hue <= 250;
   }
   const borderSides = ['Top', 'Right', 'Bottom', 'Left'];
-  function inspectAmber(el, css, pseudo = '') {
+  function inspectHuman(el, css, pseudo = '') {
     if (el.closest('[data-human-approval]')) return;
     const paints = {
       color: css.color,
@@ -89,7 +88,7 @@ export function auditPaint() {
     for (const side of borderSides) if (parseFloat(css[`border${side}Width`])) paints[`border${side}`] = css[`border${side}Color`];
     if (el instanceof SVGElement) Object.assign(paints, { fill: css.fill, stroke: css.stroke });
     for (const [prop, value] of Object.entries(paints)) {
-      if (stops(value).some(amber)) findings.amber.push(`${label(el)}${pseudo}: ${prop} ${value}`);
+      if (stops(value).some(humanBlue)) findings.human.push(`${label(el)}${pseudo}: ${prop} ${value}`);
     }
   }
   const cornerRadii = ['0px', '8px', '14px', '22px', '999px'];
@@ -107,11 +106,11 @@ export function auditPaint() {
   for (const el of document.querySelectorAll('body *')) {
     if (!visible(el)) continue;
     const css = style(el);
-    inspectAmber(el, css);
+    inspectHuman(el, css);
     for (const pseudo of ['::before', '::after', '::marker']) {
       const paint = getComputedStyle(el, pseudo);
       if (pseudo === '::marker' ? css.display === 'list-item' : !['none', 'normal'].includes(paint.content)) {
-        inspectAmber(el, paint, pseudo);
+        inspectHuman(el, paint, pseudo);
         if (pseudo !== '::marker' && paint.display !== 'none' && paint.visibility === 'visible' && Number(paint.opacity) > 0) {
           inspectRadius(el, paint, pseudo);
         }

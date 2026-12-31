@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { routes, visit } from '../accessibility/signal-room.js';
 
-test('each public route uses only locally hosted Archivo, Anybody and Atkinson for headings and prose', async ({ page, request, baseURL }) => {
+test('each public route uses only locally hosted Archivo and Atkinson for headings and prose', async ({ page, request, baseURL }) => {
   const remote = [];
   const origin = new URL(baseURL).origin;
   page.on('request', req => {
@@ -20,18 +20,15 @@ test('each public route uses only locally hosted Archivo, Anybody and Atkinson f
       preloads: [...document.querySelectorAll('link[as=font]')].map(link => new URL(link.href).pathname),
     }));
     expect.soft(fonts.body, path).toMatch(/^"?Atkinson Hyperlegible Next/);
-    // The /work/ closing section has its own display face, chosen by the owner's 2026-12-30 feedback.
-    expect.soft(fonts.headings, path).toEqual(path === '/work/' ? ['Archivo', 'Anybody'] : ['Archivo']);
+    expect.soft(fonts.headings, path).toEqual(['Archivo']);
     expect.soft(fonts.loaded, path).toEqual(expect.arrayContaining(['Archivo', 'Atkinson Hyperlegible Next']));
     expect.soft(fonts.preloads, path).toContain('/fonts/archivo-latin-v1.woff2');
     expect.soft(fonts.retired, path).toBe(false);
   }
   expect(remote).toEqual([]);
-  for (const face of ['archivo', 'anybody']) {
-    const license = await request.get(`/fonts/LICENSE-${face}.txt`);
-    expect(license.ok(), face).toBe(true);
-    expect(await license.text(), face).toContain('SIL OPEN FONT LICENSE');
-  }
+  const license = await request.get('/fonts/LICENSE-archivo.txt');
+  expect(license.ok()).toBe(true);
+  expect(await license.text()).toContain('SIL OPEN FONT LICENSE');
 });
 
 test('the Home display heading has a word gap of at least 0.18em', async ({ page }) => {

@@ -38,11 +38,13 @@ Reference screenshots of the approved mockup are in `docs/plans/site-redesign/`.
 
 This replaces the colours and the closing band described below. The rest of the plan stands.
 
-- Palette: cobalt and tangerine, chosen by the owner from three mockups. Cobalt marks the agents and the main actions. Tangerine marks the human decision only, as amber did.
+- Palette: graphite and signal orange, chosen by the owner on 2026-12-31 from the same three mockups. It replaced cobalt and tangerine. Orange marks the agents and the main actions. Blue marks the human decision only, as amber did.
+- The home hero, the closing bands and the footer set their own tokens. The hero is graphite in the light theme and burnt orange in the dark one. The bands and footer are graphite in both.
+- `/work/` ends with an AI news strip, chosen by the owner on 2026-12-31. It shows the three newest entries from `docs/research/ai-news.json` at build time, so the page makes no outside requests.
+- Buttons use the 8px radius. Pills remain for status labels only.
 - Themes: every page has a light and a dark theme. The first visit follows the system setting. The header switch overrides it and the choice is kept in the browser's local storage. Without JavaScript the page follows the system setting and the switch is hidden.
 - Token values live in the theme block at the top of `public/journal.css`. `--human-fill` is new: solid fills use it, while `--human` is for text and lines. `render-site-chrome.mjs` copies the block and `theme.js` into the explorer, whose CSP blocks external files.
-- The angled closing band and its line are gone. The band is now a flat tinted section with a hairline on top.
-- `/work/` ends with a roadblock log, also chosen by the owner, then redesigned from their comments: flat full-width shades, the Anybody typeface, and scenes a visitor can fix or break. It keeps its own colours in both themes. Its stories live in `src/content/roadblocks.js` and may only restate published case studies.
+- The angled closing band and its line are gone. The band is now a flat graphite section.
 
 ## Problem
 

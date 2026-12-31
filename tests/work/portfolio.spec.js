@@ -22,7 +22,7 @@ test('W1: the portfolio has the approved heading, metadata, and sitemap entry', 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', intro);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://jbresearchsolutions.com/work/');
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://jbresearchsolutions.com/work/');
-  await expect(main.locator('time')).toHaveCount(0);
+  await expect(main.getByRole('region', { name: 'Case records' }).locator('time')).toHaveCount(0);
   await expect(main.getByText('The pipeline documents itself.', { exact: true })).toHaveCount(0);
 });
 

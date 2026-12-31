@@ -119,9 +119,9 @@ test('guide tables have captions and scroll with the keyboard without moving the
       await region.press('ArrowRight');
       await expect(region).toBeFocused();
       await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-      await expect(region).toHaveCSS('outline-color', 'rgb(19, 26, 51)');
+      await expect(region).toHaveCSS('outline-color', 'rgb(28, 29, 31)');
       await expect(region).toHaveCSS('outline-style', 'solid');
-      await expect(region).toHaveCSS('border-top-color', 'rgb(111, 120, 154)');
+      await expect(region).toHaveCSS('border-top-color', 'rgb(116, 119, 123)');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     }
   }
@@ -134,7 +134,7 @@ test('reading links stay underlined in default, visited, hover and focus states'
     await page.mouse.move(0, 0);
     const link = page.getByRole('main').locator('a[href]:not(.journal-button)').first();
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
-    await expect(link).toHaveCSS('color', 'rgb(36, 67, 201)');
+    await expect(link).toHaveCSS('color', 'rgb(163, 57, 12)');
     // Browsers intentionally hide history-sensitive computed styles. Check a
     // matching visited rule with explicit paint, then exercise hover and focus.
     const visited = await link.evaluate(el => {
@@ -144,13 +144,13 @@ test('reading links stay underlined in default, visited, hover and focus states'
     });
     expect.soft(visited, `${path}: explicit visited state`).toBe(true);
     await link.hover();
-    await expect.soft(link).toHaveCSS('color', 'rgb(27, 52, 159)', { timeout: 700 });
+    await expect.soft(link).toHaveCSS('color', 'rgb(131, 44, 7)', { timeout: 700 });
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
     await page.mouse.move(0, 0);
     await link.press('Shift');
     await expect(link).toBeFocused();
     await expect(link).toHaveCSS('outline-style', 'solid');
-    await expect(link).toHaveCSS('outline-color', 'rgb(19, 26, 51)');
+    await expect(link).toHaveCSS('outline-color', 'rgb(28, 29, 31)');
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
   }
 });
@@ -174,16 +174,16 @@ test('explorer inspection keeps focus visible on the selected node and clear act
   await node.press('Enter');
   await expect(node).toBeFocused();
   await expect(node).toHaveAttribute('aria-pressed', 'true');
-  await expect(node).toHaveCSS('outline-color', 'rgb(19, 26, 51)');
+  await expect(node).toHaveCSS('outline-color', 'rgb(28, 29, 31)');
   const inspector = page.getByRole('region', { name: 'Node inspector' });
   await expect(inspector).toContainText('whose status it can follow through completion');
-  await expect(inspector).toHaveCSS('background-color', 'rgb(230, 234, 250)');
+  await expect(inspector).toHaveCSS('background-color', 'rgb(230, 230, 227)');
   const clear = inspector.getByRole('button', { name: 'Clear selection' });
   await clear.press('Shift');
   await expect(clear).toBeFocused();
   await expect(clear).toHaveCSS('outline-style', 'solid');
-  await expect(clear).toHaveCSS('outline-color', 'rgb(19, 26, 51)');
-  expect((await page.evaluate(auditPaint)).findings).toEqual({ text: [], edge: [], radius: [], amber: [] });
+  await expect(clear).toHaveCSS('outline-color', 'rgb(28, 29, 31)');
+  expect((await page.evaluate(auditPaint)).findings).toEqual({ text: [], edge: [], radius: [], human: [] });
   await clear.press('Enter');
   await expect(inspector).toContainText('Select a node');
 });
