@@ -2,8 +2,11 @@ import { test, expect } from '@playwright/test';
 
 test('skip link moves keyboard focus to the main landmark', async ({ page }) => {
   await page.goto('/');
+  const skipLink = page.getByRole('link', { name: 'Skip to content' });
+  // React can finish drawing just after the load event; a Tab before that goes nowhere.
+  await expect(skipLink).toBeAttached();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await expect(skipLink).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
 });
@@ -37,7 +40,7 @@ test('mobile menu closes, hands off keyboard focus, and has no horizontal overfl
   await expect(nav.getByRole('link', { name: 'Work Portfolio' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
-  await expect(toggle).toHaveCSS('border-top-left-radius', '999px');
+  await expect(toggle).toHaveCSS('border-top-left-radius', '8px');
   await expect(toggle).toHaveCSS('outline-style', 'solid');
   await toggle.press('Enter');
   const work = nav.getByRole('link', { name: 'Work Portfolio', exact: true });

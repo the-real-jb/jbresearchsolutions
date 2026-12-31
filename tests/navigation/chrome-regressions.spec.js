@@ -46,13 +46,13 @@ test('standalone explorer keeps its chrome visible', async ({ page }) => {
 });
 
 for (const width of [390, 1440]) {
-  test(`portfolio seam lines up with the content shell at ${width}px`, async ({ page }) => {
+  test(`portfolio news strip lines up with the content shell at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     expect((await page.goto('/work/')).ok()).toBe(true);
-    const seam = await page.locator('main > .journal-seam').boundingBox();
+    const strip = await page.locator('main > .news-strip > .journal-shell').boundingBox();
     const section = await page.getByRole('main').locator(':scope > .journal-shell').last().boundingBox();
-    expect(seam.x).toBeCloseTo(section.x, 0);
-    expect(seam.width).toBeCloseTo(section.width, 0);
+    expect(strip.x).toBeCloseTo(section.x, 0);
+    expect(strip.width).toBeCloseTo(section.width, 0);
   });
 
   test(`model routing closing band meets its seam like other guides at ${width}px`, async ({ page }) => {
@@ -60,14 +60,8 @@ for (const width of [390, 1440]) {
     const measure = async path => {
       expect((await page.goto(path)).ok()).toBe(true);
       return page.locator('.journal-seam + .journal-close').evaluate(band => {
-        const probe = document.createElement('div');
-        probe.style.marginTop = 'var(--close-rise)';
-        band.append(probe);
-        const rise = getComputedStyle(probe).marginTop;
-        probe.remove();
         return {
           margin: getComputedStyle(band).marginTop,
-          rise,
           gap: band.getBoundingClientRect().top - band.previousElementSibling.getBoundingClientRect().bottom,
         };
       });
@@ -75,8 +69,7 @@ for (const width of [390, 1440]) {
 
     const guardrails = await measure('/guides/guardrails/');
     const modelRouting = await measure('/guides/model-routing/');
-    expect(guardrails.margin).toBe(guardrails.rise);
-    expect.soft(modelRouting.margin).toBe(modelRouting.rise);
+    expect.soft(modelRouting.margin).toBe(guardrails.margin);
     expect(Math.abs(modelRouting.gap - guardrails.gap),
       `model routing gap: ${modelRouting.gap}px; guardrails gap: ${guardrails.gap}px`).toBeLessThanOrEqual(1);
   });

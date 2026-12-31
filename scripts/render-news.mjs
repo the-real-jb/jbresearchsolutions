@@ -13,11 +13,14 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
 })[char]);
 // UTC keeps the printed day the same wherever the page is generated.
 const longDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const isDate = value => {
   const parsed = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 };
-const time = date => `<time datetime="${date}">${longDate.format(new Date(`${date}T00:00:00Z`))}</time>`;
+const time = (date, format = longDate) => `<time datetime="${date}">${format.format(new Date(`${date}T00:00:00Z`))}</time>`;
+
+const anchor = ({ date, title }) => `${date}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 
 function validate(entry) {
   const problem = reason => new Error(`News entry "${entry.title}": ${reason}`);
@@ -29,10 +32,32 @@ function validate(entry) {
   if (URL.parse(entry.source.url)?.protocol !== 'https:') throw problem('source must be an https URL');
 }
 
-export function renderNews({ entries }) {
+function newestFirst(entries) {
   if (!entries.length) throw new Error('News entry list is empty');
   entries.forEach(validate);
-  const items = entries.toSorted((a, b) => b.date.localeCompare(a.date)).map(entry => `<li>
+  return entries.toSorted((a, b) => b.date.localeCompare(a.date));
+}
+
+// The work page ends with the newest entries. Each one links to its note on the news page.
+export function renderNewsStrip({ entries }, count = 3) {
+  return `<section class="news-strip" aria-labelledby="news-strip-title">
+    <div class="journal-shell">
+      <div class="news-strip-head">
+        <h2 id="news-strip-title">What changed in agentic development</h2>
+        <a class="journal-link" href="${route}">All AI news</a>
+      </div>
+      <ul role="list">
+        ${newestFirst(entries).slice(0, count).map(entry => `<li>
+          <p>${time(entry.date, shortDate)}, ${escape(entry.source.name)}</p>
+          <h3><a href="${route}#${anchor(entry)}">${escape(entry.title)}</a></h3>
+        </li>`).join('\n        ')}
+      </ul>
+    </div>
+  </section>`;
+}
+
+export function renderNews({ entries }) {
+  const items = newestFirst(entries).map(entry => `<li id="${anchor(entry)}">
         <article>
           <p class="case-context">${time(entry.date)}</p>
           <h2>${escape(entry.title)}</h2>
@@ -47,8 +72,8 @@ export function renderNews({ entries }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#12140f">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#efefed">
+  <meta name="color-scheme" content="light dark">
   <link rel="preload" href="/fonts/archivo-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
   <title>AI news | JB Research Solutions</title>
@@ -56,6 +81,7 @@ export function renderNews({ entries }) {
   <link rel="canonical" href="${canonical}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/journal.css">
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/work/case-study.css">
   <link rel="stylesheet" href="/guides/guides.css">
   <link rel="stylesheet" href="/news/news.css">

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { renderNews } from './render-news.mjs';
+import { renderNews, renderNewsStrip } from './render-news.mjs';
 
 const entry = {
   date: '2026-12-01',
@@ -31,4 +31,14 @@ for (const [reason, change] of [
 
 test('refuses an empty list', () => {
   assert.throws(() => renderNews({ entries: [] }), /News entry/);
+});
+
+test('the strip shows only the newest entries, escaped and linked to matching ids', () => {
+  const entries = ['2026-12-01', '2026-12-04', '2026-12-03', '2026-12-02'].map(date => ({ ...entry, date, checked: '2026-12-05', title: `<b>${date}</b>` }));
+  const strip = renderNewsStrip({ entries });
+  const ids = [...strip.matchAll(/href="\/news\/#([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(ids.map(id => id.slice(0, 10)), ['2026-12-04', '2026-12-03', '2026-12-02']);
+  assert.ok(!strip.includes('<b>'));
+  const page = renderNews({ entries });
+  for (const id of ids) assert.ok(page.includes(`id="${id}"`));
 });

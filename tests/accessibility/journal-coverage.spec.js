@@ -17,6 +17,11 @@ const stateOnly = new Set([
   '.journal-link:hover', // Pointer over a styled prose or proof link.
   '.record:focus-within::before', // Portfolio lamp while a record descendant has focus.
   '.record:hover::before', // Portfolio lamp while the record is hovered.
+  ':root:not([data-theme])', // System dark setting when theme.js has not run.
+  ':root[data-theme="dark"]', // Dark theme.
+  '[data-theme="dark"] .theme-switch > span:first-child', // Dark theme.
+  '[data-theme="dark"] .theme-switch > span:last-child', // Dark theme.
+  'html:not([data-theme]) .theme-switch', // Switch hidden when theme.js has not run.
   ':focus-visible', // Generic indicator after keyboard focus moves to a control.
   'a:hover', // Pointer over an ordinary link.
   'a:not(.journal-button):focus-visible', // Keyboard focus on a non-button link.

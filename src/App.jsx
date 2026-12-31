@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import Coverage from '@/components/Coverage';
 import ConceptDemo from '@/components/ConceptDemo';
 import Offers from '@/components/Offers';
 import PortfolioTeaser from '@/components/PortfolioTeaser';
@@ -19,7 +20,7 @@ export default function App() {
       <Header />
       <main id="main-content" tabIndex={-1}>
         <Hero />
-        <div className="journal-seam journal-chrome-shell home-seam" aria-hidden="true"><span><strong>Demo</strong> See one change move through</span></div>
+        <Coverage />
         <ConceptDemo />
         <Offers />
         <PortfolioTeaser />

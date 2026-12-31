@@ -6,8 +6,8 @@ import { caseRoutes, visit } from '../accessibility/signal-room.js';
 
 // Captured from the built 5f7ac97 archive at 1440px. Hash nonblank visible text
 // nodes in DOM order, retaining punctuation, inline spaces and preformatted text.
-// Re-recorded when the AI News link joined the header; without that one label the
-// text still matched 5f7ac97.
+// Re-recorded when the AI News link and the theme switch joined the header; without
+// those labels the text still matched 5f7ac97.
 const baselineText = JSON.parse(readFileSync(new URL('../fixtures/case-text-5f7ac97.json', import.meta.url), 'utf8'));
 const prose = 'main p:not(.lead, .case-context, .note, figure p, :has(.journal-button))';
 
@@ -50,7 +50,7 @@ for (const path of caseRoutes) {
     expect(await h1.evaluate(heading => {
       const band = heading.closest('.journal-hero');
       return Boolean(band && band.getBoundingClientRect().width === innerWidth
-        && getComputedStyle(band).backgroundImage !== 'none');
+        && !['rgba(0, 0, 0, 0)', getComputedStyle(document.body).backgroundColor].includes(getComputedStyle(band).backgroundColor));
     })).toBe(true);
     const back = page.getByRole('main').getByRole('link', { name: 'Back to the case files' });
     expect(await back.evaluate(link => link.closest('.journal-close')?.getBoundingClientRect().width)).toBe(1440);
@@ -98,8 +98,8 @@ test('the case prose link stays underlined and distinguishes default, visited, h
   expect.soft(hover).not.toEqual(normal);
   expect.soft((await page.evaluate(auditPaint)).findings.text).toEqual([]);
   await page.mouse.move(0, 0);
-  // Wordmark and five header links precede the prose link on desktop.
-  for (let i = 0; i < 7; i++) await page.keyboard.press('Tab');
+  // Wordmark, five header links and the theme switch precede the prose link on desktop.
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
   await expect(link).toBeFocused();
   expect(await link.evaluate(el => el.matches(':focus-visible'))).toBe(true);
   const focus = await paint();

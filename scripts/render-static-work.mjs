@@ -2,9 +2,11 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { block, seam, siteFooter, siteHeader, syncStaticChrome } from './render-site-chrome.mjs';
+import { block, siteFooter, siteHeader, syncStaticChrome } from './render-site-chrome.mjs';
+import { renderNewsStrip } from './render-news.mjs';
 import { cases } from '../src/content/cases.js';
 
+const news = JSON.parse(await readFile(new URL('../docs/research/ai-news.json', import.meta.url), 'utf8'));
 const writeWork = process.argv.includes('--write-work');
 if (!writeWork) await syncStaticChrome({ check: true });
 
@@ -33,6 +35,7 @@ try {
       throw new Error('Stale work portfolio. Run node scripts/render-static-work.mjs --write-work.');
     }
     const { default: Hero } = await vite.ssrLoadModule('/src/components/Hero.jsx');
+    const { default: Coverage } = await vite.ssrLoadModule('/src/components/Coverage.jsx');
     const { default: Offers } = await vite.ssrLoadModule('/src/components/Offers.jsx');
     const { default: PortfolioTeaser } = await vite.ssrLoadModule('/src/components/PortfolioTeaser.jsx');
     const { contactEmail } = await vite.ssrLoadModule('/src/content/contact.js');
@@ -42,6 +45,7 @@ try {
     if (!template.includes(marker)) throw new Error('Missing static work marker in built HTML');
     const fallback = renderToStaticMarkup(createElement('main', null,
       createElement(Hero, { interactive: false }),
+      createElement(Coverage),
       createElement(Offers),
       createElement(PortfolioTeaser, { showPortfolioLink: false }),
       createElement('section', { id: 'contact', className: 'journal-section journal-close home-fallback-contact' },
@@ -66,7 +70,7 @@ function renderPortfolio(records) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <link rel="preload" href="/fonts/archivo-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
   <title>${title} | JB Research Solutions</title>
@@ -74,6 +78,7 @@ function renderPortfolio(records) {
   <link rel="canonical" href="${canonical}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/journal.css">
+  <script src="/theme.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="${canonical}">
   <meta property="og:title" content="${title}">
@@ -120,9 +125,12 @@ ${block('site-header', siteHeader(route))}
       </article>
     </div>
   </section>
-  ${seam(title, 'journal-shell')}
+  ${renderNewsStrip(news)}
   <div class="journal-close portfolio-close">
-    <div class="journal-shell"><a class="journal-button" href="/#contact">Discuss your project</a></div>
+    <div class="journal-shell">
+      <h2>Stuck on something like this?</h2>
+      <a class="journal-button" href="/#contact">Discuss your project</a>
+    </div>
   </div>
 </main>
 ${block('site-footer', siteFooter())}

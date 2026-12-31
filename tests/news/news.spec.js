@@ -28,3 +28,19 @@ test('every entry shows its date, summary and source, newest first', async ({ pa
     await expect(item.getByRole('link')).toHaveText(`Source: ${entry.source.name}`);
   }
 });
+
+test('the work page ends with the three newest entries, each linked to its note on the news page', async ({ page }) => {
+  await page.goto('/work/');
+  const strip = page.getByRole('region', { name: 'What changed in agentic development' });
+  const links = strip.getByRole('listitem').getByRole('link');
+  await expect(links).toHaveText(newestFirst.slice(0, 3).map(entry => entry.title));
+  await expect(strip.getByRole('listitem').locator('time')).toHaveText([/^[A-Z][a-z]{2} \d{1,2}$/, /^[A-Z][a-z]{2} \d{1,2}$/, /^[A-Z][a-z]{2} \d{1,2}$/]);
+  await expect(strip.getByRole('link', { name: 'All AI news' })).toHaveAttribute('href', path);
+  const hrefs = await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+  await page.goto(path);
+  for (const [index, href] of hrefs.entries()) {
+    const [target, id] = href.split('#');
+    expect(target).toBe(path);
+    await expect(page.locator(`[id="${id}"]`).getByRole('heading')).toHaveText(newestFirst[index].title);
+  }
+});

@@ -34,6 +34,18 @@ Follow-ups outside this plan: #66 (social card and og:image alt), #67 (contact t
 
 Reference screenshots of the approved mockup are in `docs/plans/site-redesign/`. The interactive mockup HTML stays outside the repo (owner's local design folder) so this branch stays doc-only.
 
+## Owner decision (2026-12-30): new palette and themes
+
+This replaces the colours and the closing band described below. The rest of the plan stands.
+
+- Palette: graphite and signal orange, chosen by the owner on 2026-12-31 from the same three mockups. It replaced cobalt and tangerine. Orange marks the agents and the main actions. Blue marks the human decision only, as amber did.
+- The home hero, the closing bands and the footer set their own tokens. The hero is graphite in the light theme and burnt orange in the dark one. The bands and footer are graphite in both.
+- `/work/` ends with an AI news strip, chosen by the owner on 2026-12-31. It shows the three newest entries from `docs/research/ai-news.json` at build time, so the page makes no outside requests.
+- Buttons use the 8px radius. Pills remain for status labels only.
+- Themes: every page has a light and a dark theme. The first visit follows the system setting. The header switch overrides it and the choice is kept in the browser's local storage. Without JavaScript the page follows the system setting and the switch is hidden.
+- Token values live in the theme block at the top of `public/journal.css`. `--human-fill` is new: solid fills use it, while `--human` is for text and lines. `render-site-chrome.mjs` copies the block and `theme.js` into the explorer, whose CSP blocks external files.
+- The angled closing band and its line are gone. The band is now a flat graphite section.
+
 ## Problem
 
 Audit findings (homepage, master 8d383ec, 1440/768/390): 8,283px tall at desktop (12.6 phone screens), 1,218 words, nine sections with identical treatment, mechanism before benefit, a self-disclaiming hero illustration, a lane selector with no visible effect, an embedded explorer that scrolls inside the page, weak surface separation, five corner radii, no header CTA, and a generic dark-plus-mint AI-tool look. Contrast, minimum text size, overflow and tap targets all passed.

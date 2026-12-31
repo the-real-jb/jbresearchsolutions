@@ -1,13 +1,14 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { footerLinks, primaryLinks, routeHref, siteName } from '../src/site-chrome.mjs';
+import { footerLinks, primaryLinks, routeHref, siteName, themeSwitchContent, themeSwitchLabel } from '../src/site-chrome.mjs';
 
 const assets = new URL('../public/', import.meta.url);
 const explorerRoute = '/work/architecture-reference/explorer/';
 export const block = (name, content) => `<!-- ${name}:start -->\n${content}\n<!-- ${name}:end -->`;
 const year = 2026; // Keep committed HTML reproducible across calendar years.
-const explorerEmbed = `<script>
-if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = '';
+// The explorer's policy allows inline scripts only, so it carries its own copy of theme.js.
+const explorerEmbed = theme => `<script>
+${theme}if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = '';
 </script>`;
 
 export const seam = (label, shell = '') => `<div class="journal-seam${shell ? ` ${shell}` : ''}" aria-hidden="true"><span>${label}</span></div>`;
@@ -27,6 +28,7 @@ export function siteHeader(route, inlineScript) {
     <nav class="journal-site-nav" id="mobile-nav" aria-label="Main navigation">
 ${links}
     </nav>
+    <div><button type="button" class="theme-switch" role="switch" aria-checked="false" aria-label="${themeSwitchLabel}">${themeSwitchContent}</button></div>
   </div>
 </header>${inlineScript === undefined ? '\n<script defer src="/site-menu.js"></script>' : inlineScript ? `\n<script>\n${inlineScript}</script>` : ''}${analytics}`;
 }
@@ -51,7 +53,10 @@ export async function syncStaticChrome({ check }) {
   const journal = await readFile(new URL('journal.css', assets), 'utf8');
   const chrome = journal.match(/\/\* shared chrome start \*\/\n([\s\S]+?)\n\/\* shared chrome end \*\//)?.[1];
   if (!chrome) throw new Error('Missing shared chrome CSS in journal.css');
-  const styles = `/* inline chrome:start */\n${chrome}\n/* inline chrome:end */`;
+  const theme = journal.match(/\/\* theme start \*\/\n([\s\S]+?)\n\/\* theme end \*\//)?.[1];
+  if (!theme) throw new Error('Missing theme CSS in journal.css');
+  const themeScript = await readFile(new URL('theme.js', assets), 'utf8');
+  const styles = `/* inline chrome:start */\n${theme}\n${chrome}\n/* inline chrome:end */`;
   const script = await readFile(new URL('site-menu.js', assets), 'utf8');
   for (const route of routes) {
     if (route === '/' || route === '/guides/model-routing/') continue;
@@ -62,7 +67,7 @@ export async function syncStaticChrome({ check }) {
     const footer = block('site-footer', siteFooter({ closing: explorer }));
     let updated = html;
     const blocks = [['site-header', header], ['site-footer', footer]];
-    if (explorer) blocks.push(['explorer-embed', block('explorer-embed', explorerEmbed)]);
+    if (explorer) blocks.push(['explorer-embed', block('explorer-embed', explorerEmbed(themeScript))]);
     for (const [marker, replacement] of blocks) {
       const pattern = new RegExp(`<!-- ${marker}:start -->[\\s\\S]+?<!-- ${marker}:end -->`);
       if (!pattern.test(updated)) throw new Error(`Missing ${marker} markers in ${route}`);

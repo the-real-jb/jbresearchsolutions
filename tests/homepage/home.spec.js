@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { auditPaint } from '../accessibility/signal-paint.js';
 
-const title = 'Ship AI-written code you can trust | JB Research Solutions';
-const heading = 'Ship AI-written code you can actually trust.';
-const deck = 'I set up a team of AI agents for your codebase: one plans, one builds, a different one tests. Nothing ships until you approve it.';
-const description = 'A team of AI agents set up for your codebase: one plans, one builds, a different one tests. Nothing ships until you approve it. Based in Greenville, SC.';
+const title = 'An agentic SDLC for the work your team puts off | JB Research Solutions';
+const heading = 'An agentic SDLC for the work your team keeps putting off';
+const deck = 'Hand me the slow, repetitive jobs. AI agents audit everything first, save a restore point, do the work, then argue with the result. You approve what ships.';
+const description = 'AI agents audit your code and release pipeline, save a restore point, then do the slow, repetitive work. You approve what ships. Based in Greenville, SC.';
 const scenarios = [
   ['Small fix', 'Coder, QA', 'Scout, Analyst, Architect', 'One file, no design change, so no scouting, analysis or architecture step. The coder builds it and QA checks it.'],
   ['New feature', 'Analyst, Coder, QA', 'Scout, Architect', 'A contained feature: it needs written criteria, but no risky design decision and no deep code search.'],
@@ -15,26 +15,28 @@ const radio = (page, name) => page.getByRole('radio', { name: new RegExp(`^${nam
 const live = page => page.locator('#demo [aria-live="polite"]');
 const approve = page => page.getByRole('button', { name: 'Approve release' });
 
-test('Home reads from offer to demo to engagements to evidence to contact', async ({ page }) => {
+test('Home reads from offer to coverage to demo to engagements to evidence to contact', async ({ page }) => {
   await page.goto('/');
-  expect(await page.locator('main > section').evaluateAll(nodes => nodes.map(node => node.id))).toEqual(['hero', 'demo', 'offers', 'work', 'contact']);
+  expect(await page.locator('main > section').evaluateAll(nodes => nodes.map(node => node.id))).toEqual(['hero', 'covers', 'demo', 'offers', 'work', 'contact']);
   await expect(page.locator('#contact #about')).toHaveText("I'm a software quality engineer based in Greenville, South Carolina.");
   await expect(page.locator('main iframe')).toHaveCount(0);
 });
 
-test('hero uses the approved positioning and promise copy', async ({ page }) => {
+test('hero states the pitch and the path of one change, with the decision left to the client', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('#hero');
   await expect(hero.getByRole('heading', { level: 1 })).toHaveText(heading);
-  for (const text of [deck, 'For engineering leads putting AI agents to work', 'A team built for your stack', 'Agents tuned to your codebase, risks and release rules.', 'Independent checks on every change', 'The agent that builds never grades its own work.', 'You keep the release button', 'Every change arrives with a record of what was checked.']) {
-    await expect(hero.getByText(text, { exact: true })).toBeVisible();
-  }
-  expect(await hero.getByRole('heading').evaluate(node => getComputedStyle(node.querySelector('em')).color)).toBe('rgb(111, 211, 190)');
+  await expect(hero.getByText(deck, { exact: true })).toBeVisible();
+  const steps = hero.getByRole('list', { name: 'One change, start to finish' }).getByRole('listitem');
+  await expect(steps.locator('strong')).toHaveText(['Audit', 'Snapshot', 'Build', 'Challenge', 'You decide', 'Release and watch']);
+  await expect(steps.nth(4)).toHaveCSS('background-color', 'rgb(47, 107, 222)');
+  await expect(page.locator('#covers').getByRole('heading', { level: 3 }))
+    .toHaveText(['Site and release pipeline', 'Documentation', 'Release and tracking', 'Add-ons', 'Servers']);
 });
 
 test('hero CTAs land at their destinations and transfer focus', async ({ page }) => {
   await page.goto('/');
-  const primary = page.getByRole('link', { name: 'Tell me about your team' });
+  const primary = page.getByRole('link', { name: "Tell me what's slowing you down" });
   await expect(primary).toHaveAttribute('href', '#contact');
   await primary.press('Enter');
   await expect(page).toHaveURL(/#contact$/);
@@ -176,7 +178,7 @@ test.describe('no JavaScript', () => {
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(heading);
     await expect(main.getByText(deck, { exact: true })).toBeVisible();
-    await expect(main.getByRole('link', { name: 'Tell me about your team' })).toHaveAttribute('href', 'mailto:jb@jbresearchsolutions.com');
+    await expect(main.getByRole('link', { name: "Tell me what's slowing you down" })).toHaveAttribute('href', 'mailto:jb@jbresearchsolutions.com');
     await expect(main.getByText('JB Research Solutions. Greenville, SC.')).toBeVisible();
     await expect(main.getByText('The contact form needs JavaScript. Email jb@jbresearchsolutions.com instead.')).toBeVisible();
     await expect(main.getByRole('link', { name: 'See the work portfolio' })).toHaveAttribute('href', '/work/');
@@ -184,18 +186,18 @@ test.describe('no JavaScript', () => {
   });
 });
 
-test('amber is marked only on the release promise icon, human station and approve action', async ({ page }) => {
+test('blue is marked only on the hero decision step, human station and approve action', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await radio(page, 'Small fix').click();
   const markers = page.locator('main [data-human-approval]');
   await expect(markers).toHaveCount(3);
-  await expect(page.locator('#hero li').filter({ hasText: 'You keep the release button' }).locator('svg[data-human-approval]')).toHaveCount(1);
+  await expect(page.locator('#hero li[data-human-approval]').filter({ hasText: 'You decide' })).toHaveCount(1);
   await expect(page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'You', exact: true }) })).toHaveAttribute('data-human-approval', '');
   await expect(approve(page)).toHaveAttribute('data-human-approval', '');
-  await expect(approve(page)).toHaveCSS('background-color', 'rgb(224, 178, 82)');
+  await expect(approve(page)).toHaveCSS('background-color', 'rgb(47, 107, 222)');
   const { findings } = await page.evaluate(auditPaint);
-  expect(findings.amber, 'amber painted outside [data-human-approval]').toEqual([]);
+  expect(findings.human, 'blue painted outside [data-human-approval]').toEqual([]);
 });
 
 for (const width of [320, 390, 768, 1440]) {
@@ -220,15 +222,15 @@ for (const width of [320, 390, 768, 1440]) {
   });
 }
 
-test('hero promise strip is fully above the fold or fully below it at 1440x900', async ({ page }) => {
+test('hero path is fully above the fold or fully below it at 1440x900', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  const boxes = await page.locator('#hero .home-promises li :is(strong, p)').evaluateAll(nodes => nodes.map(node => {
+  const boxes = await page.locator('#hero .home-path li :is(strong, span)').evaluateAll(nodes => nodes.map(node => {
     const { top, bottom } = node.getBoundingClientRect();
     return { text: node.textContent, top, bottom, height: innerHeight };
   }));
-  expect(boxes).toHaveLength(6);
+  expect(boxes).toHaveLength(12);
   for (const { text, top, bottom, height } of boxes) {
     expect(top >= 0 && bottom <= height || top >= height, `${text}: ${Math.round(top)} to ${Math.round(bottom)} of ${height}`).toBe(true);
   }
