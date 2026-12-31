@@ -30,7 +30,7 @@ check() {
   printf '%s %s\n' "$status" "$route"
 }
 check / 200 'id="root"'
-check /work/ 200 'Evidence from the reference builds'
+check /work/ 200 'Run the checks yourself.'
 check /work/agentic-sdlc/ 200 'I rebuilt my software workflow around specialized AI agents'
 check /work/architecture-reference/ 200 'From a tangled web to a clean architecture'
 check /work/architecture-reference/explorer/ 200 'Public walkthrough'

@@ -6,10 +6,7 @@ const standalone = '/work/architecture-reference/explorer/';
 
 test('interactively compares the symptom and repair and supports keyboard inspection', async ({ page }) => {
   await page.goto('/work/');
-  const artifacts = page.getByRole('region', { name: 'Artifacts' });
-  const progression = artifacts.getByRole('article').filter({ hasText: 'Start with the user need' });
-  await expect(progression.getByText('Start with the user need')).toBeVisible();
-  await progression.getByRole('link', { name: 'Follow the repair step by step' }).click();
+  await page.getByRole('region', { name: 'Case records' }).getByRole('link', { name: 'Follow the repair step by step' }).click();
   await expect(page.getByRole('button', { name: 'Repair', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Compare before and repair' }).press('Enter');
   await expect(page.getByRole('button', { name: 'Compare before and repair' })).toHaveAttribute('aria-pressed', 'true');

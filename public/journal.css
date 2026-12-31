@@ -443,8 +443,6 @@ html:not([data-theme]) .theme-switch { display: none; }
 .work-portfolio :where(h1, h2) { text-wrap: pretty; }
 .work-portfolio h1 { max-inline-size: 16ch; text-wrap: balance; }
 .work-portfolio .journal-section { padding-block: var(--space-5) var(--space-7); }
-.work-portfolio .portfolio-artifacts ol { margin-block: var(--space-4); padding-inline-start: 1.5em; color: var(--text-2); }
-.work-portfolio .portfolio-artifacts p + p { margin-block: var(--space-4); color: var(--text-3); }
 .news-strip { background: var(--surface-band); padding-block: clamp(40px, 5vw, 56px); }
 .news-strip-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-5); }
 .news-strip h2, .portfolio-close h2 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.375rem); line-height: 1.1; letter-spacing: -.01em; }
@@ -455,4 +453,3 @@ html:not([data-theme]) .theme-switch { display: none; }
 .news-strip h3 a { display: block; padding-block: 6px; color: var(--text-1); }
 .portfolio-close { padding-block: 40px; }
 .portfolio-close > .journal-shell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px; }
-@media (min-width: 768px) { .portfolio-artifacts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

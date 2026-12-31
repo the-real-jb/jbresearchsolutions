@@ -8,15 +8,16 @@
   <link rel="preload" href="/fonts/archivo-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/body-v1.woff2" as="font" type="font/woff2" crossorigin>
   <title>Work Portfolio | JB Research Solutions</title>
-  <meta name="description" content="What broke, what I changed, and what the checks actually proved.">
+  <meta name="description" content="Real defects from a private options trading platform I build with AI agents, the checks that now catch them, and what those checks still do not prove.">
   <link rel="canonical" href="https://jbresearchsolutions.com/work/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/proofs.css">
   <script src="/theme.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jbresearchsolutions.com/work/">
   <meta property="og:title" content="Work Portfolio">
-  <meta property="og:description" content="What broke, what I changed, and what the checks actually proved.">
+  <meta property="og:description" content="Real defects from a private options trading platform I build with AI agents, the checks that now catch them, and what those checks still do not prove.">
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body>
@@ -41,9 +42,188 @@
 <!-- site-header:end -->
 <main id="main-content" class="work-portfolio" tabindex="-1">
   <header class="journal-shell journal-hero portfolio-intro">
-    <h1>Evidence from the reference builds</h1>
-    <p class="hero-deck">What broke, what I changed, and what the checks actually proved.</p>
+    <h1>Run the checks yourself.</h1>
+    <p class="hero-deck">Real defects from a private options trading platform I build with AI agents, the checks that now catch them, and what those checks still do not prove.</p>
   </header>
+  <section class="proofs" aria-labelledby="proofs-title">
+    <div class="journal-shell">
+      <h2 id="proofs-title">Three real defects, before and after the fix</h2>
+      <p class="proofs-note">Change an input and both versions run again in your browser. The platform's code is private, so these are small JavaScript rebuilds of the same logic.</p>
+      <article class="proof" id="proof-gate" data-proof="gate" data-disagree aria-labelledby="proof-gate-title">
+        <div class="proof-text">
+          <h3 id="proof-gate-title">A safety check has to fail closed</h3>
+          <p>Before an order goes out, a check compares its $1,000 cost with the buying power in the account. When the account data was corrupt, the check passed. Any comparison with NaN is false, so the line that should block the order never ran.</p>
+          <p>The same change rejects prices and quantities that are not real numbers. 31 tests failed before the fix and passed after it.</p>
+          <a class="journal-link" href="/work/execution-risk-review/">Read the full risk review</a>
+        </div>
+        <div class="proof-run">
+          <fieldset data-control hidden>
+            <legend>Buying power reported by the account</legend>
+            <label><input type="radio" name="proof-gate" value="enough"> <span>$5,000</span></label>
+            <label><input type="radio" name="proof-gate" value="short"> <span>$400</span></label>
+            <label><input type="radio" name="proof-gate" value="nan" checked> <span>NaN (corrupt)</span></label>
+          </fieldset>
+          <div class="proof-sides">
+          <div>
+            <p class="proof-result"><span>Before<span data-verdict> (wrong)</span></span> <output data-result aria-label="Before">Passed</output></p>
+            <pre tabindex="0" role="region" aria-label="Code: before"><code>function gateBefore(funds, cost) {
+  if (funds &lt; cost) return 'Blocked';
+  return 'Passed';
+}</code></pre>
+          </div>
+          <div>
+            <p class="proof-result"><span>After<span data-verdict> (right)</span></span> <output data-result aria-label="After">Blocked</output></p>
+            <pre tabindex="0" role="region" aria-label="Code: after"><code>function gateAfter(funds, cost) {
+  if (!Number.isFinite(funds)) {
+    return 'Blocked';
+  }
+  if (funds &lt; cost) return 'Blocked';
+  return 'Passed';
+}</code></pre>
+          </div>
+          </div>
+        </div>
+        
+      </article>
+      <article class="proof" id="proof-risk" data-proof="risk" data-disagree aria-labelledby="proof-risk-title">
+        <div class="proof-text">
+          <h3 id="proof-risk-title">The price of a trade is not its risk</h3>
+          <p>The platform treated the $50 paid for an options trade as the most it could lose. That holds when every call sold is covered by one bought. Sell two against one and the loss has no limit, but the check still said $50.</p>
+          <p>The fix works out the payoff at every strike and blocks a trade it cannot bound. 25 tests failed before the fix. The full backend suite then finished with 2,082 passed and none failed.</p>
+          <a class="journal-link" href="/work/execution-risk-review/">Read the full risk review</a>
+        </div>
+        <div class="proof-run">
+          <fieldset data-control hidden>
+            <legend>Buy one call at 100, then</legend>
+            <label><input type="radio" name="proof-risk" value="spread"> <span>sell one at 110</span></label>
+            <label><input type="radio" name="proof-risk" value="ratio" checked> <span>sell two at 110</span></label>
+          </fieldset>
+          <div class="proof-sides">
+          <div>
+            <p class="proof-result"><span>Before<span data-verdict> (wrong)</span></span> <output data-result aria-label="Before">$50</output></p>
+            <pre tabindex="0" role="region" aria-label="Code: before"><code>function maxLossBefore(legs, debit) {
+  return debit * 100;
+}</code></pre>
+          </div>
+          <div>
+            <p class="proof-result"><span>After<span data-verdict> (right)</span></span> <output data-result aria-label="After">Unlimited</output></p>
+            <pre tabindex="0" role="region" aria-label="Code: after"><code>function maxLossAfter(legs, debit) {
+  let netCalls = 0;
+  for (const leg of legs) {
+    netCalls += leg.units;
+  }
+  if (netCalls &lt; 0) return Infinity;
+
+  let worst = payoff(legs, 0);
+  for (const { strike } of legs) {
+    const value = payoff(legs, strike);
+    worst = Math.min(worst, value);
+  }
+  return (debit - worst) * 100;
+}
+
+function payoff(legs, price) {
+  let total = 0;
+  for (const leg of legs) {
+    const value = price - leg.strike;
+    if (value &gt; 0) {
+      total += leg.units * value;
+    }
+  }
+  return total;
+}</code></pre>
+          </div>
+          </div>
+        </div>
+        <figure class="proof-chart">
+          <figcaption>Profit or loss when the options expire</figcaption>
+          <svg viewBox="0 0 400 230" aria-hidden="true">
+            <line class="grid" x1="62" x2="376" y1="19.7" y2="19.7"/><text x="54" y="23.7" text-anchor="end">$1,000</text>
+            <line class="zero" x1="62" x2="376" y1="76.6" y2="76.6"/><text x="54" y="80.6" text-anchor="end">$0</text>
+            <line class="grid" x1="62" x2="376" y1="133.4" y2="133.4"/><text x="54" y="137.4" text-anchor="end">-$1,000</text>
+            <line class="grid" x1="62" x2="376" y1="190.3" y2="190.3"/><text x="54" y="194.3" text-anchor="end">-$2,000</text>
+            <text x="62.0" y="220" text-anchor="middle">$90</text><text x="124.8" y="220" text-anchor="middle">$100</text><text x="187.6" y="220" text-anchor="middle">$110</text><text x="250.4" y="220" text-anchor="middle">$120</text><text x="313.2" y="220" text-anchor="middle">$130</text><text x="376.0" y="220" text-anchor="middle">$140</text>
+            <polyline points="62.0,79.4 124.8,79.4 187.6,22.5 376.0,193.2"/>
+            <circle cx="313.20000000000005" cy="136.28125" r="6"/>
+          </svg>
+          <label data-control hidden><span>Stock price at expiry</span> <input type="range" min="90" max="140" value="130" aria-valuetext="Stock at $130: this trade loses $1,050."></label>
+          <p data-outcome>Stock at $130: this trade loses $1,050.</p>
+        </figure>
+      </article>
+      <article class="proof" id="proof-merge" data-proof="merge" data-disagree aria-labelledby="proof-merge-title">
+        <div class="proof-text">
+          <h3 id="proof-merge-title">Two passing changes can still break the build</h3>
+          <p>One branch started using a dashboard card. Another deleted it. Each passed its own checks, and together they left the shared branch unable to build for more than three hours. No check failed, because none ran on the combined code.</p>
+          <p>It had happened once before in the backend. Now every merge triggers a build of the result, so the break shows up on the merge that caused it.</p>
+          <a class="journal-link" href="/work/agentic-sdlc/">Read how the agents work together</a>
+        </div>
+        <div class="proof-run">
+          <fieldset data-control hidden>
+            <legend>Merge</legend>
+            <label><input type="radio" name="proof-merge" value="a"> <span>A: dashboard uses the card</span></label>
+            <label><input type="radio" name="proof-merge" value="b"> <span>B: delete the card</span></label>
+            <label><input type="radio" name="proof-merge" value="both" checked> <span>Both</span></label>
+          </fieldset>
+          <div class="proof-sides">
+          <div>
+            <p class="proof-result"><span>Checks on each change<span data-verdict> (wrong)</span></span> <output data-result aria-label="Checks on each change">Builds</output></p>
+            <pre tabindex="0" role="region" aria-label="Code: checks on each change"><code>function checkEach(base, changes) {
+  for (const change of changes) {
+    const result = build(change(base));
+    if (result === 'Fails') {
+      return result;
+    }
+  }
+  return 'Builds';
+}</code></pre>
+          </div>
+          <div>
+            <p class="proof-result"><span>Build after the merge<span data-verdict> (right)</span></span> <output data-result aria-label="Build after the merge">Fails</output></p>
+            <pre tabindex="0" role="region" aria-label="Code: build after the merge"><code>function checkMerged(base, changes) {
+  let files = base;
+  for (const change of changes) {
+    files = change(files);
+  }
+  return build(files);
+}
+
+function build(files) {
+  for (const name in files) {
+    for (const needed of files[name]) {
+      if (!(needed in files)) {
+        return 'Fails';
+      }
+    }
+  }
+  return 'Builds';
+}</code></pre>
+          </div>
+          </div>
+        </div>
+        
+      </article>
+    </div>
+  </section>
+  <section class="gates" aria-labelledby="gates-title">
+    <div class="journal-shell">
+      <h2 id="gates-title">What a change has to get past</h2>
+      <p class="proofs-note">AI agents write code here, so the checks carry the weight. Several exist because something got through without them.</p>
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">What it stops</th><th scope="col">Record</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Backend tests</th><td>Wrong pricing, risk or order handling</td><td>2,555 passed, 53 skipped, 11 marked as known failures</td></tr>
+        <tr><th scope="row">Frontend tests</th><td>Components that show the wrong state</td><td>753 passed</td></tr>
+        <tr><th scope="row">Browser tests</th><td>Pages that load but do not work</td><td>153 passed across three suites</td></tr>
+        <tr><th scope="row">Build after every merge</th><td>Changes that pass alone and break together</td><td>Added after it happened twice</td></tr>
+        <tr><th scope="row">Release image check</th><td>Source files missing from the deployed image</td><td>Added after a deploy failed with every check passing</td></tr>
+        <tr><th scope="row">Closing a position</th><td>A trade the user can open but not close</td><td>Moved into CI after one reached staging</td></tr>
+        <tr><th scope="row">Agent instructions</th><td>One coding tool working from older rules than the others</td><td>CI regenerates every copy and fails on a difference</td></tr>
+        <tr class="gate-human" data-human-approval><th scope="row">My approval</th><td>An agent releasing its own work</td><td>Required for every production release</td></tr>
+        </tbody>
+      </table>
+      <p class="gates-limit">Test counts are from the December 30, 2026 regression run on the integration branch, which is ahead of production. The first two fixes above are on that branch and not yet released. The platform trades on a paper account only.</p>
+    </div>
+  </section>
   <section class="journal-shell journal-section work-section" aria-labelledby="case-records-title">
     <h2 id="case-records-title">Case records</h2>
     <div class="case-records">
@@ -53,33 +233,6 @@
     <article class="record" id="case-contact-recovery" data-testid="selected-work-record-contact-recovery" aria-labelledby="case-contact-recovery-title"><header class="record-head"><h3 id="case-contact-recovery-title">The site was up. Inquiries weren&#x27;t getting through.</h3><p class="record-context">Production incident</p></header><dl class="record-fields"><div class="record-row"><dt>Before</dt><dd>The JB Research Solutions homepage loaded normally while the contact form couldn&#x27;t deliver inquiries.</dd></div><div class="record-row"><dt>Change</dt><dd>I set the required runtime values in the backend application and redeployed it.</dd></div><div class="record-row"><dt>Evidence</dt><dd><ul class="record-checks" role="list"><li data-status="pass"><span class="status status--pass"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m3 8 3 3 7-7"></path></svg>Passed</span> Homepage loaded (200)</li><li data-status="fail"><span class="status status--fail"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m4 4 8 8M12 4l-8 8"></path></svg>Failed</span> Contact API failed (503)</li><li data-status="pass"><span class="status status--pass"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m3 8 3 3 7-7"></path></svg>Passed</span> Test email received: delivered</li></ul></dd></div><div class="record-row"><dt>Limits</dt><dd>The test email verified real delivery for that submission, not delivery for every future inquiry.</dd></div></dl><footer class="record-foot"><a class="journal-link" href="/work/contact-recovery/">Read the contact recovery case study</a></footer></article>
     <article class="record" id="case-obd-lab" data-testid="selected-work-record-obd-lab" aria-labelledby="case-obd-lab-title"><header class="record-head"><h3 id="case-obd-lab-title">A diagnostic console that starts in read-only mode</h3></header><dl class="record-fields"><div class="record-row"><dt>Before</dt><dd>A vehicle diagnostics console shouldn&#x27;t start by passing every command to the adapter.</dd></div><div class="record-row"><dt>Change</dt><dd>The terminal tool starts in read-only mode. It checks commands locally against an allowlist before passing them to the serial adapter.</dd></div><div class="record-row"><dt>Evidence</dt><dd><ul class="record-checks" role="list"><li data-status="unverified"><span class="status status--unverified"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z"></path></svg>Not verified</span> The excerpt illustrates the documented behavior; it is not a captured session.</li></ul></dd></div><div class="record-row"><dt>Limits</dt><dd>This is a lab project for an ELM327-compatible adapter and a 2004 F-150. It is not evidence of compatibility with other vehicles.</dd></div></dl><div class="record-proof"><figure class="lab-proof"><figcaption>Illustrative excerpt, not a captured session.</figcaption><pre><code>mode: READ-ONLY
 clear diagnostic codes: blocked</code></pre></figure></div><footer class="record-foot"><a class="journal-link" href="/work/obd-lab/">Read the OBD lab case study</a></footer></article>
-    </div>
-  </section>
-  <section class="journal-shell journal-section" aria-labelledby="artifacts-title">
-    <h2 id="artifacts-title">Artifacts</h2>
-    <div class="case-records portfolio-artifacts">
-      <article class="record">
-        <h3>A scan is not done just because the request came back.</h3>
-        <ol>
-          <li>Start with the user need</li>
-          <li>Trace the break</li>
-          <li>Change one path</li>
-          <li>Prove it works</li>
-          <li>Map what comes next</li>
-        </ol>
-        <div class="proof-links">
-          <a class="journal-link" href="/work/architecture-reference/explorer/?view=repair">Follow the repair step by step</a>
-          <a class="journal-link" href="/work/architecture-reference/#qa-validation">Read what the checks covered</a>
-        </div>
-      </article>
-      <article class="record">
-        <h3>Follow the scan through the system.</h3>
-        <p>Switch between the tangled path, the repair, the QA checks, and the cleaner target. Select a node to see why it matters.</p>
-        <p>Public reconstruction of one workflow. Labels are generalized; the diagrams are not the app's topology.</p>
-        <div class="proof-links">
-          <a class="journal-link" href="/work/architecture-reference/explorer/">Open full-screen explorer</a>
-        </div>
-      </article>
     </div>
   </section>
   <section class="news-strip" aria-labelledby="news-strip-title">
@@ -130,5 +283,6 @@ clear diagnostic codes: blocked</code></pre></figure></div><footer class="record
 </footer>
 <!-- site-footer:end -->
 <script defer src="/record-lamp.js"></script>
+<script type="module" src="/work/proofs.js"></script>
 </body>
 </html>

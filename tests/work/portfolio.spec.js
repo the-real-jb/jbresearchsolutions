@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { cases } from '../../src/content/cases.js';
 
-const heading = 'Evidence from the reference builds';
+const heading = 'Run the checks yourself.';
 const straight = text => text.replaceAll('’', "'").replace(/[“”]/g, '"');
 const marks = { pass: 'Passed', fail: 'Failed', unverified: 'Not verified' };
 
@@ -15,7 +15,7 @@ test('W1: the portfolio has the approved heading, metadata, and sitemap entry', 
   expect(sitemap.ok()).toBe(true);
   expect(await sitemap.text()).toContain('<loc>https://jbresearchsolutions.com/work/</loc>');
   const main = await openPortfolio(page);
-  const intro = 'What broke, what I changed, and what the checks actually proved.';
+  const intro = 'Real defects from a private options trading platform I build with AI agents, the checks that now catch them, and what those checks still do not prove.';
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(heading);
   await expect(main.getByText(intro, { exact: true })).toBeVisible();
   await expect(page).toHaveTitle('Work Portfolio | JB Research Solutions');
@@ -60,37 +60,6 @@ test('W2: static case records preserve all approved fields, marks, and proof in 
   const excerpt = records.filter({ hasText: 'A diagnostic console that starts in read-only mode' }).getByRole('figure');
   await expect(excerpt.locator('figcaption')).toHaveText('Illustrative excerpt, not a captured session.');
   await expect(excerpt.locator('code')).toHaveText('mode: READ-ONLY\nclear diagnostic codes: blocked');
-});
-
-test('W3: two artifact cards link to repair, QA and the full explorer without an iframe', async ({ page }) => {
-  const main = await openPortfolio(page);
-  await expect(page.locator('iframe')).toHaveCount(0);
-  const cards = main.getByRole('region', { name: 'Artifacts' }).getByRole('article');
-  await expect(cards.getByRole('heading', { level: 3 })).toHaveText([
-    'A scan is not done just because the request came back.', 'Follow the scan through the system.',
-  ]);
-  await expect(cards.first().getByRole('listitem')).toHaveText([
-    'Start with the user need', 'Trace the break', 'Change one path', 'Prove it works', 'Map what comes next',
-  ]);
-  await expect(cards.last()).toContainText('Switch between the tangled path, the repair, the QA checks, and the cleaner target. Select a node to see why it matters.');
-  await expect(cards.last()).toContainText("Public reconstruction of one workflow. Labels are generalized; the diagrams are not the app's topology.");
-  const repair = cards.first().getByRole('link', { name: 'Follow the repair step by step' });
-  await expect(repair).toHaveAttribute('href', '/work/architecture-reference/explorer/?view=repair');
-  await repair.press('Enter');
-  await expect(page).toHaveURL(/\/explorer\/\?view=repair$/);
-  await expect(page.getByRole('button', { name: 'Repair', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await openPortfolio(page);
-  const qa = cards.first().getByRole('link', { name: 'Read what the checks covered' });
-  await expect(qa).toHaveAttribute('href', '/work/architecture-reference/#qa-validation');
-  await qa.click();
-  await expect(page).toHaveURL(/\/architecture-reference\/#qa-validation$/);
-  await expect(page.locator('#qa-validation')).toBeInViewport();
-  await openPortfolio(page);
-  const explorer = cards.last().getByRole('link', { name: 'Open full-screen explorer' });
-  await expect(explorer).toHaveAttribute('href', '/work/architecture-reference/explorer/');
-  await explorer.click();
-  await expect(page).toHaveURL(/\/explorer\/$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Architecture explorer' })).toBeVisible();
 });
 
 test('the closing band returns to the Home contact form', async ({ page }) => {
