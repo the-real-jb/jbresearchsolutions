@@ -86,8 +86,9 @@ function renderPortfolio(records) {
   <meta property="og:image" content="https://jbresearchsolutions.com/social-card.png">
 </head>
 <body>
+<a class="journal-button page-skip" href="#main-content">Skip to content</a>
 ${block('site-header', siteHeader(route))}
-<main class="work-portfolio">
+<main id="main-content" class="work-portfolio" tabindex="-1">
   <header class="journal-shell journal-hero portfolio-intro">
     <h1>Evidence from the reference builds</h1>
     <p class="hero-deck">${intro}</p>

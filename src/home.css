@@ -19,7 +19,7 @@
 .home-hero h1 {
   font-family: 'Archivo', 'Archivo hero fallback', system-ui, sans-serif;
   font-variation-settings: 'wdth' 80;
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-size: var(--text-display-1);
   font-weight: 760;
   line-height: 1.02;
   max-width: 15ch;
@@ -68,6 +68,7 @@
 .home-covers ul { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--separator); }
 .home-covers li { display: grid; gap: 4px var(--space-5); padding-block: 18px; border-top: 1px solid var(--separator); }
 .home-covers h3 { margin: 0; font-size: 1.25rem; line-height: 1.3; }
+.home-covers p { text-wrap: pretty; }
 .home-covers li p { margin: 0; font-size: 1rem; }
 .home-demo { padding-block: clamp(2rem, 4vw, 4rem); }
 .demo-intro { display: grid; gap: var(--space-3) var(--space-7); align-items: end; }
@@ -153,13 +154,19 @@
 .home-offer-grid { display: grid; gap: var(--space-4); }
 .home-offer-grid article { padding: var(--space-4); border: 1px solid var(--separator); background: var(--surface-1); border-radius: var(--radius-record); }
 .home-offer-grid h3 { font-size: 1.25rem; }
+.home-offer-grid p { margin-bottom: var(--space-3); font-size: .9375rem; }
+/* The loud offer: the usual first step. */
+.home-offer-grid article:first-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.home-offer-grid article:first-child h3 { font-size: 1.5rem; }
+.home-offer-grid article:first-child p { color: inherit; font-size: 1.0625rem; }
+.home-offer-grid article:first-child .journal-link { padding-inline: 18px; border-radius: var(--radius-input); background: var(--on-accent); color: var(--accent); font-weight: var(--weight-body-strong); text-decoration: none; }
 .home-offer-grid .journal-link { margin-top: var(--space-2); }
 .home-offers .engagements-more { margin-top: var(--space-5); }
 .home-offers .engagements-terms { margin-top: var(--space-4); }
 .home-work { padding-block: var(--space-7); }
 .home-work-panel { padding: clamp(16px, 4vw, 48px); border: 1px solid var(--separator); border-radius: var(--radius-frame); background: var(--surface-1); }
-.home-work h2 { font-size: clamp(1.8rem, 4vw, 3rem); margin-bottom: var(--space-2); }
-.home-work .proof-links { margin-top: var(--space-2); }
+.home-work h2 { margin-bottom: var(--space-2); }
+.home-work .proof-links { align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 .home-contact-steps { display: grid; gap: var(--space-3); margin-top: var(--space-5); counter-reset: steps; }
 .home-contact-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 var(--space-3); counter-increment: steps; }
 .home-contact-steps li::before { content: counter(steps); grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-1); }
@@ -176,6 +183,7 @@
   .home-offer-grid, .demo-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .home-covers li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
   .demo-intro { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .home-offer-grid { grid-template-columns: 1.35fr 1fr 1fr; }
   .home-offer-grid article { display: flex; flex-direction: column; align-items: flex-start; }
   .home-offer-grid .journal-link { margin-top: auto; }
 }
