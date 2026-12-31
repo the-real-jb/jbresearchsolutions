@@ -44,13 +44,29 @@
   <main>
     <h1>AI news</h1>
     <p class="lead">Dated notes on AI agents and autonomous software development. Each one links to the original source.</p>
-    <p class="case-context">Sources last checked: <time datetime="2026-12-27">December 27, 2026</time></p>
+    <p class="case-context">Sources last checked: <time datetime="2026-12-31">December 31, 2026</time></p>
     <ul class="guide-directory news-list" role="list">
+      <li id="2026-12-24-copilot-in-jetbrains-can-run-agent-tasks-on-a-schedule">
+        <article>
+          <p class="case-context"><time datetime="2026-12-24">December 24, 2026</time></p>
+          <h2>Copilot in JetBrains can run agent tasks on a schedule</h2>
+          <p>Automations in GitHub Copilot for JetBrains gain a cron trigger, so a task can start at a set time, and a running automation can be stopped from its run details. Both are in preview. Assisted approvals for Copilot agent sessions are now generally available.</p>
+          <a class="journal-link" href="https://blog.github.com/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/" rel="noopener">Source: GitHub Changelog</a>
+        </article>
+      </li>
+      <li id="2026-12-23-codex-now-sends-approval-requests-to-an-ai-reviewer-by-default">
+        <article>
+          <p class="case-context"><time datetime="2026-12-23">December 23, 2026</time></p>
+          <h2>Codex now sends approval requests to an AI reviewer by default</h2>
+          <p>In Codex CLI 0.180.0, eligible sessions that can write to the workspace default to automatic approval review. A separate AI reviewer, not you, decides requests such as running a command outside the sandbox. Explicit reviewer choices and managed policies still apply, so check your setting if a person must approve.</p>
+          <a class="journal-link" href="https://learn.chatgpt.com/docs/changelog" rel="noopener">Source: OpenAI Codex changelog</a>
+        </article>
+      </li>
       <li id="2026-12-22-metr-tests-how-well-anthropic-can-catch-its-own-agents-misbehaving">
         <article>
           <p class="case-context"><time datetime="2026-12-22">December 22, 2026</time></p>
           <h2>METR tests how well Anthropic can catch its own agents misbehaving</h2>
-          <p>METR, an independent AI evaluation group, placed two researchers inside Anthropic and tested the controls on its internal agents. Of 861 planted attack attempts, 15% were blocked automatically, about 2% reached a human reviewer, and none were escalated. METR says Anthropic has shipped fixes for many of the gaps, though none were fully closed as of early December.</p>
+          <p>METR, an independent AI evaluation group, placed two researchers inside Anthropic and tested the controls on its internal agents. In the first round of 861 planted attack attempts, 15% were blocked automatically, about 2% reached a human reviewer, and none were flagged. In a second round of 781, reviewers flagged five. METR says Anthropic has shipped fixes for many of the gaps, though none were fully closed as of early December.</p>
           <a class="journal-link" href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" rel="noopener">Source: METR</a>
         </article>
       </li>
@@ -76,6 +92,14 @@
           <h2>A new benchmark grades coding agents as senior engineers</h2>
           <p>Senior SWE-bench gives agents 100 loosely specified build and debugging tasks, then grades code quality as well as behavior. The best of 46 agent setups got the behavior right 60.7% of the time. Counting code quality too, the best score was 34.6%. This is a preprint.</p>
           <a class="journal-link" href="https://arxiv.org/abs/2612.35119" rel="noopener">Source: arXiv 2612.35119</a>
+        </article>
+      </li>
+      <li id="2026-12-16-malicious-issue-reports-can-steer-coding-agents-into-adding-vulnerabilities">
+        <article>
+          <p class="case-context"><time datetime="2026-12-16">December 16, 2026</time></p>
+          <h2>Malicious issue reports can steer coding agents into adding vulnerabilities</h2>
+          <p>Researchers built AgentTrickster, which writes issue reports designed to make a coding agent introduce an exploitable flaw. Across 186 real server-side JavaScript vulnerabilities, it got past the test defenses for 110 of them (59.1%). An AI code reviewer did better when it saw only the patch and not the issue, but still missed many. This is a preprint.</p>
+          <a class="journal-link" href="https://arxiv.org/abs/2612.26660" rel="noopener">Source: arXiv 2612.26660</a>
         </article>
       </li>
       <li id="2026-12-09-codex-can-run-cloud-tasks-from-a-script">
