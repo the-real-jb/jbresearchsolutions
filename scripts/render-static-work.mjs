@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { block, siteFooter, siteHeader, syncStaticChrome } from './render-site-chrome.mjs';
 import { renderNewsStrip } from './render-news.mjs';
+import { renderProofs } from './render-proofs.mjs';
 import { cases } from '../src/content/cases.js';
 
 const news = JSON.parse(await readFile(new URL('../docs/research/ai-news.json', import.meta.url), 'utf8'));
@@ -61,7 +62,7 @@ try {
 
 function renderPortfolio(records) {
   const title = 'Work Portfolio';
-  const intro = 'What broke, what I changed, and what the checks actually proved.';
+  const intro = 'Real defects from a private options trading platform I build with AI agents, the checks that now catch them, and what those checks still do not prove.';
   const route = '/work/';
   const canonical = `https://jbresearchsolutions.com${route}`;
   return `<!doctype html>
@@ -78,6 +79,7 @@ function renderPortfolio(records) {
   <link rel="canonical" href="${canonical}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/journal.css">
+  <link rel="stylesheet" href="/work/proofs.css">
   <script src="/theme.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="${canonical}">
@@ -90,40 +92,14 @@ function renderPortfolio(records) {
 ${block('site-header', siteHeader(route))}
 <main id="main-content" class="work-portfolio" tabindex="-1">
   <header class="journal-shell journal-hero portfolio-intro">
-    <h1>Evidence from the reference builds</h1>
+    <h1>Run the checks yourself.</h1>
     <p class="hero-deck">${intro}</p>
   </header>
+  ${renderProofs()}
   <section class="journal-shell journal-section work-section" aria-labelledby="case-records-title">
     <h2 id="case-records-title">Case records</h2>
     <div class="case-records">
     ${records}
-    </div>
-  </section>
-  <section class="journal-shell journal-section" aria-labelledby="artifacts-title">
-    <h2 id="artifacts-title">Artifacts</h2>
-    <div class="case-records portfolio-artifacts">
-      <article class="record">
-        <h3>A scan is not done just because the request came back.</h3>
-        <ol>
-          <li>Start with the user need</li>
-          <li>Trace the break</li>
-          <li>Change one path</li>
-          <li>Prove it works</li>
-          <li>Map what comes next</li>
-        </ol>
-        <div class="proof-links">
-          <a class="journal-link" href="/work/architecture-reference/explorer/?view=repair">Follow the repair step by step</a>
-          <a class="journal-link" href="/work/architecture-reference/#qa-validation">Read what the checks covered</a>
-        </div>
-      </article>
-      <article class="record">
-        <h3>Follow the scan through the system.</h3>
-        <p>Switch between the tangled path, the repair, the QA checks, and the cleaner target. Select a node to see why it matters.</p>
-        <p>Public reconstruction of one workflow. Labels are generalized; the diagrams are not the app's topology.</p>
-        <div class="proof-links">
-          <a class="journal-link" href="/work/architecture-reference/explorer/">Open full-screen explorer</a>
-        </div>
-      </article>
     </div>
   </section>
   ${renderNewsStrip(news)}
@@ -136,6 +112,7 @@ ${block('site-header', siteHeader(route))}
 </main>
 ${block('site-footer', siteFooter())}
 <script defer src="/record-lamp.js"></script>
+<script type="module" src="/work/proofs.js"></script>
 </body>
 </html>
 `;

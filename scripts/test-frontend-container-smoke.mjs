@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const routes = new Map([
   ['/', 'id="root"'],
-  ['/work/', 'Evidence from the reference builds'],
+  ['/work/', 'Run the checks yourself.'],
   ['/work/agentic-sdlc/', 'I rebuilt my software workflow around specialized AI agents'],
   ['/work/architecture-reference/', 'From a tangled web to a clean architecture'],
   ['/work/architecture-reference/explorer/', 'Public walkthrough'],

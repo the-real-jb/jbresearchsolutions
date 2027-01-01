@@ -166,6 +166,9 @@
 .home-work { padding-block: var(--space-7); }
 .home-work-panel { padding: clamp(16px, 4vw, 48px); border: 1px solid var(--separator); border-radius: var(--radius-frame); background: var(--surface-1); }
 .home-work h2 { margin-bottom: var(--space-2); }
+.home-proofs { margin: var(--space-4) 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--separator); }
+.home-proofs li { padding-block: var(--space-2); border-top: 1px solid var(--separator); }
+.home-proofs a { min-height: 44px; display: flex; align-items: center; color: var(--text-1); font: var(--weight-display) 1.25rem/1.3 var(--font-display); }
 .home-work .proof-links { align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 .home-contact-steps { display: grid; gap: var(--space-3); margin-top: var(--space-5); counter-reset: steps; }
 .home-contact-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 var(--space-3); counter-increment: steps; }
