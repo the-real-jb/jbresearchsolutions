@@ -23,7 +23,7 @@ test('desktop navigation links update the URL and focus each destination', async
   }
   await header.getByRole('link', { name: 'Work Portfolio', exact: true }).click();
   await expect(page).toHaveURL(/\/work\/$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Run the checks yourself.' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'No AI-written code ships unchecked.' })).toBeVisible();
   await header.getByRole('link', { name: 'Guides', exact: true }).click();
   await expect(page).toHaveURL(/\/guides\/$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Guides' })).toBeVisible();
@@ -52,7 +52,7 @@ test('mobile menu closes, hands off keyboard focus, and has no horizontal overfl
   await expect(work).toHaveCSS('outline-style', 'solid');
   await work.press('Enter');
   await expect(page).toHaveURL(/\/work\/$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Run the checks yourself.' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'No AI-written code ships unchecked.' })).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

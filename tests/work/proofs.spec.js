@@ -9,7 +9,7 @@ test('the code shown for each defect is the code that runs', async ({ page }) =>
   for (const [id, sides] of [
     ['gate', [['gateBefore'], ['gateAfter']]],
     ['risk', [['maxLossBefore'], ['maxLossAfter', 'payoff']]],
-    ['merge', [['checkEach'], ['checkMerged', 'build']]],
+    ['merge', [['checkEach'], ['checkMerged']]],
   ]) {
     await expect(proof(page, id).locator('pre code')).toHaveText(sides.map(names => names.map(name => code[name].toString()).join('\n\n')));
   }
@@ -47,12 +47,28 @@ test('the keyboard changes an input and moves the stock price', async ({ page })
   await expect(risk.locator('[data-outcome]')).toHaveText('Stock at $90: this trade loses $50.');
 });
 
-test('the checks table ends with the human decision and states its limits', async ({ page }) => {
+test('the list of checks ends with the human decision and states its limits', async ({ page }) => {
   await page.goto('/work/');
-  const gates = page.getByRole('region', { name: 'What a change has to get past' });
-  await expect(gates.getByRole('row').last()).toContainText('My approval');
+  const gates = page.getByRole('region', { name: 'How my agentic SDLC works' });
+  await expect(gates.locator('dl > div').last()).toContainText('My approval');
   await expect(gates).toContainText('not yet released');
 });
+
+for (const width of [390, 1440]) {
+  test(`the worktree diagram fits and keeps its text version at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/work/');
+    const diagram = page.getByRole('figure', { name: /A worktree is a separate working copy/ });
+    await expect(diagram.getByRole('listitem')).toHaveCount(7);
+    await expect(diagram.locator('.tree-wide')).toBeVisible({ visible: width > 999 });
+    const box = await diagram.boundingBox();
+    for (const label of await diagram.locator('.tree-wide span[style]:visible, li').all()) {
+      const { x, width: labelWidth } = await label.boundingBox();
+      expect(x).toBeGreaterThanOrEqual(box.x - 1);
+      expect(x + labelWidth).toBeLessThanOrEqual(box.x + box.width + 1);
+    }
+  });
+}
 
 test('Home links straight to each defect', async ({ page }) => {
   for (const id of ['gate', 'risk', 'merge']) {
