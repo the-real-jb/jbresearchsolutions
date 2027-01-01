@@ -52,7 +52,7 @@ for (const width of [320, 390, 1440]) {
     if (width < 768) await page.getByRole('banner').getByRole('button', { name: 'Open navigation menu' }).click();
     await nav.getByRole('link', { name: 'Work Portfolio', exact: true }).click();
     await expect(page).toHaveURL(/\/work\/$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Run the checks yourself.' })).toBeInViewport();
+    await expect(page.getByRole('heading', { level: 1, name: 'No AI-written code ships unchecked.' })).toBeInViewport();
     const selectedWork = page.getByRole('region', { name: 'Case records' });
     for (const [name, path, title] of [
       ['agent-assisted SDLC', 'agentic-sdlc', 'I rebuilt my software workflow around specialized AI agents'],

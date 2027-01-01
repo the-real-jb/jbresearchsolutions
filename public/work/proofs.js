@@ -112,11 +112,13 @@ export const proofs = {
   },
 };
 
-export const chart = { width: 400, height: 230, left: 62, right: 24, top: 14, bottom: 34, minPrice: 90, maxPrice: 140, minProfit: -2100, maxProfit: 1100 };
-export const x = price => chart.left + (price - chart.minPrice) / (chart.maxPrice - chart.minPrice) * (chart.width - chart.left - chart.right);
-export const y = value => chart.top + (chart.maxProfit - value) / (chart.maxProfit - chart.minProfit) * (chart.height - chart.top - chart.bottom);
+// Chart positions are percentages of the plot, so the labels keep their size at any width.
+export const chart = { minPrice: 90, maxPrice: 140, minProfit: -2100, maxProfit: 1100 };
+export const x = price => (price - chart.minPrice) / (chart.maxPrice - chart.minPrice) * 100;
+export const y = value => (chart.maxProfit - value) / (chart.maxProfit - chart.minProfit) * 100;
 export const curve = legs => [chart.minPrice, 100, 110, chart.maxPrice]
-  .map(price => `${x(price).toFixed(1)},${y(profit(legs, price)).toFixed(1)}`).join(' ');
+  .map(price => `${x(price).toFixed(2)},${y(profit(legs, price)).toFixed(2)}`).join(' ');
+export const place = (price, value) => `left:${x(price).toFixed(2)}%;top:${y(value).toFixed(2)}%`;
 export const verdicts = ([first, second]) => first === second ? ['', ''] : [' (wrong)', ' (right)'];
 export const outcome = (legs, price) => {
   const value = profit(legs, price);
@@ -137,9 +139,7 @@ function connect(root) {
     if (!slider) return;
     const price = Number(slider.value);
     root.querySelector('polyline').setAttribute('points', curve(value));
-    const marker = root.querySelector('circle');
-    marker.setAttribute('cx', x(price));
-    marker.setAttribute('cy', y(profit(value, price)));
+    root.querySelector('[data-marker]').style.cssText = place(price, profit(value, price));
     root.querySelector('[data-outcome]').textContent = outcome(value, price);
     slider.setAttribute('aria-valuetext', outcome(value, price));
   }

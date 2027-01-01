@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { cases } from '../../src/content/cases.js';
 
-const heading = 'Run the checks yourself.';
+const heading = 'No AI-written code ships unchecked.';
 const straight = text => text.replaceAll('’', "'").replace(/[“”]/g, '"');
 const marks = { pass: 'Passed', fail: 'Failed', unverified: 'Not verified' };
 
@@ -15,7 +15,7 @@ test('W1: the portfolio has the approved heading, metadata, and sitemap entry', 
   expect(sitemap.ok()).toBe(true);
   expect(await sitemap.text()).toContain('<loc>https://jbresearchsolutions.com/work/</loc>');
   const main = await openPortfolio(page);
-  const intro = 'Real defects from a private options trading platform I build with AI agents, the checks that now catch them, and what those checks still do not prove.';
+  const intro = 'Real defects from a private options trading platform I build with AI agents, and the checks that now catch them.';
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(heading);
   await expect(main.getByText(intro, { exact: true })).toBeVisible();
   await expect(page).toHaveTitle('Work Portfolio | JB Research Solutions');

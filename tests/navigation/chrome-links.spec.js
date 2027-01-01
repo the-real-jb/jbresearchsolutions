@@ -39,7 +39,7 @@ for (const route of routes) {
     expect(await guides.text()).toContain('<main');
     const destinationPage = await context.newPage();
     expect((await destinationPage.goto('/work/')).status()).toBe(200);
-    await expect(destinationPage.getByRole('heading', { level: 1, name: 'Run the checks yourself.' })).toBeVisible();
+    await expect(destinationPage.getByRole('heading', { level: 1, name: 'No AI-written code ships unchecked.' })).toBeVisible();
     const homeLinks = [...primary, ...homeFragments].filter(([, href]) => href.startsWith('#')).map(([, href]) => `/${href}`);
     for (const href of new Set([...contactLinks, ...homeLinks])) {
       const url = new URL(href, page.url());

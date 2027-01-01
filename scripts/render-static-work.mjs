@@ -62,7 +62,7 @@ try {
 
 function renderPortfolio(records) {
   const title = 'Work Portfolio';
-  const intro = 'Real defects from a private options trading platform I build with AI agents, the checks that now catch them, and what those checks still do not prove.';
+  const intro = 'Real defects from a private options trading platform I build with AI agents, and the checks that now catch them.';
   const route = '/work/';
   const canonical = `https://jbresearchsolutions.com${route}`;
   return `<!doctype html>
@@ -92,7 +92,7 @@ function renderPortfolio(records) {
 ${block('site-header', siteHeader(route))}
 <main id="main-content" class="work-portfolio" tabindex="-1">
   <header class="journal-shell journal-hero portfolio-intro">
-    <h1>Run the checks yourself.</h1>
+    <h1>No AI-written code ships unchecked.</h1>
     <p class="hero-deck">${intro}</p>
   </header>
   ${renderProofs()}

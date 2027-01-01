@@ -1,12 +1,15 @@
-.proofs { padding-block: var(--space-5) var(--space-7); }
+.work-portfolio .portfolio-intro { padding-block: var(--space-7) 0; }
+.work-portfolio .portfolio-intro :is(h1, .hero-deck) { margin-block: 0; }
+.proofs { padding-block: var(--space-7); }
 .gates { background: var(--surface-band); padding-block: var(--space-7); }
 :is(.proofs, .gates) h2 { margin: 0; font-size: var(--text-display-2); line-height: 1.1; letter-spacing: -.01em; }
 .proofs-note { max-width: 62ch; margin: var(--space-3) 0 0; color: var(--text-2); }
-.proof { display: grid; gap: var(--space-5) var(--space-7); margin-top: var(--space-6); padding-top: var(--space-6); border-top: 3px solid var(--text-1); }
+.proof { display: grid; gap: var(--space-5); margin-top: var(--space-6); padding-top: var(--space-5); border-top: 3px solid var(--text-1); }
 .proof > * { min-width: 0; }
-.proof h3 { margin: 0 0 var(--space-3); font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
-.proof-text p { max-width: 58ch; margin: 0 0 var(--space-3); color: var(--text-2); }
-.proof fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0; border: 0; }
+.proof h3 { margin: 0; font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
+.proof-text { max-width: 62ch; margin: 0; color: var(--text-2); }
+.proof-text p { margin: 0; }
+.proof fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
 .proof [hidden] { display: none; }
 .proof legend { margin-bottom: var(--space-2); padding: 0; font-weight: var(--weight-body-strong); }
 .proof fieldset label { position: relative; display: flex; align-items: center; min-width: 44px; min-height: 44px; padding: 6px 14px; border: 1px solid var(--control-edge); border-radius: var(--radius-input); cursor: pointer; }
@@ -14,41 +17,79 @@
 .proof fieldset label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); font-weight: var(--weight-body-strong); }
 /* The radio covers its label, so the whole control is the target and carries the focus ring. */
 .proof fieldset input { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); margin: 0; appearance: none; border-radius: var(--radius-input); cursor: pointer; }
-.proof-sides { display: grid; gap: var(--space-4); }
-.proof-sides > div { min-width: 0; }
+.proof-side { display: flex; flex-direction: column; }
+.proof-side pre { flex: 1; }
 .proof-result { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); margin: 0; padding: var(--space-2) var(--space-3); background: var(--surface-2); }
 .proof-result output { font: var(--weight-display) 1.375rem/1.3 var(--font-display); }
-[data-disagree] .proof-sides > :first-child .proof-result { background: var(--status-fail-bg); color: var(--status-fail); }
-[data-disagree] .proof-sides > :last-child .proof-result { background: var(--status-pass-bg); color: var(--status-pass); }
+[data-disagree] fieldset + .proof-side .proof-result { background: var(--status-fail-bg); color: var(--status-fail); }
+[data-disagree] fieldset + .proof-side + .proof-side .proof-result { background: var(--status-pass-bg); color: var(--status-pass); }
 .proof pre { margin: 0; padding: var(--space-3); overflow-x: auto; background: var(--surface-1); color: var(--text-1); font: .875rem/1.6 var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; }
 .proof pre code { font: inherit; }
-.proof-chart { margin: 0; }
+.proof-chart { display: flex; flex-direction: column; margin: 0; }
 .proof-chart figcaption { font-weight: var(--weight-body-strong); }
-.proof-chart svg { display: block; width: 100%; max-width: 440px; height: auto; margin-block: var(--space-2); }
-.proof-chart text { fill: var(--text-2); font: 15px var(--font-body); font-variant-numeric: tabular-nums; }
-.proof-chart line { stroke: var(--separator); }
-.proof-chart .zero { stroke: var(--control-edge); }
-.proof-chart polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
-.proof-chart circle { fill: var(--accent); stroke: var(--surface-0); stroke-width: 2; }
+.proof-plot { position: relative; flex: 1; min-height: 220px; margin: var(--space-3) 20px var(--space-6) 64px; color: var(--text-2); font-size: var(--text-sm); line-height: 1; font-variant-numeric: tabular-nums; }
+.proof-plot svg { position: absolute; width: 100%; height: 100%; overflow: visible; }
+.proof-plot line { stroke: var(--separator); vector-effect: non-scaling-stroke; }
+.proof-plot .zero { stroke: var(--control-edge); }
+.proof-plot polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.proof-plot span { position: absolute; }
+.plot-y { right: calc(100% + 8px); transform: translateY(-50%); }
+.plot-x { top: calc(100% + 10px); transform: translateX(-50%); }
+.plot-marker { width: 14px; height: 14px; transform: translate(-50%, -50%); border: 2px solid var(--surface-0); border-radius: var(--radius-pill); background: var(--accent); }
 .proof-chart label { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); }
 .proof-chart input { flex: 1 1 200px; min-height: 44px; accent-color: var(--accent); }
 .proof-chart p { margin: 0; font-weight: var(--weight-body-strong); }
-.gates table { width: 100%; margin-top: var(--space-5); border-collapse: collapse; }
-.gates th, .gates td { padding: var(--space-3) var(--space-5) var(--space-3) 0; border-top: 1px solid var(--separator); text-align: left; vertical-align: top; }
-.gates thead th { border-top: 0; color: var(--text-2); font-size: var(--text-sm); }
-.gates td { color: var(--text-2); }
-.gates .gate-human th { color: var(--human); }
-.gates .gate-human > * { border-top: 2px solid var(--human); }
-.gates-limit { max-width: 70ch; margin: var(--space-4) 0 0; color: var(--text-2); font-size: .9375rem; }
-@media (max-width: 699px) {
-  .gates thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .gates tr { display: block; padding-block: var(--space-3); border-top: 1px solid var(--separator); }
-  .gates .gate-human { border-top: 2px solid var(--human); }
-  .gates tbody :is(th, td), .gates .gate-human > * { display: block; padding: 0; border: 0; }
-  .gates td:last-child { color: var(--text-1); }
+.gates-intro { display: grid; gap: var(--space-3) var(--space-5); align-items: center; }
+.gates-intro p { margin: 0; color: var(--text-2); }
+.worktrees { margin: var(--space-6) 0 0; }
+.worktrees figcaption { margin-top: var(--space-4); color: var(--text-2); }
+.worktrees path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.worktrees .tree-lane { stroke: var(--accent); }
+.worktrees .tree-trunk { stroke: var(--text-1); stroke-width: 4; }
+.worktrees .tree-fail { stroke: var(--status-fail); stroke-dasharray: 5 4; }
+.worktrees .tree-bar { stroke: var(--text-1); stroke-width: 8; }
+.worktrees .tree-commit { --dot: var(--accent); }
+.worktrees .tree-passed { --dot: var(--status-pass); }
+.worktrees .tree-failed { --dot: var(--status-fail); }
+.worktrees .tree-human { --dot: var(--human); }
+.worktrees circle { fill: var(--dot); stroke: var(--surface-band); stroke-width: 2; }
+.tree-wide { display: none; position: relative; height: 300px; line-height: 1.2; }
+.tree-wide svg { position: absolute; width: 100%; height: 100%; }
+.tree-wide :is(i, span[style]) { position: absolute; transform: translate(var(--shift, -50%, -50%)); white-space: nowrap; }
+.tree-wide i { width: 14px; height: 14px; border: 2px solid var(--surface-band); border-radius: var(--radius-pill); background: var(--dot); }
+.tree-wide .tree-human { width: 26px; height: 26px; }
+.tree-wide .tree-gate { width: 8px; border: 0; border-radius: 0; background: var(--text-1); --shift: -50%, 0; }
+.tree-start { --shift: 0, -50%; }
+.tree-end { --shift: -100%, -50%; }
+.tree-fail-label { color: var(--status-fail); }
+.tree-human-label, .tree-steps [data-human-approval] { color: var(--human); font-weight: var(--weight-body-strong); }
+.tree-steps { display: flex; gap: var(--space-3); }
+.tree-steps svg { flex: none; }
+.tree-steps ol { margin: 0; padding: 0; list-style: none; }
+.tree-steps li { display: flex; align-items: center; height: 76px; line-height: 1.3; }
+.gates dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin: var(--space-5) 0 0; }
+.gates dl div { padding-top: var(--space-3); border-top: 2px solid var(--control-edge); }
+.gates dt { font-weight: var(--weight-body-strong); }
+.gates dd { margin: var(--space-1) 0 0; color: var(--text-2); }
+.gates .gate-human { border-color: var(--human); }
+.gates .gate-human dt { color: var(--human); }
+.gates-limit { margin: var(--space-5) 0 0; color: var(--text-2); font-size: .9375rem; }
+@media (max-width: 999px) {
+  .work-portfolio .portfolio-intro { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .worktrees { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: var(--space-5); }
 }
 @media (min-width: 1000px) {
-  .proof { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); grid-template-rows: auto 1fr; }
-  .proof-run { grid-column: 2; grid-row: 1 / span 2; }
-  .proof-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proof { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.25fr)); }
+  .proof fieldset { flex-direction: column; align-items: stretch; }
+  .proof > :is(h3, .proof-text, fieldset) { align-self: center; }
+  .proof-chart { grid-column: 1 / 3; grid-row: 3; }
+  #proof-risk fieldset + .proof-side + .proof-side { grid-row: 2 / span 2; }
+  .gates-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); }
+  .worktrees { position: relative; }
+  .tree-wide { display: block; }
+  .tree-steps { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .worktrees figcaption { position: absolute; top: 20px; right: 0; width: 28%; margin: 0; }
+  .gates dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
